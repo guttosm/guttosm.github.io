@@ -1,7 +1,8 @@
 // The animated visuals from React Bits' Magic Bento (graph, integration hub, security toggles and
 // automation pipeline), taking the portfolio's own data as props instead of the demo's fixed content,
 // and drawn with the site's Icon set instead of Hugeicons. They play when their bento card scrolls into
-// view, replay on click, and the hub's packets and the pipeline run while the card is hovered.
+// view and replay on click; the hub's packets keep running, the pipeline runs again on hover, and the
+// security toggles are real switches that only the visitor flips.
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Icon, type IconName } from './Icon';
@@ -203,13 +204,13 @@ export interface HubNode {
   y: number;
 }
 
-/** Technologies wired to a central one; while the card is hovered, packets travel along the links. */
+/** Technologies wired to a central one; packets keep travelling along the links. */
 export function BentoHub({ center, nodes }: { center: string; nodes: readonly HubNode[] }) {
   return (
     <div className="magic-bento__hub" aria-hidden="true">
       <svg className="magic-bento__hub-links" viewBox="0 0 100 100" preserveAspectRatio="none">
         {nodes.map((node) => (
-          <line key={node.label} x1={node.x} y1={node.y} x2="50" y2="50" pathLength="1" />
+          <line key={node.label} x1={node.x} y1={node.y} x2="50" y2="50" />
         ))}
       </svg>
       {nodes.map((node, index) => (
@@ -243,16 +244,32 @@ export interface ToggleSetting {
   label: string;
 }
 
-/** Settings whose switches flip on one after another. */
+/** Settings with real switches: each starts off and flips only when it is clicked. */
 export function BentoToggles({ settings }: { settings: readonly ToggleSetting[] }) {
+  const [enabled, setEnabled] = useState<ReadonlySet<string>>(() => new Set());
+
+  const toggle = (label: string) =>
+    setEnabled((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(label)) next.add(label);
+      return next;
+    });
+
   return (
-    <div className="magic-bento__shield" aria-hidden="true">
-      {settings.map((setting, index) => (
-        <div key={setting.label} className="magic-bento__setting magic-bento__tile">
+    <div className="magic-bento__shield">
+      {settings.map((setting) => (
+        <button
+          key={setting.label}
+          type="button"
+          role="switch"
+          aria-checked={enabled.has(setting.label)}
+          className="magic-bento__setting magic-bento__tile"
+          onClick={() => toggle(setting.label)}
+        >
           <Icon name={setting.icon} size={14} />
           <span className="magic-bento__setting-label">{setting.label}</span>
-          <span className="magic-bento__switch" style={vars({ '--i': index })} />
-        </div>
+          <span className="magic-bento__switch" aria-hidden="true" />
+        </button>
       ))}
     </div>
   );

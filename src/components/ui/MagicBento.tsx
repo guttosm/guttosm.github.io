@@ -42,7 +42,7 @@ export interface MagicBentoProps {
   enableMagnetism?: boolean;
   /** Press squash and a ripple across the grid on click. */
   clickEffect?: boolean;
-  /** Cards rise in one after another when the grid scrolls into view. */
+  /** Each card rises in, and its visual plays, when the card scrolls into view. */
   intro?: boolean;
   disableAnimations?: boolean;
   /** Element for the grid and each card, e.g. 'ul' and 'li' for a list. */
@@ -102,6 +102,7 @@ interface Settings {
 /** CSS animations in the visuals (MagicBentoVisuals) that replay when a card is clicked */
 const REPLAY = new Set([
   'magic-bento-draw',
+  'magic-bento-link',
   'magic-bento-fade',
   'magic-bento-grow',
   'magic-bento-pop',
@@ -109,8 +110,6 @@ const REPLAY = new Set([
   'magic-bento-run',
   'magic-bento-check',
   'magic-bento-rail',
-  'magic-bento-switch-track',
-  'magic-bento-switch-knob',
 ]);
 
 /** The pipeline's animations, which also replay when the pointer enters its card */
@@ -230,8 +229,7 @@ export function MagicBento({
     let last = 0;
     let visible = true;
     let entered = !playIntro;
-    let settleTimer = 0;
-    let introTimer = 0;
+    const timers = new Set<number>();
 
     const lastFlow: number[] = [];
 
@@ -590,39 +588,65 @@ export function MagicBento({
           });
     resizeObserver?.observe(root);
 
-    const enter = () => {
+    const later = (run: () => void, delay: number) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        run();
+      }, delay);
+      timers.add(id);
+    };
+
+    // Cards that scrolled into view together rise in one after another, and their visuals start playing
+    const reveal = (cells: HTMLElement[]) => {
+      const first = !entered;
       entered = true;
-      let order = 0;
-      cellRefs.current.forEach((cell) => {
-        if (!cell) return;
-        cell.style.setProperty('--mb-delay', `${order++ * STAGGER}ms`);
+      cells.forEach((cell, order) => {
+        cell.style.setProperty('--mb-delay', `${order * STAGGER}ms`);
         cell.dataset.state = 'in';
       });
       if (dirty) measure();
-      introTimer = window.setTimeout(() => {
-        if (bounds) startWave(bounds.left, bounds.top, 1.7);
-        wake();
-      }, 260);
-      settleTimer = window.setTimeout(
+      if (first) {
+        later(() => {
+          if (bounds) startWave(bounds.left, bounds.top, 1.7);
+          wake();
+        }, 260);
+      }
+      later(
         () => {
-          cellRefs.current.forEach((cell) => cell?.style.setProperty('--mb-delay', '0ms'));
+          cells.forEach((cell) => cell.style.setProperty('--mb-delay', '0ms'));
+          // The cards were measured while they were still rising in
+          dirty = true;
+          wake();
         },
-        order * STAGGER + 2600,
+        cells.length * STAGGER + 2600,
       );
       wake();
     };
 
-    let gate: IntersectionObserver | null = null;
-    if (playIntro) {
-      gate = new IntersectionObserver(
-        (entries, observer) => {
-          if (!entries.some((entry) => entry.isIntersecting)) return;
-          observer.disconnect();
-          enter();
-        },
-        { threshold: 0.15 },
-      );
-      gate.observe(root);
+    // Each card waits for its own turn on screen, so a visual further down the page is not over
+    // before anyone sees it
+    const watched = new WeakSet<Element>();
+    const gate = playIntro
+      ? new IntersectionObserver(
+          (entries, observer) => {
+            const cells = entries
+              .filter((entry) => entry.isIntersecting)
+              .map((entry) => entry.target as HTMLElement);
+            if (cells.length === 0) return;
+            cells.forEach((cell) => observer.unobserve(cell));
+            reveal(cells);
+          },
+          { threshold: 0.2 },
+        )
+      : null;
+    const watch = (cell: HTMLElement) => {
+      if (!gate || watched.has(cell)) return;
+      watched.add(cell);
+      gate.observe(cell);
+    };
+
+    if (gate) {
+      cellRefs.current.forEach((cell) => cell && watch(cell));
     } else {
       cellRefs.current.forEach((cell) => {
         if (!cell) return;
@@ -642,6 +666,8 @@ export function MagicBento({
         ? null
         : new IntersectionObserver((entries) => {
             visible = entries.some((entry) => entry.isIntersecting);
+            // Pauses the looping visuals while the grid is off screen
+            root.toggleAttribute('data-idle', !visible);
             if (visible) {
               dirty = true;
               wake();
@@ -668,8 +694,9 @@ export function MagicBento({
     engineRef.current = {
       sync: () => {
         cellRefs.current.forEach((cell) => {
-          if (!cell || (!entered && playIntro)) return;
-          if (cell.dataset.state !== 'in') {
+          if (!cell || cell.dataset.state === 'in') return;
+          if (gate) watch(cell);
+          else {
             cell.style.setProperty('--mb-delay', '0ms');
             cell.dataset.state = 'in';
           }
@@ -682,8 +709,7 @@ export function MagicBento({
 
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(settleTimer);
-      window.clearTimeout(introTimer);
+      timers.forEach((id) => window.clearTimeout(id));
       gate?.disconnect();
       visibility?.disconnect();
       resizeObserver?.disconnect();
