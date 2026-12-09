@@ -1,27 +1,30 @@
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { SECTION_IDS } from './src/data/sections';
 
-/**
- * GitHub Pages answers addresses it has no file for, like /experience, with 404.html.
- * Making 404.html a copy of index.html loads the app there, and the router shows the right page.
- */
-function githubPagesFallback(): Plugin {
+/** Emit real entry pages for known GitHub Pages routes and a fallback for unknown paths. */
+function githubPagesEntries(): Plugin {
   return {
-    name: 'github-pages-fallback',
+    name: 'github-pages-entries',
     apply: 'build',
     enforce: 'post',
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
       if (index?.type === 'asset') {
-        this.emitFile({ type: 'asset', fileName: '404.html', source: index.source });
+        for (const id of SECTION_IDS) {
+          this.emitFile({ type: 'asset', fileName: id + '/index.html', source: index.source });
+        }
+        const html = typeof index.source === 'string' ? index.source : new TextDecoder().decode(index.source);
+        const fallback = html.replace('<head>', '<head><meta name="robots" content="noindex" />');
+        this.emitFile({ type: 'asset', fileName: '404.html', source: fallback });
       }
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), githubPagesFallback()],
+  plugins: [react(), githubPagesEntries()],
   // The base path defaults to "/". The deploy workflow passes the Pages address with --base, e.g. /portfolio/
   test: {
     environment: 'jsdom',

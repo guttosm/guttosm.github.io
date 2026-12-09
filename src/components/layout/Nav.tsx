@@ -14,7 +14,7 @@ export function Nav() {
   const { pathname } = useLocation();
 
   const items = SECTION_IDS.map((id) => ({ key: id, label: messages.nav[id], to: linkTo(sectionPath(id)) }));
-  const activeIndex = SECTION_IDS.findIndex((id) => sectionPath(id) === pathname);
+  const activeIndex = SECTION_IDS.findIndex((id) => sectionPath(id) === pathname.replace(/\/$/, ''));
 
   return (
     <header className="site-header">
@@ -30,6 +30,7 @@ export function Nav() {
         <div className="nav-actions">
           <PillNav
             items={items}
+            intro={false}
             activeIndex={activeIndex}
             openMenuLabel={messages.a11y.openMenu}
             closeMenuLabel={messages.a11y.closeMenu}

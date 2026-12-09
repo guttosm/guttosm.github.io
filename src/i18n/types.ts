@@ -18,6 +18,7 @@ export interface JobCopy {
   place: string;
   /** Description, one string per paragraph */
   text: readonly string[];
+  summary?: string;
 }
 
 /**
@@ -36,18 +37,26 @@ export interface Messages {
     language: string;
   };
   nav: Record<SectionId, string>;
-  /** The terminal intro before the site */
-  intro: { skip: string };
   hero: {
     eyebrow: string;
     intro: string;
     viewExperience: string;
     downloadCv: string;
     location: string;
-    /** The chart of technologies used per year, in the first stat card */
-    stackChart: { label: string; count: (count: number) => string };
   };
-  stats: readonly { value: string; label: string }[];
+  dashboard: {
+    architecture: string;
+    delivery: {
+      producer: string;
+      consumer: string;
+      partition: string;
+      auth: string;
+      issue: string;
+      validate: string;
+      telemetry: string;
+      signals: readonly [string, string, string];
+    };
+  };
   about: {
     title: string;
     lead: string;
@@ -55,8 +64,8 @@ export interface Messages {
     focus: Record<FocusAreaId, TitledText>;
   };
   experience: {
+    companies: string;
     title: string;
-    lead: string;
     /** End of a current role's period, as in "Mar 2025 – Present". */
     present: string;
     /** Introduces the employer of a client placement, as in "via Ewave". */
@@ -67,8 +76,6 @@ export interface Messages {
   };
   skills: {
     title: string;
-    /** Label over the cluster dashboards in the AWS and GCP cards */
-    clusterLoad: string;
     groups: Record<SkillGroupId, string>;
     facts: readonly (TitledText & { label: string })[];
   };
@@ -77,7 +84,6 @@ export interface Messages {
     lead: string;
     emailMe: string;
     linkedIn: string;
-    gitHub: string;
     fields: { email: string; phone: string; linkedin: string; github: string; location: string };
     location: string;
     /** Accessible name of a copy button, e.g. "Copy email". */

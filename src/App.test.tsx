@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from './App';
@@ -51,10 +51,88 @@ describe('App', () => {
   it('opens a shared link in its language, with localized dates', () => {
     renderAt('/experience?lang=pt');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Experiência' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Experiência' })).toHaveClass('sr-only');
+    expect(screen.getByRole('link', { name: 'Experiência' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText(/Destaques de nove cargos/)).not.toBeInTheDocument();
+    const companies = within(screen.getByRole('region', { name: 'Empresas' }));
+    const label = companies.getByRole('heading', { level: 2, name: 'Empresas' });
+    expect(label).toBeVisible();
+    expect(label.compareDocumentPosition(companies.getAllByRole('list')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(companies.getAllByRole('list')).toHaveLength(2);
     expect(screen.getByRole('region', { name: 'Experiência' })).toHaveTextContent(/mar\.? de 2025/);
     expect(document.documentElement.lang).toBe('pt-BR');
     expect(document.title).toBe('Experiência · Gustavo Simões de Moraes');
+  });
+
+  it('uses the same SVG beside each company name in the timeline and the moving rows', () => {
+    renderAt('/experience?lang=pt');
+    const rowSources = new Set(Array.from(document.querySelectorAll<HTMLImageElement>('.company-rows img'), (img) => img.src));
+    const timeline = document.querySelectorAll<HTMLImageElement>('.timeline img');
+    expect(timeline.length).toBeGreaterThan(0);
+    for (const logo of timeline) {
+      expect(logo.src).toMatch(/\.svg$/);
+      expect(rowSources.has(logo.src)).toBe(true);
+      expect(logo.nextSibling?.textContent?.trim()).toBeTruthy();
+      expect(logo.alt).toBe('');
+    }
+  });
+
+  it('cycles through the Kafka partitions automatically without a send control', () => {
+    renderAt('/', 'pt');
+    const diagram = screen.getByRole('heading', { name: 'Arquitetura orientada a eventos' }).closest('article')!;
+    const flow = within(diagram);
+    const dashboard = within(screen.getByRole('region', { name: 'Arquitetura orientada a eventos' }));
+    expect(dashboard.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+    expect(screen.queryByText('Painel de backend')).not.toBeInTheDocument();
+    expect(dashboard.getAllByRole('article')).toHaveLength(1);
+    expect(dashboard.queryByText(/Visão geral dos serviços|Requisições por segundo/)).not.toBeInTheDocument();
+    const token = flow.getByText('{JWT}', { exact: true });
+    expect(flow.getByRole('heading', { name: 'Datadog' })).toBeVisible();
+    expect(flow.queryByRole('button')).not.toBeInTheDocument();
+    expect(flow.queryByText(/StockUpdated|no cabeçalho Authorization/i)).not.toBeInTheDocument();
+    expect(flow.getByText('P0').closest('[data-selected]')).toBeTruthy();
+    for (const partition of [1, 2, 0]) {
+      fireEvent.animationIteration(token);
+      expect(flow.getByText('P' + partition).closest('[data-selected]')).toBeTruthy();
+    }
+    expect(flow.getByText('Partição 0 · offset 1')).toBeInTheDocument();
+  });
+
+  it('shows technologies as labeled icons without cluster dashboards', () => {
+    const { container } = renderAt('/skills?lang=pt');
+    const cards = container.querySelectorAll('.skill-card');
+    expect(cards).toHaveLength(6);
+    cards.forEach((card) => {
+      within(card as HTMLElement).getAllByRole('listitem').forEach((skill) => {
+        expect(skill.querySelector('img[alt=""]')).toHaveAttribute('src');
+        expect(skill.textContent?.trim()).toBeTruthy();
+      });
+    });
+    expect(screen.getByText('Kotlin')).toBeVisible();
+    expect(screen.getByText('Spring Framework')).toBeVisible();
+    expect(screen.queryByText(/^Spring (Boot|Cloud|Security)$/)).not.toBeInTheDocument();
+    expect(container.querySelector('.magic-bento__bars')).toBeNull();
+    expect(container.querySelectorAll('.skill-card-aws .skill-tag')).toHaveLength(9);
+    expect(container.querySelectorAll('.skill-card-gcp .skill-tag')).toHaveLength(6);
+    expect(screen.getByText('Java 23', { exact: true })).toBeVisible();
+    expect(screen.queryByText('Java 17', { exact: true })).not.toBeInTheDocument();
+    expect(container.querySelector('.magic-bento__flow, .magic-bento__hub, .magic-bento__shield')).toBeNull();
+  });
+
+  it('lists both callable phone numbers with the Dutch number first', () => {
+    renderAt('/contact', 'pt');
+    const phones = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('tel:'));
+    expect(phones.map((link) => link.getAttribute('href'))).toEqual(['tel:+31644376273', 'tel:+5511995549317']);
+    expect(phones[0]).toHaveAccessibleName('+31 6 4437 6273');
+  });
+
+  it.each(['pt', 'en', 'nl'] as const)('keeps the About profile and focus areas without the pillars section in %s', (locale) => {
+    renderAt('/about', locale);
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(within(main.getByRole('list')).getAllByRole('listitem')).toHaveLength(3);
+    expect(main.queryByRole('button')).not.toBeInTheDocument();
+    expect(document.getElementById('technology-layers')).not.toBeInTheDocument();
   });
 
   it('shows a not-found page for unknown addresses', () => {

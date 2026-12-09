@@ -1,3 +1,5 @@
+#experience { padding-block-start: clamp(20px, 3vw, 38px); }
+
 /*
  * The line and the dots are both centered on one x position (--rail-x) with translate(-50%),
  * so they stay aligned at any display scaling instead of being rounded to pixels separately.
@@ -95,6 +97,13 @@
   margin-top: 2px;
 }
 
+.timeline-partner {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 6px;
+}
+
 .timeline-body {
   flex: 1 1 420px;
   min-width: 0;
@@ -109,7 +118,9 @@
   gap: 14px;
 }
 
-.timeline-body h3 {
+.job-head > .company-logo { align-self: flex-start; }
+
+.timeline-body h2 {
   min-width: 0;
   font-family: var(--font-display);
   font-weight: 600;
@@ -131,4 +142,9 @@
   font-weight: 500;
   font-size: 16px;
   color: var(--purple);
+}
+
+.job-summary {
+  color: var(--muted);
+  font-size: 15px;
 }

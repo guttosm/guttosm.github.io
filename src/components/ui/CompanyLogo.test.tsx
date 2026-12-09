@@ -11,11 +11,15 @@ describe('CompanyLogo', () => {
     expect(image).toHaveAttribute('alt', '');
   });
 
-  it('uses a custom tile color for logos drawn for dark backgrounds', () => {
+  it.each(['md', 'sm', 'strip'] as const)('uses the unframed monochrome artwork at the %s size', (size) => {
     const { container } = render(
-      <CompanyLogo org={{ name: 'Ewave', logo: '/logos/ewave.png', logoBackground: '#1e293b' }} />,
+      <CompanyLogo org={{ name: 'Ewave', logo: '/logos/ewave.png', monochromeLogo: true }} size={size} />,
     );
-    expect(container.querySelector('img')).toHaveStyle({ background: '#1e293b' });
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('src', '/logos/ewave.png');
+    expect(image).toHaveClass(`company-logo-${size}`);
+    expect(image).toHaveAttribute('data-monochrome', 'true');
+    expect(image).not.toHaveAttribute('style');
   });
 
   it.each([

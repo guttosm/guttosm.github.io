@@ -18,52 +18,53 @@ export const nl: Messages = {
   nav: {
     about: 'Over mij',
     experience: 'Ervaring',
-    skills: 'Vaardigheden',
+    skills: "Vaardigheden",
     contact: 'Contact',
   },
-  intro: { skip: 'Intro overslaan' },
   hero: {
     eyebrow: 'Software Engineer · Backend, Cloud en Identity',
-    intro:
-      'Ik bouw event-driven microservices in Java en Go, en de identity- en cloudbasis die ze veilig houdt. 11+ jaar, van São Paulo tot Nederland.',
+    intro: "Ik bouw event-driven backends in Java en Go en werk aan clouddelivery en identity.",
     viewExperience: 'Bekijk ervaring',
     downloadCv: 'Download cv',
-    location: 'São Caetano do Sul, SP, Brazilië · Portugees en Engels (C1)',
-    stackChart: {
-      label: 'Technologieën in mijn stack, per jaar',
-      count: (count) => `${count} technologieën`,
+    location: 'Eindhoven, Nederlandië · Portugees en Engels (C1)',
+  },
+  dashboard: {
+    architecture: "Event-driven architectuur",
+    delivery: {
+      producer: 'Producer',
+      consumer: 'Consumer',
+      partition: 'Partitie',
+      auth: "Authenticatie met een JWT",
+      issue: "Geeft een toegangstoken uit",
+      validate: "Valideert token en scope",
+      telemetry: "Observability",
+      signals: ["API-traces","Consumerlag","Databaselatentie"],
     },
   },
-  stats: [
-    { value: '11+ jaar', label: 'backendsystemen bouwen sinds 2015' },
-    { value: 'Java · Go', label: 'event-driven microservices' },
-    { value: 'AWS · GCP', label: 'Kubernetes, Terraform, IAM' },
-  ],
   about: {
     title: 'Veilige systemen, gebouwd om te schalen',
-    lead: 'Ik ben software engineer met 11+ jaar ervaring in het bouwen van event-driven microservices in Java en Go. Ik ben gespecialiseerd in identity- en accessmanagement met Okta, SAML, OAuth en SCIM, cloudinfrastructuur op AWS en GCP, en delivery op basis van Kubernetes.',
+    lead: "Ik werk aan backendontwikkeling, identity en clouddelivery. Ik begeleid een service graag van het eerste ontwerp tot ondersteuning in productie.",
     body: [
-      'Mijn laatste rol was Senior Software Engineer bij Jumbo in Nederland, na functies bij Ambush, waar ik aan de Wallet van Binance werkte, en bij de fintechs Clara en PicPay.',
       'Buiten het werk: gedragseconomie, hondentraining, sporten en anime.',
     ],
     focus: {
       backends: {
         title: 'Event-driven backends',
-        text: 'Java 17-, Go- en Spring-services op Kafka en RabbitMQ, met Saga-orkestratie voor gedistribueerde transacties.',
+        text: "Bij Ambush leidde ik de migratie van een interne Binance Wallet-service van een Java-monoliet naar event-driven Go-services met Kafka.",
       },
       identity: {
         title: 'Identity en toegang',
-        text: 'SSO, MFA en gebruikersbeheer met Okta en Duo; SAML-, OAuth-, JWT- en SCIM-integraties; AWS IAM-policy’s.',
+        text: "Bij PicPay werkte ik aan Okta-integraties voor single sign-on, multifactorauthenticatie en het beheer van de gebruikerslevenscyclus.",
       },
       cloud: {
         title: 'Cloud en delivery',
-        text: 'EKS- en GKE-clusters, Terraform, Helm, GitHub Actions met canary releases, en monitoring met Prometheus en Grafana.',
+        text: "Bij Jumbo configureerde ik AWS-resources met Terraform en beheerde ik Datadog-dashboards als code. Ik implementeerde releases op Kubernetes met Helm en canary-uitrol.",
       },
     },
   },
   experience: {
+    companies: 'Bedrijven',
     title: 'Ervaring',
-    lead: 'Negen functies, van Java EE in 2015 tot Go en Kubernetes vandaag.',
     present: 'heden',
     via: 'via',
     showMore: 'Meer tonen',
@@ -71,13 +72,18 @@ export const nl: Messages = {
     jobs: {
       jumbo: {
         role: 'Senior Software Engineer',
-        place: 'Veghel, Nederland',
-        // TODO: vervangen door de echte beschrijving van Jumbo
-        text: ['[Voeg hier de beschrijving van Jumbo toe]'],
+        place: "Veghel, Nederland · Hybride",
+        summary: "Ik leidde het technische werk van het productteam bij Jumbo en bouwde services die producten beschikbaar helpen houden voor online aankopen.",
+        text: [
+          "Ik coördineerde het technische werk van het team en ontwikkelde nieuwe microservices in Java 23 en Spring Boot voor de productbeschikbaarheid in de webshop. Ik documenteerde oplossingen en tekende architectuurdiagrammen, zodat het team kon beoordelen hoe de services samenwerkten. Ik schreef unit- en integratietests voor het gedrag van de services en hun integraties.",
+          "Ik gebruikte Terraform om AWS-resources in te richten en Datadog-dashboards als code te beheren. Ik zette pipelines op met GitHub Actions, beheerde Kubernetes-releases met Helm-charts en voerde wijzigingen geleidelijk door met canary-uitrol.",
+          "Ik draaide mee in de bereikbaarheidsdienst, onderzocht productie-incidenten en loste problemen in draaiende services op. Mijn werk besloeg de hele levenscyclus van een service, van ontwerp en implementatie tot deployment en productieondersteuning.",
+        ],
       },
       ambush: {
         role: 'Back End Developer Specialist · Binance Wallet',
         place: 'São Paulo, Brazilië · Op afstand',
+        summary: "Ik leidde de migratie van een interne Binance Wallet-service van een Java-monoliet naar event-driven Go-microservices, met Kafka voor asynchrone transactieverwerking.",
         text: [
           'Ontwikkeling en modernisering van de interne walletservice, een kernonderdeel van de financiële infrastructuur van het platform. Ik leidde de migratie van een monolithische, op Java gebaseerde architectuur naar moderne, event-driven microservices in Go (Golang), wat de schaalbaarheid, fouttolerantie en isolatie van services aanzienlijk verbeterde. Ik ontwierp en bouwde nieuwe RESTful API’s en eventworkflows, met technologieën zoals Kafka voor betrouwbare, asynchrone verwerking van grote aantallen transacties. Mijn focus op clean architecture, testen (unit-, integratie- en regressietests) en samenwerking tussen teams zorgde voor hoge codekwaliteit en een consistente oplevering van bedrijfskritische functionaliteit.',
         ],
@@ -85,6 +91,7 @@ export const nl: Messages = {
       clara: {
         role: 'Software Development Specialist',
         place: 'São Paulo, Brazilië · Op afstand',
+        summary: "Bij Clara bouwde ik Go- en Kafka-services en automatiseerde ik AWS-provisioning en releases met Terraform, Jenkins en GitHub Actions.",
         text: [
           'Ik ontwikkelde microservices in Go (Golang) volgens een event-driven architectuur, met Kafka als message broker voor de communicatie en datastromen tussen gedistribueerde services. Naast de backendservices gebruikte ik Go voor automatiseringstools en scripts die het inrichten van infrastructuur, het configureren van omgevingen en deployments versnelden. Ik ontwierp en onderhield CI/CD-pipelines met Git voor versiebeheer, gekoppeld aan Jenkins en GitHub Actions voor geautomatiseerde builds en deployments, en bewaakte de codekwaliteit en testdekking met SonarCloud. Daarnaast paste ik Infrastructure as Code (IaC) toe met Terraform om AWS-resources in te richten en te configureren, voor schaalbare en reproduceerbare cloudomgevingen. Ook hielp ik productieproblemen te analyseren en op te lossen, wat mijn praktijkervaring in zowel development als infrastructuurbeheer versterkte.',
         ],
@@ -92,6 +99,7 @@ export const nl: Messages = {
       picpay: {
         role: 'Platform Specialist',
         place: 'São Paulo, Brazilië · Op afstand',
+        summary: "Bij PicPay bouwde ik services met Java en Spring en werkte ik aan CI/CD, AWS-infrastructuur en identity-integraties.",
         text: [
           'Ontwikkeling van applicaties in een microservicesarchitectuur volgens de SOLID-principes en DDD, met Java 11 en Spring Framework-modules zoals Spring Batch, Spring Boot, Spring Data en Spring Security. We werkten met pub/sub op Kafka-topics, beheerden projectdependencies centraal in GitHub Packages en maten codekwaliteit en testdekking met SonarCloud. We gebruikten het Atlassian-ecosysteem, met Confluence voor procesdocumentatie en Jira voor de taken van het squad, en GitHub als remote repository. We werkten agile met Scrum, aangevuld met onder meer Kanban en XP.',
           'Ontwerp van het CI/CD-proces met verschillende technologieën: Git voor versiebeheer, met de repository beschikbaar voor Jenkins, GitHub Actions of Drone (afhankelijk van het type project) om te builden, controle door SonarCloud op de integriteit van de unittests en de kwaliteit van de code, en Harness om de applicatie te deployen. Docker voor images en containerbeheer, en Terraform om AWS-resources zoals EC2, EKS, MSK, ElastiCache, ECR, RDS, S3, Route 53, VPC, SNS, IAM en SQS automatisch aan te maken en te configureren. Troubleshooting met monitoringtools zoals New Relic, Grafana en Prometheus. Tot slot gebruik en beheer van Kafka-brokers.',
@@ -138,7 +146,6 @@ export const nl: Messages = {
   },
   skills: {
     title: 'Technologieën',
-    clusterLoad: 'clusterbelasting · 7 dagen',
     groups: {
       languages: 'Talen en frameworks',
       identity: 'Identity en beveiliging',
@@ -156,7 +163,7 @@ export const nl: Messages = {
       { label: 'Talen', title: 'Portugees, moedertaal', text: 'Engels, C1 (gevorderd)' },
       {
         label: 'Werkwijze',
-        title: 'TDD, SOLID, 80%+ testdekking',
+        title: "Unit- en integratietests",
         text: 'Code reviews, sollicitatiegesprekken, architectuurdocumentatie',
       },
     ],
@@ -164,11 +171,10 @@ export const nl: Messages = {
   contact: {
     title: { before: 'Laten we iets ', highlight: 'veiligs', after: ' bouwen' },
     lead: 'Zoek je iemand voor backend-, cloud- of identitywerk? Stuur me een bericht, dan neem ik contact met je op.',
-    emailMe: 'Mail mij',
-    linkedIn: 'Verbind op LinkedIn',
-    gitHub: 'Bekijk op GitHub',
+    emailMe: 'E-mail',
+    linkedIn: 'LinkedIn',
     fields: { email: 'E-mail', phone: 'Telefoon', linkedin: 'LinkedIn', github: 'GitHub', location: 'Woonplaats' },
-    location: 'São Caetano do Sul, Brazilië',
+    location: 'Eindhoven, Nederlandië',
     copyField: (field) => `${field} kopiëren`,
     copied: 'Gekopieerd naar het klembord',
   },

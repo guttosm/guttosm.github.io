@@ -164,7 +164,7 @@ export function MagicBento({
   rowHeight,
   gap = 12,
   radius = 16,
-  glowColor = 'var(--purple)',
+  glowColor = 'var(--border-light)',
   enableBorderGlow = true,
   enableSpotlight = true,
   spotlightRadius = 300,

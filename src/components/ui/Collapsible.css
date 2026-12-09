@@ -6,6 +6,10 @@
   font-size: 15px;
 }
 
+.collapsible-content[hidden] {
+  display: none;
+}
+
 /* Four lines at the body line height */
 .collapsible-content.is-clamped {
   max-height: 6.4em;

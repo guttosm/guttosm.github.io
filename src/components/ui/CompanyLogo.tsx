@@ -18,12 +18,12 @@ function initials(name: string): string {
 
 interface CompanyLogoProps {
   org: Org;
-  size?: 'md' | 'sm';
+  size?: 'md' | 'sm' | 'strip';
 }
 
 /**
  * A company's emblem. Decorative, since the company name is always shown beside it.
- * Without a logo (or if it fails to load) the medium size shows initials and the small size shows nothing.
+ * Without a logo (or if it fails to load) only the small size omits the initials.
  */
 export function CompanyLogo({ org, size = 'md' }: CompanyLogoProps) {
   const [failed, setFailed] = useState(false);
@@ -33,9 +33,9 @@ export function CompanyLogo({ org, size = 'md' }: CompanyLogoProps) {
       <img
         className={cx('company-logo', `company-logo-${size}`)}
         src={org.logo}
-        style={org.logoBackground ? { background: org.logoBackground } : undefined}
+        data-monochrome={org.monochromeLogo || undefined}
         alt=""
-        loading="lazy"
+        loading={size === 'strip' ? 'eager' : 'lazy'}
         decoding="async"
         onError={() => setFailed(true)}
       />

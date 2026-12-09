@@ -276,7 +276,7 @@
 
 .magic-bento__setting {
   display: flex;
-  height: 32px;
+  min-height: 44px;
   flex: none;
   align-items: center;
   gap: 8px;
@@ -300,9 +300,32 @@
 }
 
 .magic-bento__setting-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+.setting-lock {
+  flex: none;
+  color: var(--muted);
+  overflow: visible;
+}
+
+.setting-lock__shackle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-origin: 16px 11px;
+  transform: rotate(32deg);
+  transition: transform 280ms ease-in-out;
+}
+
+.magic-bento__setting[aria-checked="true"] .setting-lock {
+  color: var(--border-light);
+}
+
+.magic-bento__setting[aria-checked="true"] .setting-lock__shackle {
+  transform: rotate(0deg);
 }
 
 .magic-bento__switch {
@@ -341,6 +364,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .setting-lock__shackle,
   .magic-bento__switch,
   .magic-bento__switch::after {
     transition: none;
