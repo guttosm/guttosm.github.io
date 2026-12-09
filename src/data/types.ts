@@ -7,8 +7,8 @@ export interface Org {
   url?: string;
   /** URL of a square logo image; companies without one show their initials */
   logo?: string;
-  /** Tile color behind the logo, for logos drawn for dark backgrounds (default white) */
-  logoBackground?: string;
+  /** Monochrome marks follow the page theme. */
+  monochromeLogo?: boolean;
 }
 
 export interface Job {

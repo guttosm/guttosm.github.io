@@ -27,7 +27,6 @@ describe.each(LOCALE_CODES)('%s messages', (locale) => {
   });
 
   it('has as many items as English in every list', () => {
-    expect(messages.stats).toHaveLength(english.stats.length);
     expect(messages.about.body).toHaveLength(english.about.body.length);
     expect(messages.skills.facts).toHaveLength(english.skills.facts.length);
     for (const job of jobs) {

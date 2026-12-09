@@ -1,14 +1,13 @@
 .hero-main {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   align-items: center;
-  gap: 40px;
+  gap: clamp(12px, 4vw, 40px);
   padding-top: clamp(48px, 8vw, 96px);
   padding-bottom: 56px;
 }
 
 .hero-copy {
-  flex: 1 1 480px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -50,31 +49,71 @@
   color: var(--muted);
 }
 
-/* The stat cards are a Magic Bento grid, which sets its own columns and gap */
-.stats {
-  padding-bottom: 72px;
+.hero-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 5 / 4;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--purple) 15%, transparent), transparent 68%);
 }
 
-.stat {
-  padding: 20px 22px;
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 430px;
+  object-fit: contain;
 }
 
-.stat-value {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(24px, 2.4vw, 30px);
-  white-space: nowrap;
-  line-height: 1.1;
-}
+@media (max-width: 700px) {
+  .hero-main {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 12px 8px;
+    padding-block: 26px 20px;
+  }
 
-/* The graph under the first stat */
-.stat-chart {
-  --mb-visual-h: 150px;
-  margin-top: 18px;
-}
+  .hero-copy {
+    display: contents;
+  }
 
-.stat-label {
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--muted);
+  .hero-copy > * {
+    grid-column: 1 / -1;
+  }
+
+  .hero-copy h1 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hero-art {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+  }
+
+
+  .hero .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+  }
+
+  .hero h1 {
+    font-size: clamp(27px, 7.3vw, 44px);
+  }
+
+  .hero-intro {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hero-copy .button-row {
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .hero-copy .button {
+    padding-inline: 12px;
+    min-height: 44px;
+    font-size: 13px;
+  }
 }

@@ -1,6 +1,6 @@
 # Gustavo Moraes · Portfolio
 
-Personal portfolio site in English, Portuguese and Dutch, built with React 18, TypeScript and Vite. Design: cube-network hero with the GM Signature theme, in dark and light.
+Personal portfolio site in English, Portuguese and Dutch, built with React 18, TypeScript and Vite. Design: illustrated server hero and backend dashboard with the GM Signature theme, in dark and light.
 
 ## Scripts
 
@@ -21,15 +21,13 @@ Requires Node.js 18 or newer.
 - **Text in each language:** `src/i18n/messages/en.ts`, `pt.ts` and `nl.ts`
 - **The CV behind "Download CV":** `public/Gustavo-Simoes-de-Moraes-CV.pdf`
 
-The Jumbo role still has placeholder text in each language file: search for `TODO`.
-
-- **Company icons:** `public/logos/`, taken from each company's official website and linked in `src/data/profile.ts`.
+- Company logos are local SVGs in `public/logos/`. See [company logo sources](docs/company-logos.md).
 
 ## Pages
 
 | Address | Page |
 | --- | --- |
-| `/` | Home: introduction and key numbers |
+| `/` | Home: introduction and backend dashboard |
 | `/about` | About |
 | `/experience` | Experience timeline |
 | `/skills` | Stack, education and languages |
@@ -88,7 +86,7 @@ Design patterns: Provider (React context) for translations, custom hooks for sid
 Deployment is automatic through `.github/workflows/deploy.yml`: every push to `main` runs lint, tests and the build, then publishes the site.
 
 - **Base path:** the workflow asks GitHub Pages for the site's address and builds for it with `--base`: `/` for `username.github.io`, `/portfolio/` for a project site. Local builds use `/`.
-- **Direct links:** GitHub Pages has no file for addresses like `/experience`, so it serves `404.html`. The build makes that a copy of `index.html` (see `vite.config.ts`), so the app loads and shows the right page. Search engines see those addresses as 404s, which matters little for a portfolio shared by link.
+- **Direct links:** the build generates an entry page for each known route and a separate 404 fallback for unknown paths (see vite.config.ts).
 
 One-time setup:
 

@@ -18,52 +18,53 @@ export const en: Messages = {
   nav: {
     about: 'About',
     experience: 'Experience',
-    skills: 'Skills',
+    skills: "Skills",
     contact: 'Contact',
   },
-  intro: { skip: 'Skip intro' },
   hero: {
     eyebrow: 'Software Engineer · Backend, Cloud & Identity',
-    intro:
-      'I build event-driven microservices in Java and Go, and the identity and cloud foundations that keep them secure. 11+ years, from São Paulo to the Netherlands.',
+    intro: "I build event-driven backends in Java and Go and work on cloud delivery and identity.",
     viewExperience: 'View experience',
     downloadCv: 'Download CV',
-    location: 'São Caetano do Sul, SP, Brazil · Portuguese and English (C1)',
-    stackChart: {
-      label: 'Technologies in my stack, year by year',
-      count: (count) => `${count} technologies`,
+    location: 'Eindhoven, Netherlands · Portuguese and English (C1)',
+  },
+  dashboard: {
+    architecture: "Event-driven architecture",
+    delivery: {
+      producer: 'Producer',
+      consumer: 'Consumer',
+      partition: 'Partition',
+      auth: "JWT authentication",
+      issue: "Issues an access token",
+      validate: "Validates token and scope",
+      telemetry: "Observability",
+      signals: ["API traces","Consumer lag","Database latency"],
     },
   },
-  stats: [
-    { value: '11+ years', label: 'building backend systems since 2015' },
-    { value: 'Java · Go', label: 'event-driven microservices' },
-    { value: 'AWS · GCP', label: 'Kubernetes, Terraform, IAM' },
-  ],
   about: {
     title: 'Secure systems, built to scale',
-    lead: "I'm a software engineer with 11+ years of experience building event-driven microservices in Java and Go. I specialize in identity and access management with Okta, SAML, OAuth and SCIM, cloud infrastructure on AWS and GCP, and Kubernetes-based delivery.",
+    lead: "I work across backend development, identity, and cloud delivery. I like owning a service from its first design through production support.",
     body: [
-      "Most recently I was a Senior Software Engineer at Jumbo in the Netherlands, after roles at Ambush, working on Binance's Wallet, and at the fintechs Clara and PicPay.",
       'Away from the keyboard: behavioral economics, dog training, the gym and anime.',
     ],
     focus: {
       backends: {
         title: 'Event-driven backends',
-        text: 'Java 17, Go and Spring services on Kafka and RabbitMQ, with Saga orchestration for distributed transactions.',
+        text: "At Ambush, I led the migration of an internal Binance Wallet service from a Java monolith to event-driven Go services using Kafka.",
       },
       identity: {
         title: 'Identity and access',
-        text: 'SSO, MFA and user lifecycle with Okta and Duo; SAML, OAuth, JWT and SCIM integrations; AWS IAM policies.',
+        text: "At PicPay, I worked on Okta integrations for single sign-on, multi-factor authentication, and user lifecycle management.",
       },
       cloud: {
         title: 'Cloud and delivery',
-        text: 'EKS and GKE clusters, Terraform, Helm, GitHub Actions with canary releases, and Prometheus and Grafana monitoring.',
+        text: "At Jumbo, I used Terraform to configure AWS resources and manage Datadog dashboards as code. I deployed to Kubernetes with Helm and canary rollouts.",
       },
     },
   },
   experience: {
+    companies: 'Companies',
     title: 'Experience',
-    lead: 'Nine roles, from Java EE in 2015 to Go and Kubernetes today.',
     present: 'Present',
     via: 'via',
     showMore: 'Show more',
@@ -71,13 +72,18 @@ export const en: Messages = {
     jobs: {
       jumbo: {
         role: 'Senior Software Engineer',
-        place: 'Veghel, Netherlands',
-        // TODO: replace with the real Jumbo description (also in pt.ts and nl.ts)
-        text: ['[Add your Jumbo description here]'],
+        place: "Veghel, Netherlands · Hybrid",
+        summary: "I led technical work for Jumbo’s Products team and built services that help keep products available for online purchase.",
+        text: [
+          "I coordinated the team’s technical work and developed new microservices in Java 23 and Spring Boot for online product availability. I documented solution designs and drew architecture diagrams so the team could review how the services fit together. I wrote unit and integration tests to cover behavior within each service and across integrations.",
+          "I wrote Terraform to provision and configure AWS resources and manage Datadog dashboards as code. I set up GitHub Actions pipelines, managed Kubernetes releases with Helm charts, and used canary rollouts to introduce changes gradually.",
+          "I participated in the on-call rotation, investigated production incidents, and troubleshot live services. This gave me responsibility across the full service lifecycle, from design and implementation through deployment and production support.",
+        ],
       },
       ambush: {
         role: 'Back End Developer Specialist · Binance Wallet',
         place: 'São Paulo, Brazil · Remote',
+        summary: "I led the migration of an internal Binance Wallet service from a Java monolith to event-driven Go microservices, using Kafka for asynchronous transaction processing.",
         text: [
           "Developing and modernizing the internal wallet service, a core component of the platform's financial infrastructure. I led the migration from a monolithic, Java-based architecture to a modern, event-driven microservices approach using Go (Golang), significantly improving scalability, fault tolerance, and service isolation. I designed and implemented new RESTful APIs and event workflows, integrating technologies such as Kafka to enable reliable and asynchronous processing of high-volume transactions. My focus on clean architecture, testing (unit, integration, regression), and cross-team collaboration ensured high code quality and consistent delivery of business-critical features.",
         ],
@@ -85,6 +91,7 @@ export const en: Messages = {
       clara: {
         role: 'Software Development Specialist',
         place: 'São Paulo, Brazil · Remote',
+        summary: "I built Go and Kafka services at Clara and automated AWS provisioning and releases with Terraform, Jenkins, and GitHub Actions.",
         text: [
           'I developed microservices in Go (Golang) following an event-driven architecture, leveraging Kafka as the message broker to orchestrate communication and data flow across distributed services. Beyond backend service implementation, I utilized Go to build automation tools and scripts that streamlined infrastructure provisioning, environment configuration, and deployment tasks. I designed and maintained CI/CD pipelines using Git for version control, integrated with Jenkins and GitHub Actions for build and deployment automation, while ensuring code quality and test coverage through SonarCloud. I also applied Infrastructure as Code (IaC) practices with Terraform to provision and configure AWS resources, enabling scalable, reproducible cloud environments. Additionally, I contributed to diagnosing and resolving production issues, reinforcing my hands-on expertise in both development and infrastructure operations.',
         ],
@@ -92,6 +99,7 @@ export const en: Messages = {
       picpay: {
         role: 'Platform Specialist',
         place: 'São Paulo, Brazil · Remote',
+        summary: "I built Java and Spring services at PicPay and worked on CI/CD, AWS infrastructure, and identity integrations.",
         text: [
           'Application development for a microservice architecture following the SOLID principles based on DDD using Java 11 with Spring Framework modules such as Spring Batch, Spring Boot, Spring Data, and Spring Security, working with the pub/sub concept of Kafka topics, centralizing project dependencies on GitHub Packages, and measuring code quality and test coverage with SonarCloud. Utilizing the Atlassian ecosystem, with Confluence for process documentation and Jira for squad tasks, and GitHub as a remote repository. We used Agile methodology with Scrum, alongside others such as Kanban and XP.',
           'CI/CD process design using various technologies: Git to control source versioning, making the repository available for Jenkins, GitHub Actions or Drone (depending on the kind of project) to build, inspected by SonarCloud to ensure the integrity of the unit tests and the quality of the application code, and Harness to deploy the application. Docker for image generation and container management, and Terraform to automate the creation and configuration of AWS resources such as EC2, EKS, MSK, ElastiCache, ECR, RDS, S3, Route 53, VPC, SNS, IAM, and SQS. Troubleshooting with monitoring tools such as New Relic, Grafana, and Prometheus. Finally, use and administration of Kafka brokers.',
@@ -138,7 +146,6 @@ export const en: Messages = {
   },
   skills: {
     title: 'Stack',
-    clusterLoad: 'cluster load · 7 days',
     groups: {
       languages: 'Languages and frameworks',
       identity: 'Identity and security',
@@ -156,7 +163,7 @@ export const en: Messages = {
       { label: 'Languages', title: 'Portuguese, native', text: 'English, C1 (advanced)' },
       {
         label: 'Practices',
-        title: 'TDD, SOLID, 80%+ test coverage',
+        title: "Unit and integration testing",
         text: 'Code review, interviewing, architecture docs',
       },
     ],
@@ -164,11 +171,10 @@ export const en: Messages = {
   contact: {
     title: { before: "Let's build something ", highlight: 'secure' },
     lead: "Hiring for backend, cloud or identity work? Send me a message and I'll get back to you.",
-    emailMe: 'Email me',
-    linkedIn: 'Connect on LinkedIn',
-    gitHub: 'View on GitHub',
+    emailMe: 'E-mail',
+    linkedIn: 'LinkedIn',
     fields: { email: 'Email', phone: 'Phone', linkedin: 'LinkedIn', github: 'GitHub', location: 'Based in' },
-    location: 'São Caetano do Sul, Brazil',
+    location: 'Eindhoven, Netherlands',
     copyField: (field) => `Copy ${field.toLowerCase()}`,
     copied: 'Copied to clipboard',
   },

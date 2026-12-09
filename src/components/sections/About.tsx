@@ -34,7 +34,7 @@ export function About() {
               <Icon name={FOCUS_ICONS[id]} size={22} />
             </span>
             <div>
-              <h3>{copy.focus[id].title}</h3>
+              <h2>{copy.focus[id].title}</h2>
               <p className="muted">{copy.focus[id].text}</p>
             </div>
           </li>

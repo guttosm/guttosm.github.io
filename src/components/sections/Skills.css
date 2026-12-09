@@ -1,48 +1,23 @@
-/* Skill cards are Magic Bento cards; the content sits in the bento's content layer */
-.skill-card {
-  padding: 24px;
-  /* Lets the card lay its visual beside the text once the card itself is wide enough */
-  container-type: inline-size;
+.skill-card { padding: clamp(16px, 2.5vw, 24px); }
+.skill-card > .magic-bento__content { gap: 16px; }
+.skill-tags { display: flex; align-content: start; flex-wrap: wrap; gap: 8px; }
+.skill-tag {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  min-height: 36px; padding: 4px 10px 4px 8px; border-radius: 8px;
+  color: var(--fg); background: var(--chip); font: 500 14px/1.35 var(--font-body);
+}
+.skill-mark { display: block; flex: 0 0 30px; width: 30px; height: 30px; object-fit: contain; }
+:root[data-theme='dark'] .skill-mark:is([data-technology='Okta'], [data-technology='Kafka'], [data-technology='Tekton'], [data-technology='Gradle'], [data-technology='Helm'], [data-technology='MySQL']) {
+  filter: brightness(0) invert(.94);
+}
+:root[data-theme='dark'] .skill-mark:is([data-technology='SAML'], [data-technology='SCIM']) { filter: brightness(2); }
+:root[data-theme='dark'] .skill-mark[data-technology='Datadog'] { content: url('../../assets/brands/datadog-white.svg'); }
+@media (max-width: 390px) {
+  .skill-tags { gap: 6px; }
+  .skill-tag { gap: 6px; padding-right: 8px; font-size: 13px; }
 }
 
-.skill-card > .magic-bento__content {
-  gap: 18px;
-}
-
-.skill-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* Animated visuals: toggles, pipeline and hub */
-.skill-visual {
-  --mb-visual-h: auto;
-}
-
-.skill-card-data .skill-visual {
-  --mb-visual-h: 130px;
-}
-
-/* Cluster dashboards in the AWS and GCP cards */
-.skill-card-aws .skill-visual,
-.skill-card-gcp .skill-visual {
-  --mb-visual-h: 96px;
-}
-
-/* Wide cards: text on the left, visual on the right */
-@container (min-width: 500px) {
-  .skill-card-identity > .magic-bento__content,
-  .skill-card-devops > .magic-bento__content,
-  .skill-card-data > .magic-bento__content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 28px;
-  }
-}
-
-.skill-card h3 {
+.skill-card h2 {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 17px;

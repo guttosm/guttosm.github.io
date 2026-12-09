@@ -11,28 +11,30 @@ interface CollapsibleProps {
   lessLabel: string;
   /** Re-measure when this changes, e.g. the language */
   contentKey?: unknown;
+  hidePreview?: boolean;
   children: ReactNode;
 }
 
 /**
  * Shows the first lines of long content with a toggle to reveal the rest.
- * Short content is shown in full, without a toggle. Screen readers always get the full text.
+ * Short content is shown in full, without a toggle. A separate summary can replace the preview.
  */
-export function Collapsible({ id, moreLabel, lessLabel, contentKey, children }: CollapsibleProps) {
+export function Collapsible({ id, moreLabel, lessLabel, contentKey, hidePreview = false, children }: CollapsibleProps) {
   const [expanded, setExpanded] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const overflowing = useIsOverflowing(contentRef, !expanded, contentKey);
+  const overflowing = useIsOverflowing(contentRef, !expanded && !hidePreview, contentKey);
 
   return (
     <div className="collapsible">
       <div
         id={id}
         ref={contentRef}
+        hidden={hidePreview && !expanded}
         className={cx('collapsible-content', !expanded && 'is-clamped', !expanded && overflowing && 'is-faded')}
       >
         {children}
       </div>
-      {(overflowing || expanded) && (
+      {(hidePreview || overflowing || expanded) && (
         <button
           type="button"
           className="collapsible-toggle"

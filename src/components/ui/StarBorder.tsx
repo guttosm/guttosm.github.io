@@ -188,7 +188,7 @@ const project = (shape: Shape, px: number, py: number) => {
  * so the light can sit behind the content.
  */
 export function StarBorder({
-  color = 'var(--cyan)',
+  color = 'var(--border-light)',
   trailColor,
   duration = 4,
   thickness = 1,

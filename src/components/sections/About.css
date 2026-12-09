@@ -51,7 +51,7 @@
   justify-content: center;
 }
 
-.focus-card h3 {
+.focus-card h2 {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 18px;

@@ -5,7 +5,7 @@
 // security toggles are real switches that only the visitor flips.
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { Icon, type IconName } from './Icon';
+import { Icon } from './Icon';
 import './MagicBentoVisuals.css';
 
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
@@ -239,35 +239,27 @@ export function BentoHub({ center, nodes }: { center: string; nodes: readonly Hu
   );
 }
 
-export interface ToggleSetting {
-  icon: IconName;
-  label: string;
-}
-
-/** Settings with real switches: each starts off and flips only when it is clicked. */
-export function BentoToggles({ settings }: { settings: readonly ToggleSetting[] }) {
-  const [enabled, setEnabled] = useState<ReadonlySet<string>>(() => new Set());
-
-  const toggle = (label: string) =>
-    setEnabled((previous) => {
-      const next = new Set(previous);
-      if (!next.delete(label)) next.add(label);
-      return next;
-    });
+/** Local demo of three independent identity controls. */
+export function BentoToggles({ labels }: { labels: readonly string[] }) {
+  const [enabled, setEnabled] = useState<readonly boolean[]>(() => labels.map(() => false));
 
   return (
     <div className="magic-bento__shield">
-      {settings.map((setting) => (
+      {labels.map((label, index) => (
         <button
-          key={setting.label}
+          key={index}
           type="button"
           role="switch"
-          aria-checked={enabled.has(setting.label)}
+          aria-checked={enabled[index]}
           className="magic-bento__setting magic-bento__tile"
-          onClick={() => toggle(setting.label)}
+          onClick={() => setEnabled((current) => current.map((on, i) => i === index ? !on : on))}
         >
-          <Icon name={setting.icon} size={14} />
-          <span className="magic-bento__setting-label">{setting.label}</span>
+          <svg className="setting-lock" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path className="setting-lock__shackle" d="M6 12V8a5 5 0 0 1 10 0v4" />
+            <rect x="4" y="11" width="15" height="10" rx="3" fill="currentColor" />
+            <path d="M11.5 15v2" stroke="var(--card)" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <span className="magic-bento__setting-label">{label}</span>
           <span className="magic-bento__switch" aria-hidden="true" />
         </button>
       ))}
