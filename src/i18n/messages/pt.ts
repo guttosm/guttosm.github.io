@@ -51,8 +51,6 @@ export const pt: Messages = {
     delivery: {
       title: 'Como eu entrego',
       lead: 'Um push inicia o GitHub Actions, o Terraform provisiona a AWS e um canary leva a versão ao EKS.',
-      pause: 'Pausar',
-      play: 'Reproduzir',
       steps: {
         push: { title: 'git push', text: 'Merge na main' },
         terraform: { title: 'Terraform', text: 'Provisiona a AWS' },

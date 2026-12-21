@@ -76,8 +76,6 @@ export interface Messages {
     delivery: {
       title: string;
       lead: string;
-      pause: string;
-      play: string;
       steps: Record<StepId, TitledText>;
       /** The pieces of the picture Terraform builds */
       architecture: ArchitectureLabels;
