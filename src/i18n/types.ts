@@ -37,6 +37,8 @@ export interface Messages {
     language: string;
   };
   nav: Record<SectionId, string>;
+  /** The terminal intro before the site */
+  intro: { skip: string };
   hero: {
     eyebrow: string;
     intro: string;
