@@ -170,8 +170,11 @@
   animation-play-state: paused;
 }
 
-/* Transform */
+/* Transform: the file and its result are two equal boxes, with the beam halfway between them */
 .delivery-stage {
+  --edge: 24px;
+  --beam: 50%;
+  --gap: 44px;
   position: relative;
   height: 440px;
   margin-top: 24px;
@@ -192,8 +195,8 @@
 .delivery-source,
 .delivery-result {
   position: absolute;
-  top: 90px;
-  height: 258px;
+  top: 58px;
+  bottom: 58px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -201,8 +204,10 @@
 }
 
 .delivery-source {
-  left: 2%;
-  width: 28%;
+  right: calc(100% - var(--beam) + var(--gap));
+  left: var(--edge);
+  display: flex;
+  flex-direction: column;
   will-change: transform;
 }
 
@@ -214,7 +219,7 @@
 }
 
 .delivery-source pre {
-  margin: 0;
+  margin: auto 0;
   padding: 12px 14px;
   overflow: hidden;
   color: var(--fg);
@@ -225,7 +230,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 35%;
+  left: calc(var(--beam) - 1px);
   width: 2px;
   background: var(--purple);
   box-shadow:
@@ -235,15 +240,24 @@
 }
 
 .delivery-result {
-  right: 10%;
-  width: 38%;
-  padding: 12px 14px;
+  right: var(--edge);
+  left: calc(var(--beam) + var(--gap));
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+}
+
+.delivery-rows {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .delivery-result-title {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 6px;
   font: 600 14px var(--font-display);
 }
 
@@ -256,7 +270,6 @@
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 4px;
-  margin-bottom: 4px;
 }
 
 .delivery-pods span {
@@ -272,10 +285,15 @@
 
 .delivery-row {
   display: flex;
+  min-height: 0;
+  flex: 1 1 0;
   align-items: center;
   gap: 10px;
-  padding: 7px 0;
-  opacity: 0.22;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  opacity: 0.3;
   transition: opacity 0.45s ease;
 }
 
@@ -312,11 +330,16 @@
 }
 
 /* The picture Terraform builds: no card around it, and larger than the rows of the other steps */
+.delivery-stage[data-step='terraform'] {
+  --beam: 36%;
+}
+
 .delivery-stage[data-step='terraform'] .delivery-result {
   top: 0;
-  right: 0;
-  width: 61%;
-  height: 100%;
+  right: 8px;
+  bottom: 0;
+  left: calc(var(--beam) + 12px);
+  display: block;
   padding: 4px;
   border: 0;
   background: none;
@@ -581,25 +604,13 @@
 }
 
 /* The tests: a flask beside the list of suites */
-.delivery-stage[data-step='test'] .delivery-result {
-  top: 70px;
-  right: 4%;
-  display: flex;
-  width: 53%;
-  height: 300px;
-  align-items: center;
-  gap: 5%;
-}
-
-.delivery-stage[data-step='test'] .delivery-rows {
-  min-width: 0;
-  flex: 1;
-}
-
 .flask {
-  width: 44%;
+  width: 40%;
   height: 100%;
   flex: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
 }
 
 .flask-shadow {
@@ -767,7 +778,7 @@
 }
 
 /* Narrow screens: the file on top drops through a horizontal beam onto the result */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .delivery-stage {
     height: 625px;
   }
@@ -776,11 +787,11 @@
   .delivery-result {
     right: 12px;
     left: 12px;
-    width: auto;
   }
 
   .delivery-source {
     top: 12px;
+    bottom: auto;
     height: 232px;
   }
 
@@ -797,23 +808,15 @@
     height: 2px;
   }
 
-  .delivery-stage[data-step='test'] .delivery-result {
-    top: 290px;
-    right: 12px;
-    width: auto;
+  .delivery-result {
+    top: 282px;
+    bottom: 12px;
   }
 
   .delivery-stage[data-step='terraform'] .delivery-result {
-    top: 282px;
+    top: 276px;
     right: 12px;
-    width: auto;
-    height: 336px;
-  }
-
-  .delivery-result {
-    top: 290px;
-    height: auto;
-    min-height: 258px;
+    left: 12px;
   }
 }
 
@@ -853,16 +856,17 @@
 
 @media (max-width: 480px) {
   .delivery-stage[data-step='test'] .delivery-result {
-    padding: 12px 10px;
-    gap: 4%;
+    padding: 10px;
+    gap: 8px;
   }
 
   .flask {
-    width: 36%;
+    width: 34%;
   }
 
   .delivery-stage[data-step='test'] .delivery-row {
     gap: 7px;
+    padding: 3px 7px;
   }
 
   .delivery-stage[data-step='test'] .delivery-row strong {
