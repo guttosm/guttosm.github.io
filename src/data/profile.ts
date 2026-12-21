@@ -21,7 +21,7 @@ export const profile = {
     url: 'https://github.com/guttosm',
     label: '/guttosm',
   },
-  cvUrl: `${import.meta.env.BASE_URL}Gustavo-Simoes-de-Moraes-CV.pdf`,
+  cvUrl: `${import.meta.env.BASE_URL}CV_Gustavo_Moraes.pdf`,
 } as const;
 
 export const FOCUS_AREA_IDS = ['backends', 'identity', 'cloud'] as const;

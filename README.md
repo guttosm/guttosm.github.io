@@ -19,7 +19,7 @@ Requires Node.js 18 or newer.
 
 - **Same in every language** (contact details, companies, dates, tech names): `src/data/profile.ts`
 - **Text in each language:** `src/i18n/messages/en.ts`, `pt.ts` and `nl.ts`
-- **The CV behind "Download CV":** `public/Gustavo-Simoes-de-Moraes-CV.pdf`
+- **The CV behind "Download CV":** `public/CV_Gustavo_Moraes.pdf`
 
 - Company logos are local SVGs in `public/logos/`. See [company logo sources](docs/company-logos.md).
 
