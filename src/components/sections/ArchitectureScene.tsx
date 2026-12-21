@@ -75,7 +75,8 @@ const DECK = 0.75;
 const NODES = [1, 3.7, 6.4];
 const PODS: readonly Point[] = [0.35, 1.4].flatMap((y) => [0.3, 1.4, 2.5].map((x): Point => [x, y]));
 const TOPICS = [11.9, 12.95, 14];
-const MESSAGES = [4.9, 6.3, 7.7];
+const MESSAGES = [5.45, 6.75, 8.05];
+const BROKER = { y: 4.1, width: 0.85, depth: 1.05, height: 1.7 };
 // Services of the region, outside the VPC
 const SERVICES = [
   { name: 'IAM', logo: 'aws-iam', x: 4.5 },
@@ -83,6 +84,23 @@ const SERVICES = [
   { name: 'S3', logo: 's3', x: 10.5 },
   { name: 'SQS', logo: 'sqs', x: 13.5 },
 ];
+
+/** A server at the head of its topic, with drive bays and lights on the front. */
+function Broker({ x }: { x: number }) {
+  const front = BROKER.y + BROKER.depth;
+  return (
+    <g>
+      <Box at={[x, BROKER.y, GROUND]} size={[BROKER.width, BROKER.depth, BROKER.height]} className="iso-server" />
+      {[0.7, 1.05, 1.4].map((z) => (
+        <g key={z}>
+          <polyline className="iso-etch" points={points([x + 0.15, front, GROUND + z], [x + 0.5, front, GROUND + z])} />
+          <polyline className="iso-led" points={points([x + 0.68, front, GROUND + z], [x + 0.7, front, GROUND + z])} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 const CLOUD = 'M-38 14a15 15 0 0 1-2-30a21 21 0 0 1 38-11a17 17 0 0 1 29 11a15 15 0 0 1 9 30Z';
 const CLOUD_LAYERS = 9;
 
@@ -110,7 +128,7 @@ export function ArchitectureScene({ labels, shown }: ArchitectureSceneProps) {
     ['VPC', 'Route 53', 'ALB', ...SERVICES.map((service) => service.name)],
     [labels.cluster, labels.controlPlane, 'Ingress', 'Service', 'HPA', 'Secrets'],
     [labels.nodes, 'Pods'],
-    [labels.topics, 'RDS'],
+    [labels.brokers, labels.topics, 'RDS'],
   ];
 
   return (
@@ -199,12 +217,13 @@ export function ArchitectureScene({ labels, shown }: ArchitectureSceneProps) {
 
         <g className="iso-piece accent-magenta" {...piece(3)}>
           <Part index={0}>
-            <Cylinder at={[13.5, 2.2, GROUND]} radius={1.15} height={1.5} />
-            <Label over={[13.5, 2.2]} dy={-24}>RDS</Label>
+            <Cylinder at={[14.2, 1.7, GROUND]} radius={1.15} height={1.5} />
+            <Label over={[14.2, 1.7]} dy={-24}>RDS</Label>
           </Part>
           {TOPICS.map((x, topic) => (
             <Part key={x} index={topic + 1}>
-              <Box at={[x, 4.6, GROUND]} size={[0.8, 4.8, 0.4]} />
+              <Broker x={x} />
+              <Box at={[x, 5.2, GROUND]} size={[0.8, 4.4, 0.4]} />
               {MESSAGES.map((y) => (
                 <g key={y} className="iso-message" style={{ animationDelay: `${topic * -0.5}s` }}>
                   <Box at={[x + 0.15, y, GROUND + 0.4]} size={[0.5, 0.5, 0.4]} />
@@ -213,13 +232,15 @@ export function ArchitectureScene({ labels, shown }: ArchitectureSceneProps) {
             </Part>
           ))}
           <Part index={4}>
-            <Label over={[16, 6.4]} dy={42}>{labels.topics}</Label>
+            <polyline className="iso-leader" points={points([14.9, 4.6, 1.2], [17.2, 4.6, 1.2])} />
+            <Label over={[18.4, 4.6]} dy={-6}>{labels.brokers}</Label>
+            <Label over={[16, 7.4]} dy={42}>{labels.topics}</Label>
           </Part>
         </g>
 
         <g className="iso-links" data-shown={complete}>
-          <polyline points={points([11, 6.6, GROUND], [11.9, 6.6, GROUND])} />
-          <polyline points={points([11, 2.2, GROUND], [12.4, 2.2, GROUND])} />
+          <polyline points={points([11, 4.7, GROUND], [11.9, 4.7, GROUND])} />
+          <polyline points={points([11, 1.7, GROUND], [13, 1.7, GROUND])} />
         </g>
       </svg>
       <ul className="architecture-legend">

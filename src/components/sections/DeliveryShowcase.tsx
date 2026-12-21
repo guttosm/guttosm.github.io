@@ -8,7 +8,7 @@ import './DeliveryShowcase.css';
 const DURATION: Record<StepId, number> = {
   push: 1100,
   terraform: 8000,
-  test: 4200,
+  test: 6000,
   image: 4200,
   canary: 5600,
   live: 3200,
