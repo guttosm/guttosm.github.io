@@ -125,8 +125,8 @@ describe('App', () => {
   it('lists both callable phone numbers with the Dutch number first', () => {
     renderAt('/contact', 'pt');
     const phones = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('tel:'));
-    expect(phones.map((link) => link.getAttribute('href'))).toEqual(['tel:+31644376273', 'tel:+5511995549317']);
-    expect(phones[0]).toHaveAccessibleName('+31 6 4437 6273');
+    expect(phones.map((link) => link.getAttribute('href'))).toEqual(['tel:+31659038533', 'tel:+5511995549317']);
+    expect(phones[0]).toHaveAccessibleName('+31 6 5903 8533');
   });
 
   it.each(['pt', 'en', 'nl'] as const)('keeps the About profile and focus areas without the pillars section in %s', (locale) => {
