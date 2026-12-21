@@ -331,7 +331,7 @@
 }
 
 /* The picture Terraform builds: no card around it, and larger than the rows of the other steps */
-.delivery-stage[data-scene] .delivery-result {
+.delivery-stage[data-step='terraform'] .delivery-result {
   top: 0;
   right: 0;
   width: 61%;
@@ -341,7 +341,7 @@
   background: none;
 }
 
-.delivery-stage[data-scene] canvas {
+:is(.delivery-stage[data-step='terraform'], .delivery-stage[data-step='test']) canvas {
   z-index: 1;
 }
 
@@ -399,6 +399,30 @@
   fill: color-mix(in srgb, var(--accent) 28%, var(--card));
 }
 
+/* Brokers are lighter than the topics they serve */
+.iso-server .iso-top {
+  fill: color-mix(in srgb, var(--accent) 22%, #ffffff);
+}
+
+.iso-etch,
+.iso-led {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.iso-led {
+  stroke: #4ade80;
+  stroke-width: 2.6;
+}
+
+.iso-leader {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
 /* Tiles with a logo are light on top in both themes, for the logo's own colours */
 .iso-tile .iso-top {
   fill: #f4f2ff;
@@ -454,6 +478,149 @@
   animation: iso-flow 0.8s linear infinite;
 }
 
+/* The tests: a flask beside the list of suites */
+.delivery-stage[data-step='test'] .delivery-result {
+  top: 70px;
+  right: 4%;
+  display: flex;
+  width: 53%;
+  height: 300px;
+  align-items: center;
+  gap: 5%;
+}
+
+.delivery-stage[data-step='test'] .delivery-rows {
+  min-width: 0;
+  flex: 1;
+}
+
+.flask {
+  width: 44%;
+  height: 100%;
+  flex: none;
+}
+
+.flask-back {
+  fill: color-mix(in srgb, var(--ok) 8%, transparent);
+}
+
+.flask-glass,
+.flask-lip {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg) 55%, var(--card));
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.flask-lip {
+  fill: var(--card);
+}
+
+.flask-shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+  opacity: 0.4;
+}
+
+.flask-mark {
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  transition: stroke 0.5s ease;
+}
+
+.flask-mark[data-shown] {
+  stroke: #ffffff;
+}
+
+.flask-level {
+  transition: transform 1s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.flask-wave {
+  animation: flask-wave 2.4s linear infinite;
+}
+
+.flask-wave-back {
+  fill: #86efac;
+  opacity: 0.6;
+  animation-duration: 3.7s;
+  animation-direction: reverse;
+}
+
+.flask-bubbles circle {
+  fill: #dcfce7;
+  fill-opacity: 0.55;
+  stroke: #f0fdf4;
+  stroke-width: 1;
+  animation: flask-rise 2.4s ease-in infinite;
+}
+
+/* Bubbles leave the neck once every suite has passed */
+.flask-fumes circle {
+  fill: color-mix(in srgb, #4ade80 45%, transparent);
+  stroke: #22c55e;
+  stroke-width: 1.2;
+  opacity: 0;
+}
+
+.flask[data-full] .flask-fumes circle {
+  animation: flask-fume 2.4s ease-out infinite;
+}
+
+.delivery[data-paused] .flask * {
+  animation-play-state: paused;
+}
+
+@keyframes flask-wave {
+  to {
+    transform: translateX(100px);
+  }
+}
+
+@keyframes flask-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(5px, -58px);
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-3px, -112px);
+  }
+}
+
+@keyframes flask-fume {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(6px, -40px);
+  }
+}
+
 /* Messages move along their topic, down and to the left */
 .architecture[data-complete] .iso-message {
   animation: iso-message 1.6s ease-in-out infinite alternate;
@@ -506,7 +673,13 @@
     height: 2px;
   }
 
-  .delivery-stage[data-scene] .delivery-result {
+  .delivery-stage[data-step='test'] .delivery-result {
+    top: 290px;
+    right: 12px;
+    width: auto;
+  }
+
+  .delivery-stage[data-step='terraform'] .delivery-result {
     top: 282px;
     right: 12px;
     width: auto;
@@ -555,6 +728,28 @@
 }
 
 @media (max-width: 480px) {
+  .delivery-stage[data-step='test'] .delivery-result {
+    padding: 12px 10px;
+    gap: 4%;
+  }
+
+  .flask {
+    width: 36%;
+  }
+
+  .delivery-stage[data-step='test'] .delivery-row {
+    gap: 7px;
+  }
+
+  .delivery-stage[data-step='test'] .delivery-row strong {
+    font-size: 12px;
+  }
+
+  .delivery-stage[data-step='test'] .delivery-row-check {
+    width: 18px;
+    height: 18px;
+  }
+
   .delivery header {
     flex-direction: column;
     gap: 12px;

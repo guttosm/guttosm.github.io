@@ -4,6 +4,7 @@ import type { ArchitectureLabels, DeliveryResult } from '../../i18n/types';
 import { accentAt } from '../../utils/accent';
 import { Icon } from '../ui/Icon';
 import { ArchitectureScene } from './ArchitectureScene';
+import { TestFlask } from './TestFlask';
 
 /*
  * A file slides into a beam of light and comes out as what the step produced. Everything on screen is a
@@ -117,7 +118,7 @@ export function DeliveryTransform({
       if (scan <= 0 || progress > SCAN_END + FLIGHT) return;
 
       const theme = getComputedStyle(stage);
-      const colors = ['--purple', '--cyan', '--magenta'].map((name) => theme.getPropertyValue(name));
+      const colors = (id === 'test' ? ['--ok'] : ['--purple', '--cyan', '--magenta']).map((name) => theme.getPropertyValue(name));
       const origin = stage.getBoundingClientRect();
       // Rows are met at the edge of their card, the pieces of the picture where they stand
       const targets = Array.from(output.querySelectorAll('[data-target]'), (element, index) => {
@@ -170,12 +171,12 @@ export function DeliveryTransform({
       cancelAnimationFrame(frame);
       resize?.disconnect();
     };
-  }, [mode, running, duration]);
+  }, [id, mode, running, duration]);
 
   const weight = CANARY_WEIGHTS[shown];
 
   return (
-    <div ref={stageRef} className="delivery-stage" data-scene={result ? undefined : ''} aria-hidden="true">
+    <div ref={stageRef} className="delivery-stage" data-step={id} aria-hidden="true">
       <div ref={sourceRef} className="delivery-source">
         <p className="delivery-file">{source.file}</p>
         <pre>{source.code.join('\n')}</pre>
@@ -184,33 +185,43 @@ export function DeliveryTransform({
       <canvas ref={canvasRef} />
       <div ref={resultRef} className="delivery-result">
         {!result && <ArchitectureScene labels={architecture} shown={shown} />}
-        {result && <p className="delivery-result-title">
-          {result.title}
-          {id === 'canary' && <span>{weight}%</span>}
-        </p>}
-        {id === 'canary' && (
-          <div className="delivery-pods">
-            {Array.from({ length: PODS }, (_, pod) => (
-              <span key={pod} data-new={pod < (weight / 100) * PODS ? '' : undefined} />
+        {id === 'test' && <TestFlask passed={shown} total={ROWS} />}
+        {result && (
+          <div className="delivery-rows">
+            <p className="delivery-result-title">
+              {result.title}
+              {id === 'canary' && <span>{weight}%</span>}
+              {id === 'test' && (
+                <span>
+                  {shown}/{ROWS}
+                </span>
+              )}
+            </p>
+            {id === 'canary' && (
+              <div className="delivery-pods">
+                {Array.from({ length: PODS }, (_, pod) => (
+                  <span key={pod} data-new={pod < (weight / 100) * PODS ? '' : undefined} />
+                ))}
+              </div>
+            )}
+            {result.rows.map((row, index) => (
+              <div
+                key={row.title}
+                className={`delivery-row accent-${accentAt(index)}`}
+                data-target={id === 'test' ? undefined : ''}
+                data-shown={index < shown ? '' : undefined}
+              >
+                <span className="delivery-row-check">
+                  <Icon name="check" size={12} />
+                </span>
+                <span>
+                  <strong>{row.title}</strong>
+                  <small>{row.text}</small>
+                </span>
+              </div>
             ))}
           </div>
         )}
-        {result?.rows.map((row, index) => (
-          <div
-            key={row.title}
-            className={`delivery-row accent-${accentAt(index)}`}
-            data-target=""
-            data-shown={index < shown ? '' : undefined}
-          >
-            <span className="delivery-row-check">
-              <Icon name="check" size={12} />
-            </span>
-            <span>
-              <strong>{row.title}</strong>
-              <small>{row.text}</small>
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );

@@ -56,8 +56,25 @@ describe('DeliveryShowcase', () => {
     expect(container.querySelectorAll('.iso-piece[data-shown]')).toHaveLength(4);
     expect(container.querySelector('.architecture')).toHaveAttribute('data-complete');
     const names = Array.from(container.querySelectorAll('.architecture-scene text'), (text) => text.textContent);
-    expect(names).toEqual(expect.arrayContaining(['VPC', 'Route 53', 'ALB', 'ECR', 'RDS', 'Kafka topics']));
+    expect(names).toEqual(expect.arrayContaining(['VPC', 'Route 53', 'ALB', 'ECR', 'RDS', 'Kafka brokers', 'Kafka topics']));
     expect(names).toEqual(expect.arrayContaining(['EKS cluster', 'Control plane', 'Ingress', 'Service', 'HPA', 'Pods', 'Nodes']));
+  });
+
+  it('fills the flask as the test suites pass', async () => {
+    const { container } = show();
+    fireEvent.click(screen.getByRole('button', { name: /^GitHub Actions/ }));
+    const level = () => Number(container.querySelector<SVGGElement>('.flask-level')!.style.transform.match(/[\d.]+/)![0]);
+    const empty = level();
+
+    await play(3500);
+    const partly = level();
+    expect(partly).toBeLessThan(empty);
+    expect(container.querySelector('.flask')).not.toHaveAttribute('data-full');
+
+    await play(2200);
+    expect(level()).toBeLessThan(partly);
+    expect(container.querySelector('.flask')).toHaveAttribute('data-full');
+    expect(container.querySelector('.delivery-result-title')).toHaveTextContent('4/4');
   });
 
   it('stays on its step while paused', async () => {

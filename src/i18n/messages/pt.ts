@@ -66,6 +66,7 @@ export const pt: Messages = {
         cluster: 'Cluster EKS',
         controlPlane: 'Control plane',
         nodes: 'Nós',
+        brokers: 'Brokers Kafka',
         topics: 'Tópicos Kafka',
       },
       results: {
