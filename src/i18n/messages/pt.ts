@@ -61,7 +61,13 @@ export const pt: Messages = {
         canary: { title: 'Canary', text: '20% → 60% → 100%' },
         live: { title: 'No ar no EKS', text: 'Todo o tráfego' },
       },
-      architecture: { cloud: 'Nuvem AWS', cluster: 'Cluster EKS', servers: 'Servidores', topics: 'Tópicos Kafka' },
+      architecture: {
+        cloud: 'AWS',
+        cluster: 'Cluster EKS',
+        controlPlane: 'Control plane',
+        nodes: 'Nós',
+        topics: 'Tópicos Kafka',
+      },
       results: {
         test: {
           title: 'Verificações',
