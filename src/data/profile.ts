@@ -8,9 +8,9 @@ export const profile = {
   lastName: 'Moraes',
   shortName: 'Gustavo Moraes',
   initials: 'GSM',
-  email: 'gsimoes.shark@gmail.com',
+  email: 'simoes.gutto@gmail.com',
   phones: [
-    { country: 'NL', number: '+31 6 4437 6273' },
+    { country: 'NL', number: '+31 6 5903 8533' },
     { country: 'BR', number: '+55 (11) 99554-9317' },
   ],
   linkedin: {
