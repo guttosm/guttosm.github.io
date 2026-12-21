@@ -4,6 +4,7 @@ import { accentAt } from '../../utils/accent';
 import { Icon, type IconName } from '../ui/Icon';
 import { Section } from '../ui/Section';
 import { SectionHeader } from '../ui/SectionHeader';
+import { DeliveryShowcase } from './DeliveryShowcase';
 import './About.css';
 
 const FOCUS_ICONS: Record<FocusAreaId, IconName> = {
@@ -40,6 +41,7 @@ export function About() {
           </li>
         ))}
       </ul>
+      <DeliveryShowcase />
     </Section>
   );
 }

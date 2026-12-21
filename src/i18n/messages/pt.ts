@@ -48,6 +48,50 @@ export const pt: Messages = {
     body: [
       'Longe do teclado: economia comportamental, adestramento de cães, academia e anime.',
     ],
+    delivery: {
+      title: 'Como eu entrego',
+      lead: 'Um push inicia o GitHub Actions, o Terraform provisiona a AWS e um canary leva a versão ao EKS.',
+      pause: 'Pausar',
+      play: 'Reproduzir',
+      steps: {
+        push: { title: 'git push', text: 'Merge na main' },
+        terraform: { title: 'Terraform', text: 'Provisiona a AWS' },
+        test: { title: 'GitHub Actions', text: 'Lint e testes' },
+        image: { title: 'Imagem Docker', text: 'Build e push' },
+        canary: { title: 'Canary', text: '20% → 60% → 100%' },
+        live: { title: 'No ar no EKS', text: 'Todo o tráfego' },
+      },
+      architecture: { cloud: 'Nuvem AWS', cluster: 'Cluster EKS', servers: 'Servidores', topics: 'Tópicos Kafka' },
+      results: {
+        test: {
+          title: 'Verificações',
+          rows: [
+            { title: 'Lint', text: 'Sem problemas' },
+            { title: 'Testes unitários', text: 'Aprovados' },
+            { title: 'Testes de integração', text: 'Aprovados' },
+            { title: 'Testes end-to-end', text: 'Aprovados' },
+          ],
+        },
+        image: {
+          title: 'Imagem do contêiner',
+          rows: [
+            { title: 'Binário Go', text: 'Linkado estaticamente' },
+            { title: 'Imagem mínima', text: 'Sem shell e sem root' },
+            { title: 'Tag com o commit', text: 'sha-3f9c2ab' },
+            { title: 'Enviada ao registry', text: 'Fixada por digest' },
+          ],
+        },
+        canary: {
+          title: 'Nova versão',
+          rows: [
+            { title: 'Canary em 20%', text: 'Primeiros pods na nova versão' },
+            { title: 'Análise no Datadog', text: 'Taxa de erros e latência saudáveis' },
+            { title: 'Canary em 60%', text: 'Analisado novamente' },
+            { title: '100% promovido', text: 'Uma falha reverteria a versão' },
+          ],
+        },
+      },
+    },
     focus: {
       backends: {
         title: 'Backends orientados a eventos',
