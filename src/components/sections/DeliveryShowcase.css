@@ -192,7 +192,7 @@
 /* Transform */
 .delivery-stage {
   position: relative;
-  height: 300px;
+  height: 440px;
   margin-top: 24px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -211,7 +211,7 @@
 .delivery-source,
 .delivery-result {
   position: absolute;
-  top: 20px;
+  top: 90px;
   height: 258px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -220,8 +220,8 @@
 }
 
 .delivery-source {
-  left: 3%;
-  width: 32%;
+  left: 2%;
+  width: 28%;
   will-change: transform;
 }
 
@@ -244,7 +244,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 44%;
+  left: 35%;
   width: 2px;
   background: var(--purple);
   box-shadow:
@@ -254,8 +254,8 @@
 }
 
 .delivery-result {
-  right: 3%;
-  width: 34%;
+  right: 10%;
+  width: 38%;
   padding: 12px 14px;
 }
 
@@ -333,8 +333,8 @@
 /* The picture Terraform builds: no card around it, and larger than the rows of the other steps */
 .delivery-stage[data-scene] .delivery-result {
   top: 0;
-  right: 1%;
-  width: 45%;
+  right: 0;
+  width: 61%;
   height: 100%;
   padding: 4px;
   border: 0;
@@ -345,16 +345,29 @@
   z-index: 1;
 }
 
+.architecture {
+  height: 100%;
+}
+
 .architecture-scene {
   display: block;
   width: 100%;
   height: 100%;
 }
 
+.architecture-legend {
+  display: none;
+}
+
 .architecture-scene text {
   fill: var(--fg);
-  font: 600 13px var(--font-body);
+  font: 700 11px var(--font-body);
   text-anchor: middle;
+  /* A halo keeps the names readable over the picture */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-linejoin: round;
+  stroke-width: 3.5px;
 }
 
 .iso-top,
@@ -386,20 +399,34 @@
   fill: color-mix(in srgb, var(--accent) 28%, var(--card));
 }
 
-.iso-etch,
-.iso-led {
+/* Tiles with a logo are light on top in both themes, for the logo's own colours */
+.iso-tile .iso-top {
+  fill: #f4f2ff;
+}
+
+.iso-pod :is(.iso-top, .iso-left, .iso-right) {
+  stroke: color-mix(in srgb, var(--ok) 70%, #0a0f24);
+}
+
+.iso-pod .iso-top {
+  fill: color-mix(in srgb, var(--ok) 45%, #ffffff);
+}
+
+.iso-pod .iso-left {
+  fill: color-mix(in srgb, var(--ok) 80%, #ffffff);
+}
+
+.iso-pod .iso-right {
+  fill: color-mix(in srgb, var(--ok) 85%, #0a0f24);
+}
+
+.iso-ring {
   fill: none;
   stroke: var(--card);
-  stroke-linecap: round;
-  stroke-width: 2.2;
+  stroke-width: 1.6;
 }
 
-.iso-led {
-  stroke: #4ade80;
-  stroke-width: 3.2;
-}
-
-.iso-piece {
+.iso-part {
   opacity: 0;
   transform: translateY(-26px);
   transition:
@@ -407,7 +434,8 @@
     transform 0.7s cubic-bezier(0.22, 1.3, 0.36, 1);
 }
 
-.iso-piece[data-shown] {
+.iso-piece[data-shown] .iso-part {
+  transition-delay: calc(var(--part) * 90ms);
   opacity: 1;
   transform: none;
 }
@@ -426,8 +454,8 @@
   animation: iso-flow 0.8s linear infinite;
 }
 
-/* Messages move along their topic, one unit of the picture down and to the left */
-.architecture-scene[data-complete] .iso-message {
+/* Messages move along their topic, down and to the left */
+.architecture[data-complete] .iso-message {
   animation: iso-message 1.6s ease-in-out infinite alternate;
 }
 
@@ -443,14 +471,14 @@
 
 @keyframes iso-message {
   to {
-    transform: translate(-24.8px, 14.3px);
+    transform: translate(-20px, 11.5px);
   }
 }
 
 /* Narrow screens: the file on top drops through a horizontal beam onto the result */
 @media (max-width: 760px) {
   .delivery-stage {
-    height: 590px;
+    height: 625px;
   }
 
   .delivery-source,
@@ -482,7 +510,7 @@
     top: 282px;
     right: 12px;
     width: auto;
-    height: 300px;
+    height: 336px;
   }
 
   .delivery-result {
@@ -492,11 +520,41 @@
   }
 }
 
-@media (max-width: 480px) {
-  .architecture-scene text {
-    font-size: 18px;
+@media (max-width: 560px) {
+  .architecture-scene {
+    height: 196px;
   }
 
+  .architecture-scene text {
+    display: none;
+  }
+
+  .architecture-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .architecture-legend li {
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 10.5px;
+    opacity: 0.25;
+    transition: opacity 0.5s ease;
+  }
+
+  .architecture-legend [data-shown] {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
   .delivery header {
     flex-direction: column;
     gap: 12px;

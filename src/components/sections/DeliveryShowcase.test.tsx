@@ -52,10 +52,12 @@ describe('DeliveryShowcase', () => {
 
     expect(container.querySelector('.delivery-file')).toHaveTextContent('main.tf');
     expect(container.querySelectorAll('.iso-piece[data-shown]')).toHaveLength(0);
-    await play(6500);
+    await play(7500);
     expect(container.querySelectorAll('.iso-piece[data-shown]')).toHaveLength(4);
-    expect(container.querySelector('.architecture-scene')).toHaveAttribute('data-complete');
-    expect(container.querySelector('.architecture-scene')).toHaveTextContent('AWS cloudEKS clusterServersKafka topics');
+    expect(container.querySelector('.architecture')).toHaveAttribute('data-complete');
+    const names = Array.from(container.querySelectorAll('.architecture-scene text'), (text) => text.textContent);
+    expect(names).toEqual(expect.arrayContaining(['VPC', 'Route 53', 'ALB', 'ECR', 'RDS', 'Kafka topics']));
+    expect(names).toEqual(expect.arrayContaining(['EKS cluster', 'Control plane', 'Ingress', 'Service', 'HPA', 'Pods', 'Nodes']));
   });
 
   it('stays on its step while paused', async () => {

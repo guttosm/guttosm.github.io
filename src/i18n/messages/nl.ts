@@ -61,7 +61,13 @@ export const nl: Messages = {
         canary: { title: 'Canary', text: '20% → 60% → 100%' },
         live: { title: 'Live op EKS', text: 'Al het verkeer' },
       },
-      architecture: { cloud: 'AWS-cloud', cluster: 'EKS-cluster', servers: 'Servers', topics: 'Kafka-topics' },
+      architecture: {
+        cloud: 'AWS',
+        cluster: 'EKS-cluster',
+        controlPlane: 'Control plane',
+        nodes: 'Nodes',
+        topics: 'Kafka-topics',
+      },
       results: {
         test: {
           title: 'Controles',

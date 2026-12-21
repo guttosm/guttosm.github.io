@@ -32,14 +32,14 @@ export const SOURCES: Record<TransformId, { file: string; code: readonly string[
   terraform: {
     file: 'main.tf',
     code: [
-      'module "vpc" {',
-      '  source = "./modules/vpc"',
-      '}',
-      'module "eks" {',
-      '  source = "./modules/eks"',
-      '}',
-      'module "kafka" {',
-      '  source = "./modules/kafka"',
+      'module "network" { ... }',
+      'module "dns" { ... }',
+      'module "alb" { ... }',
+      'module "eks" { ... }',
+      'module "ecr" { ... }',
+      'module "rds" { ... }',
+      'module "kafka" { ... }',
+      'module "iam" { ... }',
     ],
   },
   test: {
