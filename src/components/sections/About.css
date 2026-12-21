@@ -1,11 +1,11 @@
 .about {
   display: flex;
   flex-wrap: wrap;
-  gap: 48px;
+  gap: 28px 40px;
 }
 
 .about-copy {
-  flex: 1 1 420px;
+  flex: 1 1 380px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -21,18 +21,20 @@
 }
 
 .focus-list {
-  flex: 1 1 380px;
+  flex: 1 1 56%;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
 }
 
+/* Compact, so the three together are as tall as the text beside them */
 .focus-card {
-  padding: 22px;
+  padding: 10px 14px;
   display: flex;
-  gap: 16px;
-  border-radius: 14px;
+  align-items: center;
+  gap: 14px;
+  border-radius: 12px;
 }
 
 .focus-card > div {
@@ -41,8 +43,8 @@
 
 .focus-icon {
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   background: var(--chip);
   color: var(--accent);
@@ -54,10 +56,27 @@
 .focus-card h2 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 18px;
+  font-size: 15.5px;
+  line-height: 1.3;
 }
 
 .focus-card p {
-  margin-top: 4px;
-  font-size: 15px;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .focus-list {
+    grid-auto-rows: auto;
+  }
+
+  .focus-card {
+    align-items: flex-start;
+    padding: 14px;
+  }
+
+  .focus-card p {
+    font-size: 14.5px;
+  }
 }
