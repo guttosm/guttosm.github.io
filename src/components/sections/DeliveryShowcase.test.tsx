@@ -77,17 +77,6 @@ describe('DeliveryShowcase', () => {
     expect(container.querySelector('.delivery-result-title')).toHaveTextContent('4/4');
   });
 
-  it('stays on its step while paused', async () => {
-    show();
-    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
-    await play(5000);
-    expect(within(currentStep()!).getByText('git push')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
-    await play(1500);
-    expect(within(currentStep()!).getByText('Terraform')).toBeInTheDocument();
-  });
-
   it('shows the finished release without moving for reduced motion', async () => {
     const original = window.matchMedia;
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ ...original(query), matches: true }));
@@ -96,6 +85,5 @@ describe('DeliveryShowcase', () => {
 
     expect(within(currentStep()!).getByText('Live on EKS')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-shown]')).toHaveLength(4);
-    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument();
   });
 });

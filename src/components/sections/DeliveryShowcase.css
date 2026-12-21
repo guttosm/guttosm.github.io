@@ -11,10 +11,6 @@
 }
 
 .delivery header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
   margin-bottom: 24px;
 }
 
@@ -28,21 +24,6 @@
   max-width: 44em;
   margin-top: 4px;
   font-size: 15px;
-}
-
-.delivery-toggle {
-  flex: none;
-  padding: 7px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--chip);
-  color: var(--fg);
-  font: 500 13px var(--font-body);
-  cursor: pointer;
-}
-
-.delivery-toggle:hover {
-  border-color: var(--purple);
 }
 
 /* Graph */
@@ -770,11 +751,6 @@
   .delivery-stage[data-step='test'] .delivery-row-check {
     width: 18px;
     height: 18px;
-  }
-
-  .delivery header {
-    flex-direction: column;
-    gap: 12px;
   }
 
   .delivery-node-copy strong {

@@ -31,7 +31,6 @@ export function DeliveryShowcase() {
   const [still] = useState(prefersReducedMotion);
   // `run` counts the steps played, so choosing the current step again restarts it
   const [{ step, run }, setPosition] = useState<{ step: StepId; run: number }>({ step: still ? 'live' : 'push', run: 0 });
-  const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
@@ -55,20 +54,13 @@ export function DeliveryShowcase() {
   ) as Record<StepId, StepStatus>;
 
   const transform = transformOf(step);
-  const running = visible && !paused && !still;
+  const running = visible && !still;
 
   return (
     <section ref={ref} className="delivery card" aria-labelledby="delivery-title" data-paused={running ? undefined : ''}>
       <header>
-        <div>
-          <h2 id="delivery-title">{copy.title}</h2>
-          <p className="muted">{copy.lead}</p>
-        </div>
-        {!still && (
-          <button type="button" className="delivery-toggle" onClick={() => setPaused(!paused)}>
-            {paused ? copy.play : copy.pause}
-          </button>
-        )}
+        <h2 id="delivery-title">{copy.title}</h2>
+        <p className="muted">{copy.lead}</p>
       </header>
       <DeliveryGraph steps={copy.steps} status={status} current={step} onSelect={goTo} />
       <DeliveryTransform

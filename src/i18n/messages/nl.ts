@@ -51,8 +51,6 @@ export const nl: Messages = {
     delivery: {
       title: 'Zo breng ik software live',
       lead: 'Een push start GitHub Actions, Terraform richt AWS in en een canary brengt de release naar EKS.',
-      pause: 'Pauzeren',
-      play: 'Afspelen',
       steps: {
         push: { title: 'git push', text: 'Merge naar main' },
         terraform: { title: 'Terraform', text: 'AWS inrichten' },
