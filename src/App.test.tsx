@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
 import type { Locale } from './i18n/locales';
 
@@ -10,12 +10,15 @@ function renderAt(path: string, locale?: Locale) {
 }
 
 describe('App', () => {
+  // These tests are about the pages; BootIntro.test.tsx covers the intro that plays over them
+  beforeEach(() => sessionStorage.setItem('intro-seen', '1'));
+
   it('renders the home page in English', () => {
     renderAt('/', 'en');
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Gustavo Simões de Moraes');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Gustavo Moraes$/);
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('Gustavo Simões de Moraes · Software Engineer');
+    expect(document.title).toBe('Gustavo Moraes · Software Engineer');
   });
 
   it('opens each section as its own page from the menu', async () => {
@@ -27,7 +30,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Experience' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Experience' })).toHaveAttribute('aria-current', 'page');
     expect(window.location.pathname).toBe('/experience');
-    expect(document.title).toBe('Experience · Gustavo Simões de Moraes');
+    expect(document.title).toBe('Experience · Gustavo Moraes');
   });
 
   it('switches language, then remembers and shares the choice', async () => {
@@ -61,7 +64,7 @@ describe('App', () => {
     expect(companies.getAllByRole('list')).toHaveLength(2);
     expect(screen.getByRole('region', { name: 'Experiência' })).toHaveTextContent(/mar\.? de 2025/);
     expect(document.documentElement.lang).toBe('pt-BR');
-    expect(document.title).toBe('Experiência · Gustavo Simões de Moraes');
+    expect(document.title).toBe('Experiência · Gustavo Moraes');
   });
 
   it('uses the same SVG beside each company name in the timeline and the moving rows', () => {

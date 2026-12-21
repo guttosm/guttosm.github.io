@@ -2,7 +2,7 @@ import type { Messages } from '../types';
 
 export const en: Messages = {
   meta: {
-    title: 'Gustavo Simões de Moraes · Software Engineer',
+    title: 'Gustavo Moraes · Software Engineer',
     description:
       'Software engineer specialized in event-driven backends, cloud and identity: Java, Go, Kafka, Okta, AWS and GCP.',
   },
@@ -21,6 +21,7 @@ export const en: Messages = {
     skills: "Skills",
     contact: 'Contact',
   },
+  intro: { skip: 'Skip intro' },
   hero: {
     eyebrow: 'Software Engineer · Backend, Cloud & Identity',
     intro: "I build event-driven backends in Java and Go and work on cloud delivery and identity.",

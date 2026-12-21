@@ -14,7 +14,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container footer-inner">
         <span>
-          © {new Date().getFullYear()} {profile.name}
+          © {new Date().getFullYear()} {profile.shortName}
         </span>
         {showContact && <Link to={linkTo('/contact')}>{messages.nav.contact}</Link>}
       </div>

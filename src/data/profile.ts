@@ -3,9 +3,9 @@
 import type { Job, SkillGroup } from './types';
 
 export const profile = {
-  name: 'Gustavo Simões de Moraes',
-  firstName: 'Gustavo Simões',
-  lastName: 'de Moraes',
+  name: 'Gustavo Moraes',
+  firstName: 'Gustavo',
+  lastName: 'Moraes',
   shortName: 'Gustavo Moraes',
   initials: 'GSM',
   email: 'gsimoes.shark@gmail.com',
