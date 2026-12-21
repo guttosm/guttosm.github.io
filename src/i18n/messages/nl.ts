@@ -48,6 +48,50 @@ export const nl: Messages = {
     body: [
       'Buiten het werk: gedragseconomie, hondentraining, sporten en anime.',
     ],
+    delivery: {
+      title: 'Zo breng ik software live',
+      lead: 'Een push start GitHub Actions, Terraform richt AWS in en een canary brengt de release naar EKS.',
+      pause: 'Pauzeren',
+      play: 'Afspelen',
+      steps: {
+        push: { title: 'git push', text: 'Merge naar main' },
+        terraform: { title: 'Terraform', text: 'AWS inrichten' },
+        test: { title: 'GitHub Actions', text: 'Lint en tests' },
+        image: { title: 'Docker-image', text: 'Bouwen en pushen' },
+        canary: { title: 'Canary', text: '20% → 60% → 100%' },
+        live: { title: 'Live op EKS', text: 'Al het verkeer' },
+      },
+      architecture: { cloud: 'AWS-cloud', cluster: 'EKS-cluster', servers: 'Servers', topics: 'Kafka-topics' },
+      results: {
+        test: {
+          title: 'Controles',
+          rows: [
+            { title: 'Lint', text: 'Geen problemen' },
+            { title: 'Unittests', text: 'Geslaagd' },
+            { title: 'Integratietests', text: 'Geslaagd' },
+            { title: 'End-to-endtests', text: 'Geslaagd' },
+          ],
+        },
+        image: {
+          title: 'Containerimage',
+          rows: [
+            { title: 'Go-binary', text: 'Statisch gelinkt' },
+            { title: 'Minimale image', text: 'Geen shell, geen root' },
+            { title: 'Getagd met de commit', text: 'sha-3f9c2ab' },
+            { title: 'Naar de registry gepusht', text: 'Vastgezet op digest' },
+          ],
+        },
+        canary: {
+          title: 'Nieuwe versie',
+          rows: [
+            { title: '20% canary', text: 'Eerste pods op de nieuwe versie' },
+            { title: 'Datadog-analyse', text: 'Foutpercentage en latency zijn gezond' },
+            { title: '60% canary', text: 'Opnieuw geanalyseerd' },
+            { title: '100% uitgerold', text: 'Een mislukte controle draait terug' },
+          ],
+        },
+      },
+    },
     focus: {
       backends: {
         title: 'Event-driven backends',

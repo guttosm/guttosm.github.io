@@ -1,3 +1,4 @@
+import type { StepId, TransformId } from '../data/delivery';
 import type { FocusAreaId, JobId, SkillGroupId } from '../data/profile';
 import type { SectionId } from '../data/sections';
 
@@ -19,6 +20,14 @@ export interface JobCopy {
   /** Description, one string per paragraph */
   text: readonly string[];
   summary?: string;
+}
+
+export type ArchitectureLabels = Record<'cloud' | 'cluster' | 'servers' | 'topics', string>;
+
+/** What a delivery step produced, shown row by row. */
+export interface DeliveryResult {
+  title: string;
+  rows: readonly [TitledText, TitledText, TitledText, TitledText];
 }
 
 /**
@@ -63,6 +72,17 @@ export interface Messages {
     title: string;
     lead: string;
     body: readonly string[];
+    /** The release animation: pipeline steps, and what each step's file turns into */
+    delivery: {
+      title: string;
+      lead: string;
+      pause: string;
+      play: string;
+      steps: Record<StepId, TitledText>;
+      /** The pieces of the picture Terraform builds */
+      architecture: ArchitectureLabels;
+      results: Record<Exclude<TransformId, 'terraform'>, DeliveryResult>;
+    };
     focus: Record<FocusAreaId, TitledText>;
   };
   experience: {

@@ -48,6 +48,50 @@ export const en: Messages = {
     body: [
       'Away from the keyboard: behavioral economics, dog training, the gym and anime.',
     ],
+    delivery: {
+      title: 'How I ship',
+      lead: 'A push starts GitHub Actions, Terraform provisions AWS, and a canary moves the release onto EKS.',
+      pause: 'Pause',
+      play: 'Play',
+      steps: {
+        push: { title: 'git push', text: 'Merge to main' },
+        terraform: { title: 'Terraform', text: 'Provision AWS' },
+        test: { title: 'GitHub Actions', text: 'Lint and tests' },
+        image: { title: 'Docker image', text: 'Build and push' },
+        canary: { title: 'Canary', text: '20% → 60% → 100%' },
+        live: { title: 'Live on EKS', text: 'All traffic' },
+      },
+      architecture: { cloud: 'AWS cloud', cluster: 'EKS cluster', servers: 'Servers', topics: 'Kafka topics' },
+      results: {
+        test: {
+          title: 'Checks',
+          rows: [
+            { title: 'Lint', text: 'No issues' },
+            { title: 'Unit tests', text: 'Passed' },
+            { title: 'Integration tests', text: 'Passed' },
+            { title: 'End-to-end tests', text: 'Passed' },
+          ],
+        },
+        image: {
+          title: 'Container image',
+          rows: [
+            { title: 'Go binary', text: 'Statically linked' },
+            { title: 'Minimal image', text: 'No shell, non-root user' },
+            { title: 'Tagged with the commit', text: 'sha-3f9c2ab' },
+            { title: 'Pushed to the registry', text: 'Pinned by digest' },
+          ],
+        },
+        canary: {
+          title: 'New version',
+          rows: [
+            { title: '20% canary', text: 'First pods on the new version' },
+            { title: 'Datadog analysis', text: 'Error rate and latency are healthy' },
+            { title: '60% canary', text: 'Analysed again' },
+            { title: '100% promoted', text: 'A failed check would roll back' },
+          ],
+        },
+      },
+    },
     focus: {
       backends: {
         title: 'Event-driven backends',

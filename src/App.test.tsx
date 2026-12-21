@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
+import { dictionaries } from './i18n/dictionaries';
 import type { Locale } from './i18n/locales';
 
 function renderAt(path: string, locale?: Locale) {
@@ -133,8 +134,10 @@ describe('App', () => {
     renderAt('/about', locale);
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('heading', { level: 1 })).toBeVisible();
-    expect(within(main.getByRole('list')).getAllByRole('listitem')).toHaveLength(3);
-    expect(main.queryByRole('button')).not.toBeInTheDocument();
+    expect(within(main.getAllByRole('list')[0]).getAllByRole('listitem')).toHaveLength(3);
+    // The only controls on the page are those of the delivery showcase under the text
+    const showcase = main.getByRole('region', { name: dictionaries[locale].about.delivery.title });
+    expect(main.getAllByRole('button')).toEqual(within(showcase).getAllByRole('button'));
     expect(document.getElementById('technology-layers')).not.toBeInTheDocument();
   });
 

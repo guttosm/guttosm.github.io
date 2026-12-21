@@ -1,0 +1,541 @@
+/* The delivery showcase under the About text: a pipeline graph, and the transform it drives. */
+.delivery {
+  --ok: #3fb950;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+:root[data-theme='light'] .delivery {
+  --ok: #1a7f37;
+}
+
+.delivery header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.delivery h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.delivery header p {
+  max-width: 44em;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.delivery-toggle {
+  flex: none;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--fg);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+
+.delivery-toggle:hover {
+  border-color: var(--purple);
+}
+
+/* Graph */
+.delivery-graph {
+  position: relative;
+}
+
+.delivery-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.delivery-edges path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.delivery-edges .delivery-edge-flow {
+  stroke: var(--purple);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.delivery-edges [data-status='running'] .delivery-edge-flow {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 700ms ease-out;
+}
+
+.delivery-edges [data-status='done'] .delivery-edge-flow {
+  stroke: var(--ok);
+  stroke-dashoffset: 0;
+  transition: stroke 300ms ease;
+}
+
+.delivery-graph ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delivery-node {
+  position: absolute;
+}
+
+.delivery-node button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-band);
+  color: var(--fg);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.delivery-node button:hover {
+  border-color: var(--purple);
+}
+
+.delivery-node[data-status='running'] button {
+  border-color: var(--purple);
+  box-shadow: 0 0 24px -6px var(--purple);
+}
+
+.delivery-node[data-status='done'] button {
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+
+.delivery-node-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--chip);
+  color: var(--purple);
+}
+
+.delivery-node-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.delivery-node-copy {
+  min-width: 0;
+}
+
+.delivery-node-copy strong,
+.delivery-node-copy small {
+  display: block;
+  line-height: 1.3;
+}
+
+.delivery-node-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.delivery-node-copy small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.delivery-node-state {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: transparent;
+}
+
+.delivery-node[data-status='running'] .delivery-node-state {
+  border-color: var(--purple) var(--purple) var(--purple) transparent;
+  animation: delivery-spin 0.9s linear infinite;
+}
+
+.delivery-node[data-status='done'] .delivery-node-state {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--card);
+}
+
+.delivery[data-paused] .delivery-node-state {
+  animation-play-state: paused;
+}
+
+/* Transform */
+.delivery-stage {
+  position: relative;
+  height: 300px;
+  margin-top: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.delivery-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.delivery-source,
+.delivery-result {
+  position: absolute;
+  top: 20px;
+  height: 258px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.delivery-source {
+  left: 3%;
+  width: 32%;
+  will-change: transform;
+}
+
+.delivery-file {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+}
+
+.delivery-source pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  color: var(--fg);
+  font: 400 12px/1.95 var(--font-mono);
+}
+
+.delivery-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 44%;
+  width: 2px;
+  background: var(--purple);
+  box-shadow:
+    0 0 14px 2px var(--purple),
+    0 0 46px 8px color-mix(in srgb, var(--purple) 55%, transparent);
+  transition: opacity 0.4s ease;
+}
+
+.delivery-result {
+  right: 3%;
+  width: 34%;
+  padding: 12px 14px;
+}
+
+.delivery-result-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font: 600 14px var(--font-display);
+}
+
+.delivery-result-title span {
+  color: var(--ok);
+  font-family: var(--font-mono);
+}
+
+.delivery-pods {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.delivery-pods span {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--line);
+  transition: background 0.5s ease;
+}
+
+.delivery-pods [data-new] {
+  background: var(--ok);
+}
+
+.delivery-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  opacity: 0.22;
+  transition: opacity 0.45s ease;
+}
+
+.delivery-row[data-shown] {
+  opacity: 1;
+}
+
+.delivery-row-check {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.delivery-row strong,
+.delivery-row small {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.delivery-row strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.delivery-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The picture Terraform builds: no card around it, and larger than the rows of the other steps */
+.delivery-stage[data-scene] .delivery-result {
+  top: 0;
+  right: 1%;
+  width: 45%;
+  height: 100%;
+  padding: 4px;
+  border: 0;
+  background: none;
+}
+
+.delivery-stage[data-scene] canvas {
+  z-index: 1;
+}
+
+.architecture-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.architecture-scene text {
+  fill: var(--fg);
+  font: 600 13px var(--font-body);
+  text-anchor: middle;
+}
+
+.iso-top,
+.iso-left,
+.iso-right {
+  stroke: color-mix(in srgb, var(--accent) 75%, var(--bg));
+  stroke-linejoin: round;
+  stroke-width: 0.7;
+}
+
+.iso-top {
+  fill: color-mix(in srgb, var(--accent) 38%, var(--card));
+}
+
+.iso-left {
+  fill: color-mix(in srgb, var(--accent) 62%, var(--card));
+}
+
+.iso-right {
+  fill: color-mix(in srgb, var(--accent) 82%, #0a0f24);
+}
+
+.iso-ground .iso-top {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--card));
+}
+
+.iso-ground .iso-left,
+.iso-ground .iso-right {
+  fill: color-mix(in srgb, var(--accent) 28%, var(--card));
+}
+
+.iso-etch,
+.iso-led {
+  fill: none;
+  stroke: var(--card);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.iso-led {
+  stroke: #4ade80;
+  stroke-width: 3.2;
+}
+
+.iso-piece {
+  opacity: 0;
+  transform: translateY(-26px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.7s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+.iso-piece[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+.iso-links {
+  fill: none;
+  stroke: var(--ok);
+  stroke-dasharray: 4 4;
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.4s;
+}
+
+.iso-links[data-shown] {
+  opacity: 1;
+  animation: iso-flow 0.8s linear infinite;
+}
+
+/* Messages move along their topic, one unit of the picture down and to the left */
+.architecture-scene[data-complete] .iso-message {
+  animation: iso-message 1.6s ease-in-out infinite alternate;
+}
+
+.delivery[data-paused] :is(.iso-links, .iso-message) {
+  animation-play-state: paused;
+}
+
+@keyframes iso-flow {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+@keyframes iso-message {
+  to {
+    transform: translate(-24.8px, 14.3px);
+  }
+}
+
+/* Narrow screens: the file on top drops through a horizontal beam onto the result */
+@media (max-width: 760px) {
+  .delivery-stage {
+    height: 590px;
+  }
+
+  .delivery-source,
+  .delivery-result {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .delivery-source {
+    top: 12px;
+    height: 232px;
+  }
+
+  .delivery-source pre {
+    font-size: 11px;
+  }
+
+  .delivery-beam {
+    top: 262px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+
+  .delivery-stage[data-scene] .delivery-result {
+    top: 282px;
+    right: 12px;
+    width: auto;
+    height: 300px;
+  }
+
+  .delivery-result {
+    top: 290px;
+    height: auto;
+    min-height: 258px;
+  }
+}
+
+@media (max-width: 480px) {
+  .architecture-scene text {
+    font-size: 18px;
+  }
+
+  .delivery header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .delivery-node-copy strong {
+    font-size: 12px;
+  }
+
+  .delivery-node button {
+    gap: 7px;
+    padding: 0 7px;
+  }
+
+  .delivery-node-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .delivery-node-icon img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .delivery-node-copy small {
+    font-size: 10.5px;
+  }
+}
+
+@keyframes delivery-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery *,
+  .delivery-edges .delivery-edge-flow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
