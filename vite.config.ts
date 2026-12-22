@@ -13,7 +13,7 @@ function githubPagesEntries(): Plugin {
       const index = bundle['index.html'];
       if (index?.type === 'asset') {
         const home = typeof index.source === 'string' ? index.source : new TextDecoder().decode(index.source);
-        const html = home.replace(/<link rel="preload"[^>]*as="image"[^>]*>/, '');
+        const html = home.replace(/<link rel="preload"[^>]*as="image"[^>]*>/g, '');
         for (const id of SECTION_IDS) {
           this.emitFile({ type: 'asset', fileName: id + '/index.html', source: html });
         }
