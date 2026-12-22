@@ -138,7 +138,7 @@
 
 .delivery-node-copy small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .delivery-node-state {
@@ -392,7 +392,7 @@
 
 .architecture-scene text {
   fill: var(--fg);
-  font: 700 11px var(--font-body);
+  font: 700 12px var(--font-body);
   text-anchor: middle;
   /* A halo keeps the names readable over the picture */
   paint-order: stroke;
@@ -809,7 +809,7 @@
   }
 
   .delivery-source pre {
-    font-size: 11px;
+    line-height: 1.75;
   }
 
   .delivery-beam {
@@ -857,7 +857,7 @@
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
-    font-size: 10.5px;
+    font-size: 12px;
   }
 }
 
@@ -902,10 +902,6 @@
   .delivery-node-icon img {
     width: 16px;
     height: 16px;
-  }
-
-  .delivery-node-copy small {
-    font-size: 10.5px;
   }
 }
 

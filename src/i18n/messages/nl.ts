@@ -232,5 +232,6 @@ export const nl: Messages = {
     title: 'Pagina niet gevonden',
     text: 'De pagina die je zoekt bestaat niet of is verplaatst.',
     home: 'Terug naar home',
+    pages: "Pagina's op deze site",
   },
 };

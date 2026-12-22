@@ -7,6 +7,7 @@ The Skills page serves these vector files locally. The visible text supplies the
 - The AWS service images are [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) from the [SVG catalog](https://github.com/phergoualch/aws-icons/tree/ec5b8422f1a48621bff6eebd1d4a270cf51dc70d/public/icons/services).
 - The six Google Cloud products use the matching console SVGs from the [Google Cloud icon library](https://cloud.google.com/icons).
 - Datadog reuses the purple Bits mark from the [official logo kit](https://www.datadoghq.com/about/resources/).
+- Oracle uses only the ring from its wordmark, which stays readable at icon size.
 - SAML and SCIM use original pictograms for a signed assertion and account provisioning.
 
 Product names and marks belong to their respective owners.

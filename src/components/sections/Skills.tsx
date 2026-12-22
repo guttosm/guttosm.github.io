@@ -17,8 +17,8 @@ export function Skills() {
         columns={2}
         minCellWidth={350}
         gap={20}
-        intro={false}
         enableStars
+        enableTilt
         items={skillGroups.map((group, index) => ({
           id: group.id,
           className: `skill-card skill-card-${group.id}`,

@@ -71,7 +71,7 @@ describe('App', () => {
   it('uses the same SVG beside each company name in the timeline and the moving rows', () => {
     renderAt('/experience?lang=pt');
     const rowSources = new Set(Array.from(document.querySelectorAll<HTMLImageElement>('.company-rows img'), (img) => img.src));
-    const timeline = document.querySelectorAll<HTMLImageElement>('.timeline img');
+    const timeline = document.querySelectorAll<HTMLImageElement>('.timeline .company-logo');
     expect(timeline.length).toBeGreaterThan(0);
     for (const logo of timeline) {
       expect(logo.src).toMatch(/\.svg$/);
@@ -146,6 +146,25 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  });
+
+  it('names the missing page in the terminal and links to the ones that exist', () => {
+    renderAt('/blog/ol%C3%A1/?lang=pt');
+
+    expect(screen.getByText('Error from server (NotFound): pages "blog/olá" not found')).toBeInTheDocument();
+    const pages = within(screen.getByRole('navigation', { name: 'Páginas deste site' }));
+    expect(pages.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/about?lang=pt',
+      '/experience?lang=pt',
+      '/skills?lang=pt',
+      '/contact?lang=pt',
+    ]);
+  });
+
+  it('copes with long and malformed addresses', () => {
+    renderAt('/%E0%A4%A' + 'x'.repeat(200), 'en');
+
+    expect(screen.getByText(/^Error from server/).textContent!.length).toBeLessThan(110);
   });
 
   it('toggles the color theme', async () => {

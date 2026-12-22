@@ -232,5 +232,6 @@ export const pt: Messages = {
     title: 'Página não encontrada',
     text: 'A página que você procura não existe ou mudou de endereço.',
     home: 'Voltar ao início',
+    pages: 'Páginas deste site',
   },
 };

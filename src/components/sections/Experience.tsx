@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useRef } from 'react';
 import { jobs } from '../../data/profile';
 import { sectionTitleId } from '../../data/sections';
 import type { Org } from '../../data/types';
+import { useScrollFill } from '../../hooks/useScrollFill';
 import { useI18n } from '../../i18n/useI18n';
 import { accentAt } from '../../utils/accent';
 import { Collapsible } from '../ui/Collapsible';
@@ -23,23 +24,20 @@ function OrgName({ org }: { org: Org }) {
 export function Experience() {
   const { locale, messages, formatPeriod } = useI18n();
   const copy = messages.experience;
+  const timelineRef = useRef<HTMLOListElement>(null);
+  useScrollFill(timelineRef);
 
   return (
     <Section id="experience" className="stack-lg">
       <h1 className="sr-only" id={sectionTitleId('experience')}>{copy.title}</h1>
       <CompanyRows />
-      <ol className="timeline">
+      <ol ref={timelineRef} className="timeline">
         {jobs.map((job, index) => {
           const { role, place, summary, text } = copy.jobs[job.id];
           return (
             <li key={job.id} className="timeline-item">
-              <span
-                className={`timeline-dot accent-${accentAt(index)}`}
-                // Each dot pings a moment after the one above, so the pulse runs down the timeline
-                style={{ '--pulse-delay': `${index * 0.35}s` } as CSSProperties}
-                aria-hidden="true"
-              />
-              <div className="timeline-when">
+              <span className={`timeline-dot accent-${accentAt(index)}`} data-fill-mark="" aria-hidden="true" />
+              <div className="timeline-when" data-reveal="" data-reveal-style="dim">
                 <p className="timeline-period">{formatPeriod(job.start, job.end)}</p>
                 <p className="muted small">{place}</p>
                 {job.via && (
@@ -52,7 +50,7 @@ export function Experience() {
                   </p>
                 )}
               </div>
-              <div className="timeline-body">
+              <div className="timeline-body" data-reveal="" data-reveal-style="dim">
                 <div className="job-head">
                   <CompanyLogo org={job.company} />
                   <h2>

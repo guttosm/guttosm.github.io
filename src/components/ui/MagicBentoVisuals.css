@@ -418,7 +418,7 @@
 .magic-bento__flow-meta {
   overflow: hidden;
   color: var(--mb-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -426,7 +426,7 @@
 
 .magic-bento__flow-hash {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .magic-bento__steps {
