@@ -1,12 +1,21 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HeroServer } from './HeroServer';
-import { createServerScene } from './serverScene';
+import type { CreateScene } from '../../scenes/stage';
+import { Picture3D } from './Picture3D';
 
-vi.mock('./serverScene', () => ({ createServerScene: vi.fn() }));
-
-const create = vi.mocked(createServerScene);
-const picture = (container: HTMLElement) => container.querySelector('img[src$="hero-server.webp"]');
+const create = vi.fn<CreateScene>();
+const load = () => Promise.resolve<CreateScene>(create);
+const Picture = () => <Picture3D image="/server.webp" load={load} minWidth={701} />;
+const fakeScene = () => ({
+  point: vi.fn(() => true),
+  leave: vi.fn(),
+  grab: vi.fn(() => true),
+  release: vi.fn(),
+  resize: vi.fn(),
+  setRunning: vi.fn(),
+  dispose: vi.fn(),
+});
+const picture = (container: HTMLElement) => container.querySelector('img[src$="server.webp"]');
 
 function allow3D(matches: boolean) {
   vi.spyOn(window, 'matchMedia').mockImplementation(
@@ -14,7 +23,7 @@ function allow3D(matches: boolean) {
   );
 }
 
-describe('HeroServer', () => {
+describe('Picture3D', () => {
   beforeEach(() => {
     class Observer {
       observe() {}
@@ -31,7 +40,7 @@ describe('HeroServer', () => {
 
   it('keeps the picture on phones and for reduced motion', async () => {
     allow3D(false);
-    const { container } = render(<HeroServer />);
+    const { container } = render(<Picture />);
     await new Promise((resolve) => setTimeout(resolve, 400));
     expect(picture(container)).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
@@ -42,7 +51,7 @@ describe('HeroServer', () => {
     create.mockImplementation(() => {
       throw new Error('No WebGL');
     });
-    const { container } = render(<HeroServer />);
+    const { container } = render(<Picture />);
     await waitFor(() => expect(create).toHaveBeenCalled(), { timeout: 3000 });
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelector('[data-ready]')).toBeNull();
@@ -51,9 +60,9 @@ describe('HeroServer', () => {
 
   it('shows the 3D scene when it is ready and frees it on leaving', async () => {
     allow3D(true);
-    const scene = { point: vi.fn(), resize: vi.fn(), setRunning: vi.fn(), dispose: vi.fn() };
+    const scene = fakeScene();
     create.mockReturnValue(scene);
-    const { container, unmount } = render(<HeroServer />);
+    const { container, unmount } = render(<Picture />);
     await waitFor(() => expect(container.querySelector('[data-ready] canvas')).toBeInTheDocument(), { timeout: 3000 });
     unmount();
     expect(scene.dispose).toHaveBeenCalledOnce();
@@ -61,13 +70,29 @@ describe('HeroServer', () => {
 
   it('goes back to the picture when the scene runs slowly', async () => {
     allow3D(true);
-    const scene = { point: vi.fn(), resize: vi.fn(), setRunning: vi.fn(), dispose: vi.fn() };
+    const scene = fakeScene();
     create.mockReturnValue(scene);
-    const { container } = render(<HeroServer />);
+    const { container } = render(<Picture />);
     await waitFor(() => expect(container.querySelector('[data-ready]')).toBeInTheDocument(), { timeout: 3000 });
     act(() => create.mock.calls[0][3]());
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelector('[data-ready]')).toBeNull();
     expect(scene.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('lets go of the scene when the mouse button is released', async () => {
+    allow3D(true);
+    const scene = fakeScene();
+    create.mockReturnValue(scene);
+    const { container } = render(<Picture />);
+    await waitFor(() => expect(container.querySelector('[data-ready]')).toBeInTheDocument(), { timeout: 3000 });
+    const canvas = container.querySelector('canvas')!;
+    canvas.setPointerCapture = vi.fn();
+    // jsdom has no PointerEvent
+    fireEvent(canvas, new MouseEvent('pointerdown', { button: 0 }));
+    expect(scene.grab).toHaveBeenCalledOnce();
+    expect(canvas.style.cursor).toBe('grabbing');
+    fireEvent(canvas, new Event('lostpointercapture'));
+    expect(scene.release).toHaveBeenCalledOnce();
   });
 });

@@ -4,29 +4,19 @@ import {
   Color,
   CurvePath,
   DirectionalLight,
-  ExtrudeGeometry,
   Group,
   LineCurve3,
-  type Material,
-  Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
-  NoToneMapping,
-  PCFSoftShadowMap,
-  PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   PointLight,
   QuadraticBezierCurve3,
-  Scene,
-  Shape,
   SphereGeometry,
   SRGBColorSpace,
   TubeGeometry,
   Vector3,
-  WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { clamp, createStage, CYAN, LAVENDER, VIOLET, type CreateScene } from './stage';
 
 /*
  * The hero's server in real 3D, posed and framed like hero-server.webp so it can take the picture's
@@ -34,12 +24,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
  * along the cables and light up the unit they reach.
  */
 
-const LAVENDER = '#a988f2';
 const TILE = '#d6c0ff'; // lighter, because the tiles stand upright and catch less light
-const VIOLET = '#6a2bec';
 const PANEL = '#26087e';
 const INK = '#4412a6';
-const CYAN = '#22e4f5';
 
 /** Size of the picture's frame in scene units, and the point at its centre. */
 const FRAME = { width: 6.34, height: 4.75 };
@@ -80,59 +67,8 @@ function gearPath(): string {
   return `M${points.join('L')}ZM15 12a3 3 0 1 0-6 0a3 3 0 0 0 6 0Z`;
 }
 
-export interface ServerScene {
-  /** Cursor position relative to the centre of the picture; 1 is half a screen away. */
-  point(x: number, y: number, over: boolean): void;
-  resize(width: number, height: number): void;
-  setRunning(running: boolean): void;
-  dispose(): void;
-}
-
-/** The first frames compile shaders, so only the ones after them count towards the speed check. */
-const WARM_UP_FRAMES = 10;
-const CHECKED_FRAMES = 40;
-const SLOW_FRAME_MS = 45;
-
-/**
- * Builds the scene on a canvas and draws its first frame. Throws when the browser can't run it, and
- * calls `onSlow` once if it turns out to run below about 22 frames a second.
- */
-export function createServerScene(
-  canvas: HTMLCanvasElement,
-  width: number,
-  height: number,
-  onSlow: () => void,
-): ServerScene {
-  // Software rendering would be slower than the picture is worth
-  const renderer = new WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-    failIfMajorPerformanceCaveat: true,
-  });
-  // Keeps the site's own purples instead of a film look
-  renderer.toneMapping = NoToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
-
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(14, 1, 1, 60);
-  const disposables: { dispose(): void }[] = [];
-  const keep = <T extends { dispose(): void }>(resource: T): T => {
-    disposables.push(resource);
-    return resource;
-  };
-
-  const room = new RoomEnvironment();
-  const pmrem = new PMREMGenerator(renderer);
-  scene.environment = keep(pmrem.fromScene(room, 0.04)).texture;
-  scene.environmentIntensity = 0.3;
-  room.dispose();
-  pmrem.dispose();
-
-  const gloss = (color: string, roughness = 0.35) =>
-    keep(new MeshPhysicalMaterial({ color, roughness, clearcoat: 0.6, clearcoatRoughness: 0.25 }));
-  const flat = (color: string) => keep(new MeshBasicMaterial({ color, toneMapped: false }));
+export const createServerScene: CreateScene = (...canvas) => {
+  const { scene, keep, gloss, flat, slab, add, run } = createStage(...canvas);
 
   const lavender = gloss(LAVENDER);
   const violet = gloss(VIOLET);
@@ -141,40 +77,6 @@ export function createServerScene(
   const vent = gloss('#7d55e6');
   const glow = flat(CYAN);
   const halo = keep(new MeshBasicMaterial({ color: CYAN, transparent: true, opacity: 0.13, depthWrite: false }));
-
-  /** A rounded slab lying in the x/y plane, `depth` thick, with softened edges. */
-  const slab = (w: number, h: number, depth: number, radius: number, bevel: number) => {
-    const x = w / 2 - bevel;
-    const y = h / 2 - bevel;
-    const r = Math.max(0.001, radius - bevel);
-    const shape = new Shape()
-      .moveTo(-x + r, -y)
-      .lineTo(x - r, -y)
-      .absarc(x - r, -y + r, r, -Math.PI / 2, 0, false)
-      .lineTo(x, y - r)
-      .absarc(x - r, y - r, r, 0, Math.PI / 2, false)
-      .lineTo(-x + r, y)
-      .absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false)
-      .lineTo(-x, -y + r)
-      .absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
-    const geometry = new ExtrudeGeometry(shape, {
-      depth: depth - bevel * 2,
-      bevelSize: bevel,
-      bevelThickness: bevel,
-      bevelSegments: 5,
-      curveSegments: 14,
-    });
-    geometry.translate(0, 0, bevel);
-    return keep(geometry);
-  };
-
-  const add = (parent: Group, geometry: Mesh['geometry'], material: Material | Material[], shadows = true) => {
-    const mesh = new Mesh(geometry, material);
-    mesh.castShadow = shadows;
-    mesh.receiveShadow = shadows;
-    parent.add(mesh);
-    return mesh;
-  };
 
   const iconGeometry = keep(new PlaneGeometry(1, 1));
   const icon = (parent: Group, path: string, size: number) => {
@@ -310,19 +212,13 @@ export function createServerScene(
   pinkRim.position.set(2.6, 2.6, -2.2);
   scene.add(cyanRim, pinkRim);
 
-  camera.position.copy(CENTER).addScaledVector(direction, DISTANCE);
-  camera.lookAt(CENTER);
-
   const target = { yaw: 0, pitch: 0, over: 0 };
   const pose = { yaw: 0, pitch: 0, over: 0 };
   const base = new Color(CYAN);
   const white = new Color('#ffffff');
-  let running = false;
-  let frame = 0;
-  let last = 0;
   let time = 0;
 
-  const draw = (dt: number) => {
+  const update = (dt: number) => {
     time += dt;
     const ease = 1 - Math.exp(-dt * 6);
     pose.yaw += (target.yaw - pose.yaw) * ease;
@@ -350,63 +246,28 @@ export function createServerScene(
         cable.unit.flash = 1;
       }
     });
-    renderer.render(scene, camera);
+    // Events never stop
+    return true;
   };
 
-  let frames = 0;
-  let checkFrom = 0;
-
-  const loop = (now: number) => {
-    frame = requestAnimationFrame(loop);
-    draw(Math.min(0.05, (now - last) / 1000));
-    last = now;
-    frames++;
-    if (frames === WARM_UP_FRAMES) checkFrom = now;
-    if (frames === WARM_UP_FRAMES + CHECKED_FRAMES && now - checkFrom > CHECKED_FRAMES * SLOW_FRAME_MS) onSlow();
-  };
-
-  const resize = (nextWidth: number, nextHeight: number) => {
-    if (nextWidth === 0 || nextHeight === 0) return;
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-    renderer.setSize(nextWidth, nextHeight, false);
-    // Fit the picture's frame inside the canvas, like object-fit: contain
-    camera.aspect = nextWidth / nextHeight;
-    const visible = Math.max(FRAME.height, FRAME.width / camera.aspect);
-    camera.fov = (Math.atan(visible / 2 / DISTANCE) * 360) / Math.PI;
-    camera.updateProjectionMatrix();
-    if (!running) draw(0);
-  };
-  resize(width, height);
-
+  const stage = run({ ...FRAME, center: CENTER, direction, distance: DISTANCE }, update);
   return {
-    point(x, y, over) {
-      const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+    ...stage,
+    point({ x, y, u, v }) {
       target.yaw = clamp(x) * TURN.yaw;
       target.pitch = clamp(y) * TURN.pitch;
-      target.over = over ? 1 : 0;
+      target.over = Math.abs(u) < 0.8 && Math.abs(v) < 0.9 ? 1 : 0;
+      return false;
     },
-    resize,
-    setRunning(next) {
-      if (next === running) return;
-      running = next;
-      cancelAnimationFrame(frame);
-      if (running) {
-        // A pause would look like a slow frame
-        if (frames < WARM_UP_FRAMES + CHECKED_FRAMES) frames = 0;
-        last = performance.now();
-        frame = requestAnimationFrame(loop);
-      }
+    leave() {
+      target.yaw = target.pitch = target.over = 0;
     },
     dispose() {
-      cancelAnimationFrame(frame);
-      disposables.forEach((resource) => resource.dispose());
       key.dispose();
-      renderer.dispose();
-      // Browsers allow only a few live contexts, and the home page can be visited many times
-      renderer.forceContextLoss();
+      stage.dispose();
     },
   };
-}
+};
 
 const Y_AXIS = new Vector3(0, 1, 0);
 const SCREEN_X = new Vector3(1, 0, -1).normalize();

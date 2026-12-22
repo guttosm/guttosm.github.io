@@ -5,6 +5,7 @@ import { ButtonLink } from '../ui/ButtonLink';
 import { Highlight } from '../ui/Highlight';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
+import { Picture3D } from '../ui/Picture3D';
 import { Section } from '../ui/Section';
 import { SectionHeader } from '../ui/SectionHeader';
 import { StarBorder } from '../ui/StarBorder';
@@ -18,6 +19,15 @@ interface ContactRow {
   icon?: IconName;
   copyable?: boolean;
 }
+
+/** The badge prints the name in the site's own font, so that has to be there first. */
+const loadBadge = async () => {
+  const [{ createBadgeScene }] = await Promise.all([
+    import('../../scenes/badgeScene'),
+    document.fonts.load('700 64px Sora').catch(() => {}),
+  ]);
+  return createBadgeScene;
+};
 
 export function Contact() {
   const { messages } = useI18n();
@@ -87,6 +97,14 @@ export function Contact() {
           </div>
         ))}
       </dl>
+
+      <Picture3D
+        className="contact-badge"
+        image={import.meta.env.BASE_URL + 'contact-badge.webp'}
+        load={loadBadge}
+        minWidth={961}
+        loading="lazy"
+      />
 
       <p className="sr-only" aria-live="polite">
         {clipboard.copiedValue ? copy.copied : ''}

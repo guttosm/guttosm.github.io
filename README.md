@@ -21,7 +21,7 @@ Requires Node.js 18 or newer.
 - **Text in each language:** `src/i18n/messages/en.ts`, `pt.ts` and `nl.ts`
 - **The CV behind "Download CV":** `public/CV_Gustavo_Moraes.pdf`
 
-- **The server on the home page:** `public/hero-server.webp` is the picture everyone gets first. On computers with a mouse, `src/components/sections/serverScene.ts` (three.js, loaded separately) replaces it with a 3D version. Phones and visitors who prefer reduced motion keep the picture.
+- **3D pictures:** the server on Home and the badge on Contact show a picture first (`public/hero-server.webp`, `public/contact-badge.webp`). On computers with a mouse, a scene from `src/scenes/` (three.js, loaded separately) replaces it. Touch screens and visitors who prefer reduced motion never load it, and Contact leaves the badge out on narrow screens.
 
 - Company logos are local SVGs in `public/logos/`. See [company logo sources](docs/company-logos.md).
 
@@ -64,6 +64,7 @@ src/
   App.tsx        composition root: providers and routes
   pages/         route-level components: home, one page per section, not found
   data/          language-neutral content and ids
+  scenes/        3D scenes for the pictures on Home and Contact
   i18n/          languages, translations, detection, date formatting, provider
   hooks/         theme, clipboard, page title, links, Escape key
   components/
