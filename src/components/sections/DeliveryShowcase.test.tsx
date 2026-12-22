@@ -25,7 +25,7 @@ describe('DeliveryShowcase', () => {
   it('runs every step in order, then starts again', async () => {
     show();
     const seen = [currentStep()?.textContent];
-    for (let i = 0; i < 300 && seen.length < 7; i++) {
+    for (let i = 0; i < 360 && seen.length < 7; i++) {
       await play(100);
       const now = currentStep()?.textContent;
       if (now !== seen[seen.length - 1]) seen.push(now);
@@ -33,7 +33,8 @@ describe('DeliveryShowcase', () => {
     expect(seen.map((text) => text?.match(/^(git push|Terraform|GitHub Actions|Docker image|Canary|Live on EKS)/)?.[0])).toEqual([
       'git push', 'Terraform', 'GitHub Actions', 'Docker image', 'Canary', 'Live on EKS', 'git push',
     ]);
-  });
+    // It plays the whole pipeline frame by frame, which is slow on a busy machine
+  }, 20_000);
 
   it('turns the file of a chosen step into its result', async () => {
     const { container } = show();
@@ -41,7 +42,12 @@ describe('DeliveryShowcase', () => {
 
     expect(container.querySelector('.delivery-file')).toHaveTextContent('rollout.yaml');
     expect(container.querySelectorAll('[data-shown]')).toHaveLength(0);
-    await play(5400);
+    // Nothing of the result shows while the file is still passing through the beam
+    await play(2700);
+    expect(container.querySelector('.delivery-result')).not.toHaveAttribute('data-formed');
+    expect(container.querySelectorAll('[data-shown]')).toHaveLength(0);
+    await play(3300);
+    expect(container.querySelector('.delivery-result')).toHaveAttribute('data-formed');
     expect(container.querySelectorAll('[data-shown]')).toHaveLength(4);
     expect(container.querySelectorAll('.delivery-pods [data-new]')).toHaveLength(10);
   });
@@ -51,9 +57,11 @@ describe('DeliveryShowcase', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Terraform/ }));
 
     expect(container.querySelector('.delivery-file')).toHaveTextContent('main.tf');
-    expect(container.querySelectorAll('.iso-piece[data-shown]')).toHaveLength(0);
+    expect(container.querySelector('.delivery-result')).not.toHaveAttribute('data-formed');
+    expect(container.querySelector('.architecture')).not.toHaveAttribute('data-complete');
     await play(7500);
-    expect(container.querySelectorAll('.iso-piece[data-shown]')).toHaveLength(4);
+    expect(container.querySelector('.delivery-result')).toHaveAttribute('data-formed');
+    expect(container.querySelectorAll('.iso-piece')).toHaveLength(4);
     expect(container.querySelector('.architecture')).toHaveAttribute('data-complete');
     const names = Array.from(container.querySelectorAll('.architecture-scene text'), (text) => text.textContent);
     expect(names).toEqual(expect.arrayContaining(['VPC', 'Route 53', 'ALB', 'ECR', 'RDS', 'Kafka brokers', 'Kafka topics']));
@@ -66,12 +74,12 @@ describe('DeliveryShowcase', () => {
     const level = () => Number(container.querySelector<SVGGElement>('.flask-level')!.style.transform.match(/[\d.]+/)![0]);
     const empty = level();
 
-    await play(3500);
+    await play(4900);
     const partly = level();
     expect(partly).toBeLessThan(empty);
     expect(container.querySelector('.flask')).not.toHaveAttribute('data-full');
 
-    await play(2200);
+    await play(1200);
     expect(level()).toBeLessThan(partly);
     expect(container.querySelector('.flask')).toHaveAttribute('data-full');
     expect(container.querySelector('.delivery-result-title')).toHaveTextContent('4/4');

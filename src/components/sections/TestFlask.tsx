@@ -126,11 +126,6 @@ export function TestFlask({ passed, total }: TestFlaskProps) {
       <ellipse cx="100" cy="19" rx="29" ry="8" fill="url(#flask-wall)" />
       <ellipse className="flask-mouth" cx="100" cy="17.5" rx="21" ry="4.6" />
       <path className="flask-shine flask-shine-thin" d="M76 21Q84 25.5 97 26" />
-
-      {/* Where the particles of each suite fall in: the mouth of the flask */}
-      {Array.from({ length: total }, (_, index) => (
-        <rect key={index} data-target="" x="92" y="9" width="16" height="16" fill="none" />
-      ))}
     </svg>
   );
 }

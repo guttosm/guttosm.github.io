@@ -4,41 +4,18 @@ import type { ArchitectureLabels, DeliveryResult } from '../../i18n/types';
 import { accentAt } from '../../utils/accent';
 import { Icon } from '../ui/Icon';
 import { ArchitectureScene } from './ArchitectureScene';
+import {
+  clamp, drawPieces, FORM_AT, planBuild, REVEAL, SCAN_START, scanAt, smooth, type FormationName,
+} from './deliveryParticles';
 import { TestFlask } from './TestFlask';
 
 /*
- * A file slides into a beam of light and comes out as what the step produced. Everything on screen is a
+ * A file slides into a beam of light, and its pieces build what the step produced. Everything on screen is a
  * function of one progress value (0 to 1), so pausing, jumping and resizing need no extra state.
  */
 
-const ROWS = 4;
-const SCAN_START = 0.1;
-const SCAN_END = 0.72;
-const FLIGHT = 0.17;
-const PARTICLES_PER_ROW = 140;
 const PODS = 10;
-
-/** Progress at which the particles of each row have arrived and its result shows. */
-const REVEAL = Array.from(
-  { length: ROWS },
-  (_, row) => SCAN_START + ((row + 0.4) / ROWS) * (SCAN_END - SCAN_START) + FLIGHT,
-);
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const smooth = (value: number) => value * value * (3 - 2 * value);
-const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
-
-const PARTICLES = Array.from({ length: ROWS * PARTICLES_PER_ROW }, (_, index) => {
-  const row = index % ROWS;
-  return {
-    row,
-    birth: SCAN_START + ((row + Math.random()) / ROWS) * (SCAN_END - SCAN_START),
-    from: Math.random(),
-    jitter: Math.random() - 0.5,
-    phase: Math.random() * Math.PI * 2,
-    size: 0.7 + Math.random() * 1.3,
-  };
-});
+const ROWS = REVEAL.length;
 
 export type TransformMode = 'before' | 'run' | 'after';
 
@@ -51,6 +28,8 @@ interface DeliveryTransformProps {
   mode: TransformMode;
   running: boolean;
   duration: number;
+  /** How the pieces of the file build the result */
+  formation: FormationName;
   onComplete: () => void;
 }
 
@@ -62,6 +41,7 @@ export function DeliveryTransform({
   mode,
   running,
   duration,
+  formation,
   onComplete,
 }: DeliveryTransformProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -72,6 +52,8 @@ export function DeliveryTransform({
   const elapsed = useRef(0);
   const completeRef = useRef(onComplete);
   const [shown, setShown] = useState(mode === 'after' ? ROWS : 0);
+  // The result starts to show, piece by piece
+  const [formed, setFormed] = useState(mode === 'after');
   const source = SOURCES[id];
 
   useEffect(() => {
@@ -84,19 +66,35 @@ export function DeliveryTransform({
     ) as [HTMLDivElement, HTMLDivElement, HTMLDivElement, HTMLDivElement, HTMLCanvasElement];
     const context = canvas.getContext('2d');
 
-    const paint = () => {
-      const progress = mode === 'run' ? clamp(elapsed.current / duration) : mode === 'after' ? 1 : 0;
+    // Reading the page is slow, so it happens when the size or the theme changes and not on every frame
+    const measure = () => {
       const width = stage.clientWidth;
-      const height = stage.clientHeight;
       // The stage is stacked on narrow screens: the file then moves down instead of right
       const vertical = output.offsetTop > card.offsetTop + card.offsetHeight / 2 && output.offsetLeft < width / 3;
-      const cardSize = vertical ? card.offsetHeight : card.offsetWidth;
-      const cardStart = vertical ? card.offsetTop : card.offsetLeft;
-      const beamAt = vertical ? beam.offsetTop : beam.offsetLeft;
+      // Both are read where they rest, not where they are in their movement
+      card.style.transform = '';
+      const build = context && mode === 'run' ? planBuild(formation, { stage, card, beam, output, vertical }) : undefined;
+      return {
+        width,
+        height: stage.clientHeight,
+        vertical,
+        build,
+        beamAt: vertical ? beam.offsetTop : beam.offsetLeft,
+        cardSize: vertical ? card.offsetHeight : card.offsetWidth,
+        cardStart: vertical ? card.offsetTop : card.offsetLeft,
+        theme: document.documentElement.dataset.theme,
+      };
+    };
+    let layout = measure();
 
-      const scan = clamp((progress - SCAN_START) / (SCAN_END - SCAN_START));
+    const paint = () => {
+      if (layout.theme !== document.documentElement.dataset.theme) layout = measure();
+      const { width, height, vertical, build, beamAt, cardSize, cardStart } = layout;
+      const progress = mode === 'run' ? clamp(elapsed.current / duration) : mode === 'after' ? 1 : 0;
+
+      const scan = scanAt(progress);
       // Its right edge first meets the beam, then the file passes through it. Afterwards it is back, dimmed
-      const returned = clamp((progress - 0.84) / 0.12);
+      const returned = clamp((progress - 0.86) / 0.12);
       const approach = beamAt - cardStart - cardSize;
       const shift =
         returned > 0 ? 0 : progress < SCAN_START ? approach * smooth(progress / SCAN_START) : approach + cardSize * scan;
@@ -105,6 +103,7 @@ export function DeliveryTransform({
       card.style.clipPath = vertical ? `inset(0 0 ${cut}px 0)` : `inset(0 ${cut}px 0 0)`;
       card.style.opacity = String(returned > 0 ? returned * 0.55 : 1);
       beam.style.opacity = String(0.35 + 0.65 * (scan > 0 && scan < 1 ? 1 : 0));
+      setFormed(progress >= FORM_AT);
       setShown(REVEAL.filter((at) => progress >= at).length);
 
       if (!context) return;
@@ -115,43 +114,15 @@ export function DeliveryTransform({
       }
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
-      if (scan <= 0 || progress > SCAN_END + FLIGHT) return;
-
-      const theme = getComputedStyle(stage);
-      const colors = (id === 'test' ? ['--ok'] : ['--purple', '--cyan', '--magenta']).map((name) => theme.getPropertyValue(name));
-      const origin = stage.getBoundingClientRect();
-      // Rows are met at the edge of their card, the pieces of the picture where they stand
-      const targets = Array.from(output.querySelectorAll('[data-target]'), (element, index) => {
-        const box = element.getBoundingClientRect();
-        const x = box.left - origin.left + box.width / 2;
-        const y = box.top - origin.top + box.height / 2;
-        if (element instanceof SVGElement) return vertical ? { along: y, across: x } : { along: x, across: y };
-        return vertical
-          ? { along: output.offsetTop + 4, across: output.offsetLeft + output.offsetWidth * ((index + 0.5) / ROWS) }
-          : { along: output.offsetLeft + 4, across: y };
-      });
-      const crossStart = vertical ? card.offsetLeft : card.offsetTop;
-      const crossSize = vertical ? card.offsetWidth : card.offsetHeight;
-
-      for (const particle of PARTICLES) {
-        const age = (progress - particle.birth) / FLIGHT;
-        if (age <= 0 || age >= 1) continue;
-        const target = targets[particle.row];
-        const along = mix(beamAt, target.along, age);
-        const across =
-          mix(crossStart + crossSize * particle.from, target.across + particle.jitter * 14, smooth(age)) +
-          Math.sin(age * 7 + particle.phase) * 7 * (1 - age);
-        context.globalAlpha = Math.min(1, age * 8) * Math.min(1, (1 - age) * 4) * 0.9;
-        context.fillStyle = colors[particle.row % colors.length];
-        context.beginPath();
-        context.arc(vertical ? across : along, vertical ? along : across, particle.size, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.globalAlpha = 1;
+      if (build) drawPieces(context, build, progress);
     };
 
     paint();
-    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(paint);
+    const remeasure = () => {
+      layout = measure();
+      paint();
+    };
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(remeasure);
     resize?.observe(stage);
 
     let frame = 0;
@@ -171,7 +142,7 @@ export function DeliveryTransform({
       cancelAnimationFrame(frame);
       resize?.disconnect();
     };
-  }, [id, mode, running, duration]);
+  }, [id, mode, running, duration, formation]);
 
   const weight = CANARY_WEIGHTS[shown];
 
@@ -183,8 +154,8 @@ export function DeliveryTransform({
       </div>
       <div ref={beamRef} className="delivery-beam" />
       <canvas ref={canvasRef} />
-      <div ref={resultRef} className="delivery-result">
-        {!result && <ArchitectureScene labels={architecture} shown={shown} />}
+      <div ref={resultRef} className="delivery-result" data-formed={formed ? '' : undefined}>
+        {!result && <ArchitectureScene labels={architecture} complete={shown > 0} />}
         {id === 'test' && <TestFlask passed={shown} total={ROWS} />}
         {result && (
           <div className="delivery-rows">
@@ -208,7 +179,6 @@ export function DeliveryTransform({
               <div
                 key={row.title}
                 className={`delivery-row accent-${accentAt(index)}`}
-                data-target={id === 'test' ? undefined : ''}
                 data-shown={index < shown ? '' : undefined}
               >
                 <span className="delivery-row-check">

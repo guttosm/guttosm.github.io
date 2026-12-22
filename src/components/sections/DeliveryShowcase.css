@@ -189,6 +189,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -231,6 +232,7 @@
   top: 0;
   bottom: 0;
   left: calc(var(--beam) - 1px);
+  z-index: 2;
   width: 2px;
   background: var(--purple);
   box-shadow:
@@ -245,6 +247,14 @@
   display: flex;
   gap: 16px;
   padding: 14px;
+  /* Nothing of the result shows before its pieces open. At zero the browser would only draw it
+     when it is needed, which takes a moment for a large picture */
+  opacity: 0.001;
+  will-change: opacity;
+}
+
+.delivery-result[data-formed] {
+  opacity: 1;
 }
 
 .delivery-rows {
@@ -293,12 +303,11 @@
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--bg);
-  opacity: 0.3;
-  transition: opacity 0.45s ease;
+  transition: border-color 0.4s ease;
 }
 
 .delivery-row[data-shown] {
-  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
 .delivery-row-check {
@@ -310,6 +319,20 @@
   border-radius: 7px;
   background: color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--accent);
+}
+
+/* Ticked off one by one, once the result is built */
+.delivery-row-check svg {
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    opacity 0.25s ease,
+    transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.delivery-row[data-shown] .delivery-row-check svg {
+  opacity: 1;
+  transform: none;
 }
 
 .delivery-row strong,
@@ -345,11 +368,8 @@
   background: none;
 }
 
-:is(.delivery-stage[data-step='terraform'], .delivery-stage[data-step='test']) canvas {
-  z-index: 1;
-}
-
 .architecture {
+  position: relative;
   height: 100%;
 }
 
@@ -357,6 +377,13 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* The traffic, over the picture and in a layer of its own */
+.architecture-traffic {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
 }
 
 .architecture-legend {
@@ -575,27 +602,13 @@
   fill: color-mix(in srgb, var(--ok) 85%, #0a0f24);
 }
 
-.iso-part {
-  opacity: 0;
-  transform: translateY(-26px);
-  transition:
-    opacity 0.45s ease,
-    transform 0.7s cubic-bezier(0.22, 1.3, 0.36, 1);
-}
-
-.iso-piece[data-shown] .iso-part {
-  transition-delay: calc(var(--part) * 90ms);
-  opacity: 1;
-  transform: none;
-}
-
 .iso-links {
   fill: none;
   stroke: var(--ok);
   stroke-dasharray: 4 4;
   stroke-width: 2;
   opacity: 0;
-  transition: opacity 0.5s ease 0.4s;
+  transition: opacity 0.6s ease;
 }
 
 .iso-links[data-shown] {
@@ -845,12 +858,6 @@
     border-radius: 999px;
     background: var(--card);
     font-size: 10.5px;
-    opacity: 0.25;
-    transition: opacity 0.5s ease;
-  }
-
-  .architecture-legend [data-shown] {
-    opacity: 1;
   }
 }
 

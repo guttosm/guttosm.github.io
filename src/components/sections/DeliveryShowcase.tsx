@@ -2,16 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import { STEP_IDS, type StepId, type TransformId } from '../../data/delivery';
 import { useI18n } from '../../i18n/useI18n';
 import { DeliveryGraph, type StepStatus } from './DeliveryGraph';
+import type { FormationName } from './deliveryParticles';
 import { DeliveryTransform, type TransformMode } from './DeliveryTransform';
 import './DeliveryShowcase.css';
 
 const DURATION: Record<StepId, number> = {
   push: 1100,
   terraform: 8000,
-  test: 6000,
-  image: 4200,
-  canary: 5600,
+  test: 6500,
+  image: 6000,
+  canary: 6400,
   live: 3200,
+};
+
+/** Infrastructure is stacked, tests bubble up, an image is made of layers and a canary takes over in waves. */
+const FORMATION: Record<TransformId, FormationName> = {
+  terraform: 'blocks',
+  test: 'bubbles',
+  image: 'layers',
+  canary: 'waves',
 };
 
 /** What the transform shows during a step: the first file waits during the push, the last result stays when live. */
@@ -71,6 +80,7 @@ export function DeliveryShowcase() {
         mode={still && transform.mode === 'run' ? 'after' : transform.mode}
         running={running}
         duration={DURATION[step]}
+        formation={FORMATION[transform.id]}
         onComplete={() => goTo(STEP_IDS[(position + 1) % STEP_IDS.length])}
       />
     </section>

@@ -307,8 +307,8 @@ export function Broker({ at: [x, y, z = 0] }: ObjectProps) {
   );
 }
 
-/** A Kafka topic: a track cut into partitions, with its messages in envelopes. */
-export function Topic({ at: [x, y, z = 0], messages, delay }: ObjectProps & { messages: readonly number[]; delay: string }) {
+/** A Kafka topic: a track cut into partitions. */
+export function Topic({ at: [x, y, z = 0] }: ObjectProps) {
   const length = 4.4;
   return (
     <g>
@@ -317,15 +317,19 @@ export function Topic({ at: [x, y, z = 0], messages, delay }: ObjectProps & { me
         <path className="iso-groove" d="M.08 0V4.4M.76 0V4.4M.08 1.1H.76M.08 2.2H.76M.08 3.3H.76" />
       </Art>
       <Box at={[x, y, z + 0.26]} size={[0.08, length, 0.12]} />
-      {messages.map((message) => (
-        <g key={message} className="iso-message" style={{ animationDelay: delay }}>
-          <Box at={[x + 0.14, message, z + 0.28]} size={[0.56, 0.62, 0.16]} className="iso-letter" />
-          <Art on="top" at={[x + 0.14, message, z + 0.44]}>
-            <path className="iso-ink-line" d="M0 0L.3 .31L0 .62" />
-          </Art>
-        </g>
-      ))}
       <Box at={[x + 0.76, y, z + 0.26]} size={[0.08, length, 0.12]} />
     </g>
   );
+}
+
+/** The messages on a topic, in envelopes. They move, so they are drawn apart from the track. */
+export function TopicMessages({ at: [x, , z = 0], messages, delay }: ObjectProps & { messages: readonly number[]; delay: string }) {
+  return messages.map((message) => (
+    <g key={message} className="iso-message" style={{ animationDelay: delay }}>
+      <Box at={[x + 0.14, message, z + 0.28]} size={[0.56, 0.62, 0.16]} className="iso-letter" />
+      <Art on="top" at={[x + 0.14, message, z + 0.44]}>
+        <path className="iso-ink-line" d="M0 0L.3 .31L0 .62" />
+      </Art>
+    </g>
+  ));
 }
