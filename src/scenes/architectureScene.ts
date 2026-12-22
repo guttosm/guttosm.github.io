@@ -32,7 +32,7 @@ import { createStage, type CreateScene } from './stage';
 /*
  * The infrastructure Terraform builds, modelled in 3D with the material and light of the hero's
  * server: every object keeps its own shape and colour. It never moves, so the site doesn't load this
- * scene: tools/render-architecture.html draws it once per theme into public/architecture-*.webp.
+ * scene: tools/render-pictures.html draws it once per theme into public/architecture-*.webp.
  */
 
 const PURPLE = '#a78bfa';
