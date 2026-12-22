@@ -23,31 +23,20 @@ interface Line {
 
 const IMAGE = 'ghcr.io/guttosm/portfolio:1.0.0';
 
+// Short on purpose: the whole intro should be over in under three seconds
 const SCRIPT: readonly Step[] = [
   { kind: 'cmd', stage: 'build', text: 'go build -o bin/portfolio ./cmd/portfolio' },
   { kind: 'cmd', stage: 'test', text: 'go test -race ./...' },
-  { kind: 'out', tone: 'ok', text: 'ok   portfolio/internal/api        0.412s' },
   { kind: 'out', tone: 'ok', text: 'ok   portfolio/internal/events     0.287s' },
-  { kind: 'out', tone: 'ok', text: 'ok   portfolio/internal/identity   0.358s' },
   { kind: 'cmd', stage: 'image', text: `docker build -t ${IMAGE} .` },
   { kind: 'out', tone: 'dim', text: '[+] Building 18.2s (12/12) FINISHED' },
-  { kind: 'out', tone: 'dim', text: ' => [build 3/4] RUN go mod download' },
-  { kind: 'out', tone: 'dim', text: ' => [build 4/4] RUN CGO_ENABLED=0 go build -o /portfolio ./cmd/portfolio' },
-  { kind: 'out', tone: 'dim', text: ` => naming to ${IMAGE}` },
   { kind: 'cmd', stage: 'push', text: `docker push ${IMAGE}` },
   { kind: 'out', tone: 'dim', text: '1.0.0: digest: sha256:7c41e9a0…b2f0 size: 1158' },
   { kind: 'cmd', stage: 'helm', text: 'helm upgrade --install portfolio ./chart -n web' },
   { kind: 'out', text: 'Release "portfolio" has been upgraded. Happy Helming!' },
-  { kind: 'out', tone: 'dim', text: 'STATUS: deployed   REVISION: 12' },
   { kind: 'cmd', stage: 'rollout', text: 'kubectl rollout status deploy/portfolio -n web' },
-  {
-    kind: 'out',
-    tone: 'dim',
-    text: 'Waiting for rollout to finish: 2 of 3 updated replicas are available...',
-    delay: 420,
-  },
-  { kind: 'out', text: 'deployment "portfolio" successfully rolled out', delay: 520 },
-  { kind: 'out', tone: 'success', text: '✓ portfolio is live', delay: 260 },
+  { kind: 'out', text: 'deployment "portfolio" successfully rolled out', delay: 120 },
+  { kind: 'out', tone: 'success', text: '✓ portfolio is live' },
 ];
 
 // The steps of the pipeline card beside the terminal (the DevOps bento's "git push" visual)
@@ -66,11 +55,12 @@ const STEP_LABELS = STAGES.map((item) => item.label);
 const PIPELINE_ACCENT = { '--mb-accent-rgb': '167, 139, 250', '--mb-accent-ink': '#ffffff' } as CSSProperties;
 
 const SEEN_KEY = 'intro-seen';
-const TYPE_MS = 14;
-const AFTER_COMMAND_MS = 240;
-const OUTPUT_MS = 130;
-const HOLD_MS = 800;
-const LEAVE_MS = 550;
+const TYPE_MS = 16;
+const TYPE_CHARS = 5; // characters typed per tick
+const AFTER_COMMAND_MS = 60;
+const OUTPUT_MS = 40;
+const HOLD_MS = 350;
+const LEAVE_MS = 350; // keep in step with boot-out in BootIntro.css
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -109,7 +99,7 @@ export function BootIntro() {
         if (cancelled) return;
         if (step.kind === 'cmd') {
           setStage(step.stage);
-          for (let length = 1; length <= step.text.length; length++) {
+          for (let length = TYPE_CHARS; length < step.text.length + TYPE_CHARS; length += TYPE_CHARS) {
             if (cancelled) return;
             setTyping(step.text.slice(0, length));
             await wait(TYPE_MS);

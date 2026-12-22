@@ -71,7 +71,7 @@ describe('App', () => {
   it('uses the same SVG beside each company name in the timeline and the moving rows', () => {
     renderAt('/experience?lang=pt');
     const rowSources = new Set(Array.from(document.querySelectorAll<HTMLImageElement>('.company-rows img'), (img) => img.src));
-    const timeline = document.querySelectorAll<HTMLImageElement>('.timeline img');
+    const timeline = document.querySelectorAll<HTMLImageElement>('.timeline .company-logo');
     expect(timeline.length).toBeGreaterThan(0);
     for (const logo of timeline) {
       expect(logo.src).toMatch(/\.svg$/);

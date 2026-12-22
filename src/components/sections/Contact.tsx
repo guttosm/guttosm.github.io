@@ -25,7 +25,7 @@ export function Contact() {
   const clipboard = useClipboard();
 
   const rows: ContactRow[] = [
-    { key: 'email', label: copy.fields.email, value: profile.email, copyable: true },
+    { key: 'email', label: copy.fields.email, value: profile.email, icon: 'envelope', copyable: true },
     ...profile.phones.map(({ country, number }): ContactRow => ({
       key: 'phone-' + country,
       label: copy.fields.phone + ' · ' + country,
@@ -35,7 +35,7 @@ export function Contact() {
       copyable: true,
     })),
     { key: 'github', label: copy.fields.github, value: profile.github.label, href: profile.github.url, icon: 'github' },
-    { key: 'location', label: copy.fields.location, value: copy.location },
+    { key: 'location', label: copy.fields.location, value: copy.location, icon: 'pin' },
   ];
 
   return (
@@ -69,7 +69,10 @@ export function Contact() {
                   {row.value}
                 </a>
               ) : (
-                <span>{row.value}</span>
+                <span className="contact-link">
+                  {row.icon && <Icon name={row.icon} size={16} />}
+                  {row.value}
+                </span>
               )}
               {row.copyable && (
                 <IconButton
