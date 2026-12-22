@@ -90,15 +90,14 @@ describe('App', () => {
     expect(screen.queryByText('Painel de backend')).not.toBeInTheDocument();
     expect(dashboard.getAllByRole('article')).toHaveLength(1);
     expect(dashboard.queryByText(/Visão geral dos serviços|Requisições por segundo/)).not.toBeInTheDocument();
-    expect(flow.getByText('{JWT}', { exact: true })).toBeInTheDocument();
+    expect(flow.queryByText(/JWT|Okta|PATCH/)).not.toBeInTheDocument();
     expect(flow.getByRole('heading', { name: 'Datadog' })).toBeVisible();
     expect(flow.queryByRole('button')).not.toBeInTheDocument();
     expect(flow.queryByText(/StockUpdated|no cabeçalho Authorization/i)).not.toBeInTheDocument();
     expect(diagram.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/architecture-dark\.webp$/));
     const names = Array.from(diagram.querySelectorAll('.architecture-names span'), (name) => name.textContent);
     expect(names).toEqual(expect.arrayContaining(['ALB', 'RDS', dictionaries.pt.about.delivery.architecture.brokers]));
-    expect(within(flow.getAllByRole('list').at(-1)!).getAllByRole('listitem').map((step) => step.querySelector('strong')?.textContent))
-      .toEqual(['Spring Boot API', 'inventory', 'Go', 'PostgreSQL']);
+    expect(flow.getByRole('img', { name: /Route 53, ALB.*RDS/ })).toBeInTheDocument();
   });
 
   it('shows technologies as labeled icons without cluster dashboards', () => {

@@ -32,11 +32,6 @@ export const pt: Messages = {
   dashboard: {
     architecture: "Arquitetura orientada a eventos",
     delivery: {
-      producer: 'Produtor',
-      consumer: 'Consumidor',
-      auth: "Autenticação com token JWT",
-      issue: "Emite o token de acesso",
-      validate: "Valida o token e o escopo",
       telemetry: "Observabilidade",
       signals: ["Traces da API","Atraso do consumidor","Latência do banco"],
     },

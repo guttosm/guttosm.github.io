@@ -12,10 +12,11 @@ function githubPagesEntries(): Plugin {
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
       if (index?.type === 'asset') {
+        const home = typeof index.source === 'string' ? index.source : new TextDecoder().decode(index.source);
+        const html = home.replace(/<link rel="preload"[^>]*as="image"[^>]*>/, '');
         for (const id of SECTION_IDS) {
-          this.emitFile({ type: 'asset', fileName: id + '/index.html', source: index.source });
+          this.emitFile({ type: 'asset', fileName: id + '/index.html', source: html });
         }
-        const html = typeof index.source === 'string' ? index.source : new TextDecoder().decode(index.source);
         const fallback = html.replace('<head>', '<head><meta name="robots" content="noindex" />');
         this.emitFile({ type: 'asset', fileName: '404.html', source: fallback });
       }

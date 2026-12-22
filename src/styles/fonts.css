@@ -1,0 +1,22 @@
+/* Served with the site and preloaded in index.html, so text doesn't change its font after it appears.
+   Variable fonts, Latin only: that covers English, Portuguese and Dutch. */
+@font-face {
+  font-family: 'Sora';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('../assets/fonts/sora.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../assets/fonts/manrope.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono.woff2') format('woff2');
+}
