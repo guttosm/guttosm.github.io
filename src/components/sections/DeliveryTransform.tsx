@@ -19,14 +19,14 @@ const PODS = 10;
 const FADE = 260;
 const ROWS = REVEAL.length;
 
-export type TransformMode = 'before' | 'run' | 'after';
+export type TransformMode = 'before' | 'run' | 'after' | 'still';
 
 interface DeliveryTransformProps {
   id: TransformId;
   /** The rows it produces; without them, the file becomes the picture of the architecture */
   result: DeliveryResult | undefined;
   architecture: ArchitectureLabels;
-  /** Before the file is scanned, while it is, or with the finished result */
+  /** Before the file is scanned, while it is, or with the finished result. "still" is one picture of both */
   mode: TransformMode;
   running: boolean;
   duration: number;
@@ -51,11 +51,12 @@ export function DeliveryTransform({
   const beamRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const finished = mode === 'after' || mode === 'still';
   const elapsed = useRef(0);
   const completeRef = useRef(onComplete);
-  const [shown, setShown] = useState(mode === 'after' ? ROWS : 0);
+  const [shown, setShown] = useState(finished ? ROWS : 0);
   // The result starts to show, piece by piece
-  const [formed, setFormed] = useState(mode === 'after');
+  const [formed, setFormed] = useState(finished);
   const source = SOURCES[id];
 
   useEffect(() => {
@@ -92,15 +93,14 @@ export function DeliveryTransform({
     const paint = () => {
       if (layout.theme !== document.documentElement.dataset.theme) layout = measure();
       const { width, height, vertical, build, beamAt, cardSize, cardStart } = layout;
-      const progress = mode === 'run' ? clamp(elapsed.current / duration) : mode === 'after' ? 1 : 0;
+      const progress = mode === 'run' ? clamp(elapsed.current / duration) : finished ? 1 : 0;
 
       const scan = scanAt(progress);
-      // Its right edge first meets the beam, then the file passes through it. Afterwards it is back, dimmed
-      const returned = clamp((progress - 0.86) / 0.12);
+      // Its right edge first meets the beam, then the file passes through it, and it is gone for good
       const approach = beamAt - cardStart - cardSize;
       const shift =
-        returned > 0 ? 0 : progress < SCAN_START ? approach * smooth(progress / SCAN_START) : approach + cardSize * scan;
-      const cut = returned > 0 ? 0 : Math.max(0, shift - approach);
+        mode === 'still' ? 0 : progress < SCAN_START ? approach * smooth(progress / SCAN_START) : approach + cardSize * scan;
+      const cut = Math.max(0, shift - approach);
       card.style.transform = vertical ? `translateY(${shift}px)` : `translateX(${shift}px)`;
       card.style.clipPath = vertical ? `inset(0 0 ${cut}px 0)` : `inset(0 ${cut}px 0 0)`;
       // Steps fade into each other. The first file is on screen since the push, and the last result stays when live
@@ -109,7 +109,7 @@ export function DeliveryTransform({
       const fade = running
         ? Math.min(entering ? clamp(elapsed.current / FADE) : 1, leaving ? clamp((duration - elapsed.current) / FADE) : 1)
         : 1;
-      card.style.opacity = String((returned > 0 ? returned * 0.55 : 1) * fade);
+      card.style.opacity = String((mode === 'still' ? 0.55 : 1) * fade);
       // Only while it leaves: before that, the styles keep the result hidden until it is formed
       output.style.opacity = leaving && fade < 1 && progress >= FORM_AT ? String(fade) : '';
       beam.style.opacity = String(0.35 + 0.65 * (scan > 0 && scan < 1 ? 1 : 0));
@@ -155,7 +155,7 @@ export function DeliveryTransform({
       resize?.disconnect();
       output.removeEventListener('load', remeasure, true);
     };
-  }, [id, mode, running, duration, formation]);
+  }, [id, mode, finished, running, duration, formation]);
 
   const weight = CANARY_WEIGHTS[shown];
 
