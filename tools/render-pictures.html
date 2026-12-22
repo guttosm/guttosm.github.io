@@ -1,11 +1,12 @@
 <!doctype html>
 <!-- Draws the pictures that are 3D but never move. Run `npm run dev`, open /tools/render-pictures.html and save
-     each image under the name below it (1080p; the logo is scaled down from that to what its place can show): the architecture after changing src/data/architecture.ts or its scene,
-     the Datadog logo after changing its scene. -->
+     each image under the name below it: the architecture after changing src/data/architecture.ts or its scene,
+     the badge, the server and the Datadog logo after changing theirs. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Render the still 3D pictures</title>
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
     <style>
       body { margin: 0; background: #0a0f24; }
       figure { margin: 0; color: #888; }
@@ -16,6 +17,8 @@
     <script type="module">
       import { FRAME } from '/src/data/architecture.ts';
       import { architectureScene } from '/src/scenes/architectureScene.ts';
+      import { createBadgeScene } from '/src/scenes/badgeScene.ts';
+      import { createServerScene } from '/src/scenes/serverScene.ts';
       import { datadogScene } from '/src/scenes/datadogScene.ts';
 
       // Speed doesn't matter for a picture, and it is read back after drawing
@@ -26,12 +29,17 @@
       Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
 
       const LONG_SIDE = 1920;
+      // The badge prints the name in this font
+      await Promise.all(['700 64px Sora', '600 40px Sora'].map((font) => document.fonts.load(font)));
+
       const pictures = [
+        { name: 'public/contact-badge', scene: () => createBadgeScene, ratio: 8.6 / 7.6, width: 1600, quality: 0.92, themes: [''] },
+        { name: 'public/hero-server-live', scene: () => createServerScene, ratio: 6.34 / 4.75, width: 1600, quality: 0.92, themes: [''] },
         { name: 'public/architecture', scene: architectureScene, ratio: FRAME.width / FRAME.height, width: 1920, quality: 0.9 },
         { name: 'src/assets/brands/datadog-3d', scene: datadogScene, ratio: 21 / 22, width: 256, quality: 0.95 },
       ];
-      for (const { name, scene, ratio, width, quality } of pictures) {
-        for (const theme of ['dark', 'light']) {
+      for (const { name, scene, ratio, width, quality, themes = ['dark', 'light'] } of pictures) {
+        for (const theme of themes) {
           // Drawn at twice the size and scaled down, for clean edges
           const long = LONG_SIDE * 2;
           const [w, h] = ratio > 1 ? [long, Math.round(long / ratio)] : [Math.round(long * ratio), long];
@@ -44,7 +52,7 @@
           const figure = document.body.appendChild(document.createElement('figure'));
           const image = figure.appendChild(new Image());
           image.src = copy.toDataURL('image/webp', quality);
-          image.dataset.file = `${name}-${theme}.webp`;
+          image.dataset.file = `${[name, theme].filter(Boolean).join('-')}.webp`;
           if (theme === 'light') image.style.background = '#f6f7fd';
           figure.append(image.dataset.file);
         }

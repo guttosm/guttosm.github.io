@@ -14,19 +14,15 @@
   object-fit: contain;
 }
 
-/* The scene fades in over the picture once its first frame is drawn. The picture only goes after that:
-   fading both at once would let the page shine through halfway */
+/* The scene and its picture look the same when they swap, so they do it at once. A fade would show both */
 .picture-3d-canvas {
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 500ms ease;
 }
 
-.picture-3d[data-ready] .picture-3d-canvas {
-  opacity: 1;
+.picture-3d:not([data-ready]) .picture-3d-canvas {
+  opacity: 0;
 }
 
-.picture-3d[data-ready] img[data-loaded] {
-  opacity: 0;
-  transition: opacity 0s 500ms;
+.picture-3d[data-ready] img {
+  visibility: hidden;
 }

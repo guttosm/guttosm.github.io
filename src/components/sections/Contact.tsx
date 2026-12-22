@@ -25,6 +25,7 @@ const loadBadge = async () => {
   const [{ createBadgeScene }] = await Promise.all([
     import('../../scenes/badgeScene'),
     document.fonts.load('700 64px Sora').catch(() => {}),
+    document.fonts.load('600 64px Sora').catch(() => {}),
   ]);
   return createBadgeScene;
 };
@@ -35,7 +36,6 @@ export function Contact() {
   const clipboard = useClipboard();
 
   const rows: ContactRow[] = [
-    { key: 'email', label: copy.fields.email, value: profile.email, icon: 'envelope', copyable: true },
     ...profile.phones.map(({ country, number }): ContactRow => ({
       key: 'phone-' + country,
       label: copy.fields.phone + ' · ' + country,
@@ -44,7 +44,6 @@ export function Contact() {
       icon: 'phone',
       copyable: true,
     })),
-    { key: 'github', label: copy.fields.github, value: profile.github.label, href: profile.github.url, icon: 'github' },
     { key: 'location', label: copy.fields.location, value: copy.location, icon: 'pin' },
   ];
 
@@ -64,6 +63,9 @@ export function Contact() {
           <ButtonLink href={profile.linkedin.url} variant="secondary" iconStart="linkedin" external>
             {copy.linkedIn}
           </ButtonLink>
+          <ButtonLink href={profile.github.url} variant="secondary" iconStart="github" external>
+            {copy.fields.github}
+          </ButtonLink>
         </div>
       </div>
 
@@ -74,7 +76,7 @@ export function Contact() {
             <dt>{row.label}</dt>
             <dd>
               {row.href ? (
-                <a href={row.href} target={row.href.startsWith('https://') ? '_blank' : undefined} rel={row.href.startsWith('https://') ? 'noreferrer' : undefined} className="contact-link">
+                <a href={row.href} className="contact-link">
                   {row.icon && <Icon name={row.icon} size={16} />}
                   {row.value}
                 </a>
@@ -101,6 +103,8 @@ export function Contact() {
       <Picture3D
         className="contact-badge"
         image={import.meta.env.BASE_URL + 'contact-badge.webp'}
+        // The anchor in badgeScene.ts, just above the picture
+        hangsFrom="50% -9.21%"
         load={loadBadge}
         minWidth={961}
         loading="lazy"

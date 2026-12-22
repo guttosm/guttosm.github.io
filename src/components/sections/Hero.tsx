@@ -44,6 +44,7 @@ export function Hero() {
           <Picture3D
             className="hero-server"
             image={import.meta.env.BASE_URL + 'hero-server.webp'}
+            firstFrame={import.meta.env.BASE_URL + 'hero-server-live.webp'}
             load={loadServer}
             minWidth={701}
           />

@@ -70,7 +70,6 @@
   color: var(--purple);
 }
 
-/* Profile links (LinkedIn, GitHub) with their logo */
 .contact-link {
   display: inline-flex;
   align-items: center;
@@ -120,5 +119,17 @@
 
   .contact-card .star-border__light {
     display: none;
+  }
+}
+
+/* All three buttons on one line on a phone */
+@media (max-width: 480px) {
+  .contact-copy .button-row {
+    gap: 8px;
+  }
+
+  .contact-copy .button-row > * {
+    flex: 1 1 auto;
+    padding-inline: 10px;
   }
 }
