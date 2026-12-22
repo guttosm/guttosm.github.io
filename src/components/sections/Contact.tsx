@@ -20,14 +20,14 @@ interface ContactRow {
   copyable?: boolean;
 }
 
-/** The badge prints the name in the site's own font, so that has to be there first. */
+/** The badge prints the name in the site's own font and shows a photo, so those have to be there first. */
 const loadBadge = async () => {
-  const [{ createBadgeScene }] = await Promise.all([
+  const [{ badgeScene, loadPhoto }] = await Promise.all([
     import('../../scenes/badgeScene'),
     document.fonts.load('700 64px Sora').catch(() => {}),
     document.fonts.load('600 64px Sora').catch(() => {}),
   ]);
-  return createBadgeScene;
+  return badgeScene(await loadPhoto());
 };
 
 export function Contact() {

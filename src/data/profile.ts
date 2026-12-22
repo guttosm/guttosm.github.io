@@ -5,6 +5,7 @@ import type { Job, SkillGroup } from './types';
 export const profile = {
   name: 'Gustavo Moraes',
   firstName: 'Gustavo',
+  nickname: 'Gus',
   lastName: 'Moraes',
   shortName: 'Gustavo Moraes',
   initials: 'GSM',
