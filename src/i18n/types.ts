@@ -60,7 +60,6 @@ export interface Messages {
     delivery: {
       producer: string;
       consumer: string;
-      partition: string;
       auth: string;
       issue: string;
       validate: string;

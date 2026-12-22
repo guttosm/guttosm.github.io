@@ -34,7 +34,6 @@ export const pt: Messages = {
     delivery: {
       producer: 'Produtor',
       consumer: 'Consumidor',
-      partition: 'Partição',
       auth: "Autenticação com token JWT",
       issue: "Emite o token de acesso",
       validate: "Valida o token e o escopo",

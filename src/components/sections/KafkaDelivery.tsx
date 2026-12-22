@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useI18n } from '../../i18n/useI18n';
 import { Icon } from '../ui/Icon';
-import { ArchitectureGlyph } from './ArchitectureGlyph';
+import { EventArchitecture } from './EventArchitecture';
 import './KafkaDelivery.css';
-
-const PARTITIONS = [0, 1, 2] as const;
 
 const SIGNAL_TYPES = ['traces', 'lag', 'latency'] as const;
 const TRACE_SPANS = ['M3 4h32', 'M12 10h39', 'M28 16h30', 'M43 22h23'];
@@ -35,20 +33,10 @@ function TelemetryGraphic({ type }: { type: (typeof SIGNAL_TYPES)[number] }) {
   );
 }
 
-function MessageLink({ stage }: { stage: 'publish' | 'consume' | 'write' }) {
-  return (
-    <div className="kafka-link" data-stage={stage} aria-hidden="true">
-      <span>{stage === 'write' ? <code>SQL</code> : <Icon name="envelope" size={18} />}</span>
-    </div>
-  );
-}
-
 export function KafkaDelivery() {
   const { messages } = useI18n();
   const copy = messages.dashboard.delivery;
   const panel = useRef<HTMLElement>(null);
-  const [sequence, setSequence] = useState(1);
-  const partition = (sequence - 1) % PARTITIONS.length;
 
   useEffect(() => {
     const element = panel.current;
@@ -93,52 +81,32 @@ export function KafkaDelivery() {
           <div className="auth-path">
             <div className="auth-end"><Icon name="shield" /><span><strong>Okta</strong><small>{copy.issue}</small></span></div>
             <div className="token-path">
-              <code onAnimationIteration={() => setSequence((n) => n + 1)}>{'{JWT}'}</code>
+              <code>{'{JWT}'}</code>
             </div>
             <div className="auth-end"><Icon name="key" /><span><strong>Spring Boot API</strong><small>{copy.validate} · <code>stock:write</code></small></span></div>
           </div>
         </div>
-        <div id="event-route" className="kafka-route">
-          <div className="kafka-node kafka-producer">
-            <ArchitectureGlyph kind="api" />
-            <span className="kafka-label">{copy.producer}</span>
-            <strong>Spring Boot API</strong>
-            <code>PATCH /stock</code>
-          </div>
-          <MessageLink stage="publish" />
-          <div className="kafka-node kafka-cluster">
-            <div className="kafka-brokers">
-              {PARTITIONS.map((id) => {
-                const count = Math.floor((sequence + PARTITIONS.length - 1 - id) / PARTITIONS.length);
-                return (
-                  <div key={id} className="kafka-broker" data-selected={partition === id || undefined}>
-                    <ArchitectureGlyph kind="broker" />
-                    <small>Broker {id + 1}</small>
-                    <span className="kafka-partition">{'P' + id}</span>
-                    <span className="partition-log" aria-hidden="true">
-                      {[0, 1, 2].map((slot) => (
-                        <i key={slot} data-filled={slot < count || undefined} />
-                      ))}
-                    </span>
-                    <span className="sr-only">{copy.partition} {id}{count > 0 && ' · offset ' + (count - 1)}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <span className="kafka-label kafka-brand"><i aria-hidden="true" />Apache Kafka</span>
-            <strong>inventory</strong>
-          </div>
-          <MessageLink stage="consume" />
-          <div className="kafka-node kafka-consumer">
-            <ArchitectureGlyph kind="worker" />
-            <span className="kafka-label">{copy.consumer}</span>
-            <strong>Go</strong>
-          </div>
-          <MessageLink stage="write" />
-          <div className="kafka-node kafka-database">
-            <ArchitectureGlyph kind="database" />
-            <strong>PostgreSQL</strong>
-          </div>
+        <div id="event-route" className="event-route">
+          <EventArchitecture />
+          <ol className="event-path">
+            <li>
+              <span className="flow-label">{copy.producer}</span>
+              <strong>Spring Boot API</strong>
+              <code>PATCH /stock</code>
+            </li>
+            <li>
+              <span className="flow-label kafka-brand"><i aria-hidden="true" />Apache Kafka</span>
+              <strong>inventory</strong>
+            </li>
+            <li>
+              <span className="flow-label">{copy.consumer}</span>
+              <strong>Go</strong>
+            </li>
+            <li>
+              <span className="flow-label">RDS</span>
+              <strong>PostgreSQL</strong>
+            </li>
+          </ol>
         </div>
       </div>
     </article>

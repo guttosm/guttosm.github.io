@@ -1,0 +1,106 @@
+.event-picture {
+  position: relative;
+  width: min(100%, 940px);
+  margin-inline: auto;
+}
+
+.event-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme='light'] .event-picture img[data-for='dark'],
+:root:not([data-theme='light']) .event-picture img[data-for='light'] {
+  display: none;
+}
+
+.event-names span {
+  position: absolute;
+  translate: -50% calc(-100% - 2px);
+  color: var(--fg);
+  font: 700 13px/1.2 var(--font-body);
+  white-space: nowrap;
+  /* A halo keeps the names readable over the picture */
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 3px var(--bg),
+    0 0 5px var(--bg),
+    0 0 8px var(--bg);
+}
+
+.event-names .event-name-below {
+  translate: -50% 6px;
+}
+
+.event-pulse {
+  position: absolute;
+  top: var(--from-y);
+  left: var(--from-x);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #f0fff4;
+  box-shadow: 0 0 10px 3px #4ade80;
+  opacity: 0;
+}
+
+.event-legend {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.event-legend li {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 12px;
+}
+
+/* One event at a time: each cable takes its turn in the loop */
+@media (prefers-reduced-motion: no-preference) {
+  .event-pulse {
+    animation: event-travel 6s linear calc(var(--at) * 6s) infinite var(--flow-play, running);
+  }
+}
+
+@keyframes event-travel {
+  0% {
+    top: var(--from-y);
+    left: var(--from-x);
+    opacity: 0;
+  }
+
+  1%,
+  11% {
+    opacity: 1;
+  }
+
+  12%,
+  100% {
+    top: var(--to-y);
+    left: var(--to-x);
+    opacity: 0;
+  }
+}
+
+@container (max-width: 680px) {
+  .event-names {
+    display: none;
+  }
+
+  .event-legend {
+    display: flex;
+  }
+
+  .event-pulse {
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 6px 2px #4ade80;
+  }
+}
