@@ -40,6 +40,7 @@ export function Layout() {
         sparkCount={10}
         duration={450}
         zIndex={50}
+        className="site-frame"
         style={{ height: 'auto' }}
       >
         <SkipLink />

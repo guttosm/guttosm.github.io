@@ -10,7 +10,7 @@
   padding: 14px clamp(12px, 2.6cqi, 26px);
 }
 .flow-label {
-  display: block; color: var(--muted); font: 600 11px/1.5 var(--font-mono);
+  display: block; color: var(--muted); font: 600 12px/1.5 var(--font-mono);
   letter-spacing: .055em; text-transform: uppercase;
 }
 .auth-path {
@@ -27,7 +27,7 @@
 .token-path code {
   position: absolute; top: 50%; left: 50%; translate: -50% -50%; white-space: nowrap;
   padding: 2px 6px; background: var(--card); border: 1px solid var(--purple);
-  border-radius: 5px; color: var(--purple); font: 600 11px/1.3 var(--font-mono);
+  border-radius: 5px; color: var(--purple); font: 600 12px/1.3 var(--font-mono);
 }
 .kafka-route {
   display: grid;
@@ -53,7 +53,7 @@
 .glyph-etch { stroke-width: 2px; }
 .kafka-brokers { display: flex; justify-content: center; gap: clamp(6px, 1.4cqi, 16px); margin-bottom: 4px; }
 .kafka-broker { display: grid; justify-items: center; color: var(--muted); }
-.kafka-broker small { font: 10px/1.4 var(--font-mono); color: var(--muted); white-space: nowrap; }
+.kafka-broker small { font: 12px/1.4 var(--font-mono); color: var(--muted); white-space: nowrap; }
 .kafka-broker .glyph-broker { width: 43px; height: 45px; margin: 0; }
 .kafka-partition { margin-top: 5px; font-weight: 600; line-height: 1.4; }
 .partition-log { display: flex; gap: 2px; padding: 2px; border: 1px solid currentColor; border-radius: 3px; }
@@ -65,7 +65,7 @@
 .kafka-brand i { width: 15px; height: 18px; background: var(--fg); mask: url('../../assets/brands/apachekafka.svg') center / contain no-repeat; }
 .kafka-link { position: relative; margin-top: 27px; height: var(--wire-width); background: var(--wire); }
 .kafka-link span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; padding: 2px; border-radius: 4px; background: var(--bg); color: var(--border-light); }
-.kafka-link code { font: 600 11px/1.2 var(--font-mono); }
+.kafka-link code { font: 600 12px/1.2 var(--font-mono); }
 .observe-lane {
   display: grid; grid-template-columns: max-content minmax(0, 1fr);
   align-items: center; gap: clamp(16px, 3cqi, 40px);
