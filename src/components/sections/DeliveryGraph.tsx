@@ -43,7 +43,7 @@ function layoutFor(width: number): Layout {
       },
     };
   }
-  const nodeWidth = Math.min(184, width / 5 - 28);
+  const nodeWidth = Math.min(190, width / 5 - 26);
   const column = (index: number) => nodeWidth / 2 + 1 + (index * (width - nodeWidth - 2)) / 4;
   const height = 184;
   return {
@@ -127,7 +127,7 @@ export function DeliveryGraph({ steps, status, current, onSelect }: DeliveryGrap
                   {logo ? (
                     <img src={`${import.meta.env.BASE_URL}technology-icons/${logo}.svg`} alt="" />
                   ) : (
-                    <Icon name="branch" size={18} />
+                    <Icon name="branch" />
                   )}
                 </span>
                 <span className="delivery-node-copy">
@@ -135,7 +135,7 @@ export function DeliveryGraph({ steps, status, current, onSelect }: DeliveryGrap
                   <small>{steps[id].text}</small>
                 </span>
                 <span className="delivery-node-state" aria-hidden="true">
-                  <Icon name="check" size={10} />
+                  <Icon name="check" size={12} />
                 </span>
               </button>
             </li>

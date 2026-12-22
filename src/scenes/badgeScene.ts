@@ -22,7 +22,7 @@ import {
 import photoUrl from '../assets/badge-photo.webp';
 import { profile } from '../data/profile';
 import { swayAngle } from '../utils/sway';
-import { clamp, createStage, CYAN, LAVENDER, type CreateScene } from './stage';
+import { clamp, createStage, CYAN, type CreateScene } from './stage';
 
 /*
  * The staff pass on the contact page: it hangs from the top of the page on a lanyard, sways like its picture,
@@ -55,11 +55,10 @@ const RING = { radius: 0.25, wire: 0.03 };
 const PASS = { width: 2.36, height: 2.98, radius: 0.13, y: -0.2 };
 /** Written in English on every version, like the job titles in the page titles. */
 const ROLE = 'Software Engineer';
-const HEADER = 0.84;
-const FOOTER = 0.46;
+/** The round photo: `y` is its middle, from the top of the pass. */
+const PHOTO = { radius: 0.62, y: 0.98 };
 
 const PX = 400;
-const INK = '#2e0f78';
 
 /** The front of a strap: twill, and a cyan line along each side. */
 function weave(): HTMLCanvasElement {
@@ -68,9 +67,9 @@ function weave(): HTMLCanvasElement {
   const height = (canvas.height = Math.round((width * STRAPS.length) / STRAPS.width));
   const context = canvas.getContext('2d');
   if (!context) return canvas;
-  context.fillStyle = '#6d28d9';
+  context.fillStyle = '#1e1648';
   context.fillRect(0, 0, width, height);
-  context.fillStyle = '#22e4f5';
+  context.fillStyle = CYAN;
   context.fillRect(16, 0, 9, height);
   context.fillRect(width - 25, 0, 9, height);
 
@@ -86,7 +85,7 @@ function weave(): HTMLCanvasElement {
   return canvas;
 }
 
-/** The printed side: nickname, last name and role, as on a staff pass. The photo is a separate layer on top. */
+/** The printed side: nickname and role, as on a staff pass. The photo is a separate layer on top. */
 function print(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const width = (canvas.width = PASS.width * PX);
@@ -97,14 +96,19 @@ function print(): HTMLCanvasElement {
   context.beginPath();
   context.roundRect(0, 0, width, height, PASS.radius * PX);
   context.clip();
-  context.fillStyle = '#f7f3ff';
+  const night = context.createLinearGradient(0, 0, 0, height);
+  night.addColorStop(0, '#1a1147');
+  night.addColorStop(1, '#0a0f24');
+  context.fillStyle = night;
   context.fillRect(0, 0, width, height);
-  const band = context.createLinearGradient(0, 0, width, 0);
-  band.addColorStop(0, '#7c3aed');
-  band.addColorStop(1, '#4c1d95');
-  context.fillStyle = band;
-  context.fillRect(0, 0, width, HEADER * PX);
-  context.fillRect(0, height - FOOTER * PX, width, FOOTER * PX);
+  const photo = [width / 2, PHOTO.y * PX] as const;
+  const glow = context.createRadialGradient(...photo, 100, ...photo, 520);
+  glow.addColorStop(0, 'rgb(34 228 245 / 0.45)');
+  glow.addColorStop(1, 'transparent');
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = CYAN;
+  context.fillRect(width / 2 - 70, 2.46 * PX, 140, 9);
 
   context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
@@ -116,9 +120,8 @@ function print(): HTMLCanvasElement {
     context.fillStyle = color;
     context.fillText(text, width / 2, y * PX);
   };
-  line(profile.nickname, 2.03, 196, 700, INK);
-  line(profile.lastName, 2.33, 104, 600, '#6d28d9');
-  line(ROLE, PASS.height - FOOTER / 2 + 0.05, 58, 600, '#ffffff');
+  line(profile.nickname, 2.325, 250, 700, '#ffffff');
+  line(ROLE, 2.71, 58, 600, '#9beff8');
   return canvas;
 }
 
@@ -145,7 +148,7 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
   woven.colorSpace = SRGBColorSpace;
   woven.anisotropy = 8;
   const fabric = keep(new MeshPhysicalMaterial({ map: woven, transparent: true, roughness: 0.85, clearcoat: 0.05 }));
-  const strapEdge = gloss('#4c1d95', 0.9);
+  const strapEdge = gloss('#120c30', 0.9);
   const straps = new Group();
   swing.add(straps);
   [-1, 1].forEach((side) => {
@@ -200,17 +203,18 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
         curveSegments: 20,
       }),
     ),
-    [gloss('#8257e6'), gloss(LAVENDER)],
+    [gloss('#130c30'), gloss('#2a1d63')],
   );
   holder.position.z = -CARD.depth / 2 + bevel;
   const front = CARD.depth / 2;
   const map = keep(new CanvasTexture(print()));
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
+  // Unlit, so the dark print stays dark
   const face = add(
     card,
     keep(new PlaneGeometry(PASS.width, PASS.height)),
-    keep(new MeshPhysicalMaterial({ map, transparent: true, roughness: 0.7, clearcoat: 0.25, clearcoatRoughness: 0.3 })),
+    keep(new MeshBasicMaterial({ map, transparent: true, toneMapped: false })),
   );
   face.castShadow = false;
   face.position.set(0, PASS.y, front + 0.004);
@@ -219,18 +223,18 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
   const rim = keep(
     new ExtrudeGeometry(outline, { depth: 0.03, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 5, curveSegments: 14 }),
   );
-  add(card, rim, gloss('#b79cf7')).position.set(0, PASS.y, front);
-  // The photo in a white ring, half over the header
+  add(card, rim, gloss('#35267a')).position.set(0, PASS.y, front);
+  // The photo in a cyan ring, over the glow in the print
   const portrait = new Group();
-  portrait.position.set(0, PASS.y + PASS.height / 2 - HEADER - 0.04, front);
+  portrait.position.set(0, PASS.y + PASS.height / 2 - PHOTO.y, front);
   card.add(portrait);
-  add(portrait, slab(1.32, 1.32, 0.07, 0.66, 0.025), gloss('#ffffff'));
+  add(portrait, slab(PHOTO.radius * 2 + 0.09, PHOTO.radius * 2 + 0.09, 0.07, PHOTO.radius + 0.045, 0.025), gloss(CYAN));
   const photoMap = keep(new Texture(photo));
   photoMap.colorSpace = SRGBColorSpace;
   photoMap.anisotropy = 8;
   photoMap.needsUpdate = true;
-  // Unlit, so the lights don't tint the face
-  const picture = add(portrait, keep(new CircleGeometry(0.6, 72)), keep(new MeshBasicMaterial({ map: photoMap, toneMapped: false })), false);
+  // Unlit, so the lights don't tint the face. The same settings as the print, so they share a shader
+  const picture = add(portrait, keep(new CircleGeometry(PHOTO.radius, 72)), keep(new MeshBasicMaterial({ map: photoMap, transparent: true, toneMapped: false })), false);
   picture.position.z = 0.074;
 
   const key = new DirectionalLight('#ffffff', 2.6);
