@@ -77,7 +77,7 @@ export function DeliveryShowcase() {
         id={transform.id}
         result={transform.id === 'terraform' ? undefined : copy.results[transform.id]}
         architecture={copy.architecture}
-        mode={still && transform.mode === 'run' ? 'after' : transform.mode}
+        mode={still && transform.mode !== 'before' ? 'still' : transform.mode}
         running={running}
         duration={DURATION[step]}
         formation={FORMATION[transform.id]}
