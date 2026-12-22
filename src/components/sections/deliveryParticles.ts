@@ -343,8 +343,7 @@ export function drawPieces(context: CanvasRenderingContext2D, build: Build, prog
     const { x, y, turn = 0 } = age < 1 ? formation.fly(piece, age) : { x: piece.x, y: piece.y };
     // A grain at the beam, a piece of the component where it docks
     const size = mix(0.2, 0.86, age * age) * (1 + 0.25 * Math.sin(opened * Math.PI));
-    const shimmer = age < 1 ? 1 : 0.86 + 0.14 * Math.sin(progress * 70 + piece.phase);
-    context.globalAlpha = clamp(age * 10) * shimmer * (1 - opened);
+    context.globalAlpha = clamp(age * 10) * (1 - opened);
     context.fillStyle = piece.colors[Math.round(age * COLOR_STEPS)];
     if (formation.shape === 'diamond') {
       const [w, h] = [Math.max(1.4, (width / 2) * size * 1.1), Math.max(1.4, (height / 2) * size * 1.1)];

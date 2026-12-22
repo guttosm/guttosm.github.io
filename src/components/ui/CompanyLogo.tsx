@@ -36,7 +36,7 @@ export function CompanyLogo({ org, size = 'md' }: CompanyLogoProps) {
         data-monochrome={org.monochromeLogo || undefined}
         alt=""
         loading={size === 'strip' ? 'eager' : 'lazy'}
-        decoding="async"
+        decoding={size === 'strip' ? 'sync' : 'async'}
         onError={() => setFailed(true)}
       />
     );

@@ -63,8 +63,9 @@
   }
 }
 
+/* Not from nothing: an empty page in between looks like a flicker */
 @keyframes page-enter {
   from {
-    opacity: 0;
+    opacity: 0.4;
   }
 }

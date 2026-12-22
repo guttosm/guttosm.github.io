@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 // Global styles first, so component styles imported by App can build on them
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/reveal.css';

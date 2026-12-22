@@ -32,11 +32,6 @@ export const nl: Messages = {
   dashboard: {
     architecture: "Event-driven architectuur",
     delivery: {
-      producer: 'Producer',
-      consumer: 'Consumer',
-      auth: "Authenticatie met een JWT",
-      issue: "Geeft een toegangstoken uit",
-      validate: "Valideert token en scope",
       telemetry: "Observability",
       signals: ["API-traces","Consumerlag","Databaselatentie"],
     },
