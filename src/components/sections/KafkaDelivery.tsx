@@ -71,7 +71,7 @@ export function KafkaDelivery() {
   }, []);
 
   return (
-    <article id="event-architecture" ref={panel} className="card home-dashboard__panel kafka-delivery">
+    <article id="event-architecture" ref={panel} className="card home-dashboard__panel kafka-delivery" data-reveal="">
       <h2 id="dashboard-title" className="kafka-heading"><Icon name="branch" /> {messages.dashboard.architecture}</h2>
       <div className="architecture-flow">
         <section id="datadog" className="observe-lane" aria-labelledby="datadog-title">

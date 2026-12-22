@@ -65,6 +65,11 @@
   object-fit: contain;
 }
 
+/* The picture arrives with the name, not after the whole text column */
+.hero-art[data-reveal='in'] {
+  animation-delay: 70ms;
+}
+
 @media (max-width: 700px) {
   .hero-main {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
