@@ -95,7 +95,7 @@ describe('App', () => {
     expect(flow.queryByRole('button')).not.toBeInTheDocument();
     expect(flow.queryByText(/StockUpdated|no cabeçalho Authorization/i)).not.toBeInTheDocument();
     expect(diagram.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/architecture-dark\.webp$/));
-    const names = Array.from(diagram.querySelectorAll('.event-names span'), (name) => name.textContent);
+    const names = Array.from(diagram.querySelectorAll('.architecture-names span'), (name) => name.textContent);
     expect(names).toEqual(expect.arrayContaining(['ALB', 'RDS', dictionaries.pt.about.delivery.architecture.brokers]));
     expect(within(flow.getAllByRole('list').at(-1)!).getAllByRole('listitem').map((step) => step.querySelector('strong')?.textContent))
       .toEqual(['Spring Boot API', 'inventory', 'Go', 'PostgreSQL']);

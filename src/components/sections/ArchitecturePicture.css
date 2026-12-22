@@ -1,25 +1,29 @@
-.event-picture {
+.architecture {
+  container-type: inline-size;
+}
+
+.architecture-picture {
   position: relative;
-  width: min(100%, 940px);
+  width: min(100%, var(--picture-width, 940px));
   margin-inline: auto;
 }
 
-.event-picture img {
+.architecture-picture img {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-:root[data-theme='light'] .event-picture img[data-for='dark'],
-:root:not([data-theme='light']) .event-picture img[data-for='light'] {
+:root[data-theme='light'] .architecture-picture img[data-for='dark'],
+:root:not([data-theme='light']) .architecture-picture img[data-for='light'] {
   display: none;
 }
 
-.event-names span {
+.architecture-names span {
   position: absolute;
   translate: -50% calc(-100% - 2px);
   color: var(--fg);
-  font: 700 13px/1.2 var(--font-body);
+  font: 700 clamp(11px, 2cqw, 13px)/1.2 var(--font-body);
   white-space: nowrap;
   /* A halo keeps the names readable over the picture */
   text-shadow:
@@ -29,11 +33,11 @@
     0 0 8px var(--bg);
 }
 
-.event-names .event-name-below {
+.architecture-names .architecture-name-below {
   translate: -50% 6px;
 }
 
-.event-pulse {
+.architecture-pulse {
   position: absolute;
   top: var(--from-y);
   left: var(--from-x);
@@ -46,7 +50,7 @@
   opacity: 0;
 }
 
-.event-legend {
+.architecture-legend {
   display: none;
   flex-wrap: wrap;
   justify-content: center;
@@ -54,7 +58,7 @@
   margin-top: 10px;
 }
 
-.event-legend li {
+.architecture-legend li {
   padding: 1px 7px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -64,7 +68,7 @@
 
 /* One event at a time: each cable takes its turn in the loop */
 @media (prefers-reduced-motion: no-preference) {
-  .event-pulse {
+  .architecture[data-live] .architecture-pulse {
     animation: event-travel 6s linear calc(var(--at) * 6s) infinite var(--flow-play, running);
   }
 }
@@ -89,16 +93,16 @@
   }
 }
 
-@container (max-width: 680px) {
-  .event-names {
+@container (max-width: 500px) {
+  .architecture-names {
     display: none;
   }
 
-  .event-legend {
+  .architecture-legend {
     display: flex;
   }
 
-  .event-pulse {
+  .architecture-pulse {
     width: 6px;
     height: 6px;
     box-shadow: 0 0 6px 2px #4ade80;

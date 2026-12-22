@@ -368,252 +368,14 @@
   background: none;
 }
 
-.architecture {
-  position: relative;
+.delivery-stage[data-step='terraform'] .architecture {
+  display: grid;
   height: 100%;
+  align-content: center;
 }
 
-.architecture-scene {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* The traffic, over the picture and in a layer of its own */
-.architecture-traffic {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-.architecture-legend {
-  display: none;
-}
-
-.architecture-scene text {
-  fill: var(--fg);
-  font: 700 12px var(--font-body);
-  text-anchor: middle;
-  /* A halo keeps the names readable over the picture */
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-linejoin: round;
-  stroke-width: 3.5px;
-}
-
-.iso-top,
-.iso-left,
-.iso-right {
-  stroke: color-mix(in srgb, var(--accent) 75%, var(--bg));
-  stroke-linejoin: round;
-  stroke-width: 0.7;
-}
-
-.iso-top {
-  fill: color-mix(in srgb, var(--accent) 38%, var(--card));
-}
-
-.iso-left {
-  fill: color-mix(in srgb, var(--accent) 62%, var(--card));
-}
-
-.iso-right {
-  fill: color-mix(in srgb, var(--accent) 82%, #0a0f24);
-}
-
-.iso-ground .iso-top {
-  fill: color-mix(in srgb, var(--accent) 10%, var(--card));
-}
-
-.iso-ground .iso-left,
-.iso-ground .iso-right {
-  fill: color-mix(in srgb, var(--accent) 28%, var(--card));
-}
-
-/* Between the two sides of a prism, and the cut edge of a standing shape */
-.iso-mid {
-  fill: color-mix(in srgb, var(--accent) 72%, var(--card));
-  stroke: color-mix(in srgb, var(--accent) 75%, var(--bg));
-  stroke-width: 0.7;
-}
-
-.iso-edge {
-  fill: color-mix(in srgb, var(--accent) 78%, #0a0f24);
-}
-
-.iso-front {
-  fill: color-mix(in srgb, var(--accent) 86%, #ffffff);
-  stroke: color-mix(in srgb, var(--accent) 55%, #ffffff);
-  stroke-width: 0.8;
-}
-
-/* Finishes for the parts of an object */
-.iso-server .iso-top,
-.iso-white-top .iso-top,
-.iso-letter .iso-top {
-  fill: color-mix(in srgb, var(--accent) 12%, #ffffff);
-}
-
-.iso-plinth .iso-top {
-  fill: color-mix(in srgb, var(--accent) 14%, var(--card));
-}
-
-.iso-light-tone .iso-top {
-  fill: color-mix(in srgb, var(--accent) 30%, #ffffff);
-}
-
-.iso-light-tone :is(.iso-left, .iso-mid),
-.iso-letter .iso-left {
-  fill: color-mix(in srgb, var(--accent) 48%, #ffffff);
-}
-
-.iso-dark-tone :is(.iso-left, .iso-top) {
-  fill: color-mix(in srgb, var(--accent) 60%, #0a0f24);
-}
-
-.iso-glow :is(.iso-left, .iso-mid, .iso-right, .iso-top) {
-  fill: #a5f3fc;
-  stroke: #ecfeff;
-}
-
-.iso-hollow {
-  fill: color-mix(in srgb, var(--accent) 45%, #0a0f24);
-}
-
-/* Artwork on a face is drawn in units, so its lines keep their own width */
-.iso-art * {
-  vector-effect: non-scaling-stroke;
-}
-
-.iso-line,
-.iso-slot,
-.iso-groove,
-.iso-grid,
-.iso-subnet,
-.iso-ink-line,
-.iso-wire,
-.iso-climb,
-.iso-shine,
-.iso-shackle {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.iso-line {
-  stroke: rgb(255 255 255 / 80%);
-  stroke-width: 0.9;
-}
-
-.iso-slot {
-  stroke: rgb(10 15 36 / 45%);
-  stroke-width: 1;
-}
-
-.iso-groove {
-  stroke: color-mix(in srgb, var(--accent) 80%, var(--bg));
-  stroke-width: 0.7;
-  opacity: 0.6;
-}
-
-.iso-grid {
-  stroke: var(--accent);
-  stroke-width: 0.5;
-  opacity: 0.14;
-}
-
-.iso-subnet {
-  stroke: var(--accent);
-  stroke-dasharray: 4 3;
-  stroke-width: 1;
-  opacity: 0.7;
-}
-
-.iso-ink {
-  fill: #ffffff;
-}
-
-.iso-ink-line {
-  stroke: color-mix(in srgb, var(--accent) 80%, #0a0f24);
-  stroke-width: 1.5;
-}
-
-.iso-port {
-  fill: #0a0f24;
-  fill-opacity: 0.55;
-  stroke: rgb(255 255 255 / 45%);
-  stroke-width: 0.6;
-}
-
-.iso-light {
-  fill: #4ade80;
-}
-
-.iso-beam {
-  fill: #4ade80;
-  opacity: 0.4;
-}
-
-.iso-wire {
-  stroke: color-mix(in srgb, var(--accent) 60%, #0a0f24);
-  stroke-width: 1.8;
-}
-
-.iso-climb {
-  stroke: var(--ok);
-  stroke-width: 2;
-}
-
-.iso-shine {
-  stroke: #ffffff;
-  stroke-width: 2.2;
-  opacity: 0.6;
-}
-
-.iso-shackle {
-  stroke: #64748b;
-  stroke-width: 3.4;
-}
-
-.iso-shackle-front {
-  stroke: #cbd5e1;
-  stroke-width: 2.6;
-}
-
-.iso-leader {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1;
-}
-
-.iso-green {
-  --accent: var(--ok);
-}
-
-.iso-green .iso-top {
-  fill: color-mix(in srgb, var(--ok) 45%, #ffffff);
-}
-
-.iso-green :is(.iso-left, .iso-mid) {
-  fill: color-mix(in srgb, var(--ok) 80%, #ffffff);
-}
-
-.iso-green .iso-right {
-  fill: color-mix(in srgb, var(--ok) 85%, #0a0f24);
-}
-
-.iso-links {
-  fill: none;
-  stroke: var(--ok);
-  stroke-dasharray: 4 4;
-  stroke-width: 2;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.iso-links[data-shown] {
-  opacity: 1;
-  animation: iso-flow 0.8s linear infinite;
+.delivery[data-paused] {
+  --flow-play: paused;
 }
 
 /* The tests: a flask beside the list of suites */
@@ -769,27 +531,6 @@
   }
 }
 
-/* Messages move along their topic, down and to the left */
-.architecture[data-complete] .iso-message {
-  animation: iso-message 1.6s ease-in-out infinite alternate;
-}
-
-.delivery[data-paused] :is(.iso-links, .iso-message) {
-  animation-play-state: paused;
-}
-
-@keyframes iso-flow {
-  to {
-    stroke-dashoffset: -8;
-  }
-}
-
-@keyframes iso-message {
-  to {
-    transform: translate(-20px, 11.5px);
-  }
-}
-
 /* Narrow screens: the file on top drops through a horizontal beam onto the result */
 @media (max-width: 900px) {
   .delivery-stage {
@@ -831,33 +572,17 @@
     right: 12px;
     left: 12px;
   }
+
+  /* As wide as its height allows */
+  .delivery-stage[data-step='terraform'] .architecture {
+    --picture-width: 485px;
+  }
 }
 
+/* Leaves room for the names under the picture */
 @media (max-width: 560px) {
-  .architecture-scene {
-    height: 196px;
-  }
-
-  .architecture-scene text {
-    display: none;
-  }
-
-  .architecture-legend {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .architecture-legend li {
-    padding: 1px 7px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--card);
-    font-size: 12px;
+  .delivery-stage[data-step='terraform'] .architecture {
+    --picture-width: 292px;
   }
 }
 

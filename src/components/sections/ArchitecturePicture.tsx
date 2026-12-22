@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { CABLES, FRAME, NAMES, place, TOPIC_EVENTS } from '../../data/architecture';
-import { useI18n } from '../../i18n/useI18n';
+import type { ArchitectureLabels } from '../../i18n/types';
 import { cx } from '../../utils/cx';
-import './EventArchitecture.css';
+import './ArchitecturePicture.css';
 
 const percent = (value: number) => `${Math.round(value * 100) / 100}%`;
 
@@ -18,37 +18,42 @@ const EVENTS = [...CABLES, ...TOPIC_EVENTS].map(({ points, at }): CSSProperties 
   } as CSSProperties;
 });
 
+interface ArchitecturePictureProps {
+  labels: ArchitectureLabels;
+  /** The events travel; set --flow-play to pause them */
+  live?: boolean;
+}
+
 /**
- * The infrastructure Terraform builds, in 3D like the hero's server. Decorative: the event's path is
- * in words beside it. On narrow screens the names move from the picture to a list under it.
+ * The infrastructure Terraform builds, in 3D like the hero's server: the result of the Terraform step on the
+ * About page, and the event-driven architecture on the home page. Decorative: the pages say in words what
+ * it shows. Where it is narrow, the names move from the picture to a list under it.
  */
-export function EventArchitecture() {
-  const { messages } = useI18n();
-  const labels = messages.about.delivery.architecture;
+export function ArchitecturePicture({ labels, live = true }: ArchitecturePictureProps) {
   const names = NAMES.map(({ text, ...rest }) => ({ ...rest, text: typeof text === 'string' ? text : labels[text.key] }));
 
   return (
-    <div className="event-architecture" aria-hidden="true">
-      <div className="event-picture" style={{ aspectRatio: `${FRAME.width} / ${FRAME.height}` }}>
+    <div className="architecture" data-live={live ? '' : undefined} aria-hidden="true">
+      <div className="architecture-picture" style={{ aspectRatio: `${FRAME.width} / ${FRAME.height}` }}>
         {/* The hidden one is not downloaded, because it is lazy */}
         {(['dark', 'light'] as const).map((theme) => (
           <img key={theme} data-for={theme} src={`${import.meta.env.BASE_URL}architecture-${theme}.webp`} alt="" loading="lazy" draggable={false} />
         ))}
         {EVENTS.map((style, index) => (
-          <i key={index} className="event-pulse" style={style} />
+          <i key={index} className="architecture-pulse" style={style} />
         ))}
-        <div className="event-names">
+        <div className="architecture-names">
           {names.map(({ text, at, below }) => {
             const { left, top } = place(at);
             return (
-              <span key={text} className={cx(below && 'event-name-below')} style={{ left: percent(left), top: percent(top) }}>
+              <span key={text} className={cx(below && 'architecture-name-below')} style={{ left: percent(left), top: percent(top) }}>
                 {text}
               </span>
             );
           })}
         </div>
       </div>
-      <ul className="event-legend">
+      <ul className="architecture-legend">
         {names.map(({ text }) => (
           <li key={text}>{text}</li>
         ))}

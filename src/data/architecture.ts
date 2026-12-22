@@ -1,9 +1,9 @@
 import type { ArchitectureLabels } from '../i18n/types';
 
 /*
- * The event-driven architecture on the home page: the infrastructure Terraform builds on the About page,
+ * The infrastructure Terraform builds, shown on the home page and in the pipeline on the About page,
  * modelled in 3D like the hero's server. scenes/architectureScene.ts renders it into
- * public/architecture-*.webp; the page puts the names and the moving events over it. Both read this layout.
+ * public/architecture-*.webp; ArchitecturePicture puts the names and the moving events over it. Both read this layout.
  *
  * x runs down to the right, z down to the left and y up, seen from the same angle as the server.
  */
