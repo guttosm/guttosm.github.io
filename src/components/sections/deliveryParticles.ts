@@ -138,7 +138,7 @@ function toRgb(color: string): Rgb | null {
 }
 
 /** Parts that only light up once the result is there. */
-const LATER = 'defs, clipPath, .flask-level, .flask-light, .flask-fumes, .flask-shadow, .iso-links';
+const LATER = 'defs, clipPath, .flask-level, .flask-light, .flask-fumes, .flask-shadow';
 /** Where a place is tested against a large shape: the middle, then near its corners */
 const CORNERS = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]] as const;
 const SHAPES = 'path, rect, circle, ellipse, polyline';
@@ -193,8 +193,21 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
       }
     }
   };
-  const isPicture = output.querySelector('.architecture') !== null;
-  if (!isPicture) {
+  const picture = Array.from(output.querySelectorAll('img')).find((image) => image.getClientRects().length > 0);
+  if (picture) {
+    // One pixel for each place: what the picture shows there, on average
+    const sample = Object.assign(document.createElement('canvas'), { width: columns, height: rows }).getContext('2d');
+    if (sample && picture.naturalWidth > 0) {
+      const box = picture.getBoundingClientRect();
+      sample.imageSmoothingQuality = 'high';
+      sample.drawImage(picture, (box.left - area.left) / width, (box.top - area.top) / height, box.width / width, box.height / height);
+      const { data } = sample.getImageData(0, 0, columns, rows);
+      for (let index = 0; index < places.length; index++) {
+        const [r, g, b, a] = data.subarray(index * 4, index * 4 + 4);
+        if (a > 50) places[index] = [r, g, b];
+      }
+    }
+  } else {
     const base = token('--line');
     const lifted = (channel: 0 | 1 | 2) => Math.round(mix(base[channel], light[channel], 0.3));
     cover(area, [lifted(0), lifted(1), lifted(2)]);
@@ -215,8 +228,8 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
     if (matrix) cover(box, color, (x, y) => shape.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix)));
   }
   const range = document.createRange();
-  const text = token(isPicture ? '--muted' : '--fg');
-  for (const line of output.querySelectorAll('.delivery-row strong, .delivery-result-title, .architecture-scene text')) {
+  const text = token(picture ? '--muted' : '--fg');
+  for (const line of output.querySelectorAll('.delivery-row strong, .delivery-result-title, .architecture-names span')) {
     range.selectNodeContents(line);
     cover(range.getBoundingClientRect(), text);
   }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
@@ -81,7 +81,7 @@ describe('App', () => {
     }
   });
 
-  it('cycles through the Kafka partitions automatically without a send control', () => {
+  it('shows the infrastructure Terraform builds as the event-driven diagram', () => {
     renderAt('/', 'pt');
     const diagram = screen.getByRole('heading', { name: 'Arquitetura orientada a eventos' }).closest('article')!;
     const flow = within(diagram);
@@ -90,16 +90,15 @@ describe('App', () => {
     expect(screen.queryByText('Painel de backend')).not.toBeInTheDocument();
     expect(dashboard.getAllByRole('article')).toHaveLength(1);
     expect(dashboard.queryByText(/Visão geral dos serviços|Requisições por segundo/)).not.toBeInTheDocument();
-    const token = flow.getByText('{JWT}', { exact: true });
+    expect(flow.getByText('{JWT}', { exact: true })).toBeInTheDocument();
     expect(flow.getByRole('heading', { name: 'Datadog' })).toBeVisible();
     expect(flow.queryByRole('button')).not.toBeInTheDocument();
     expect(flow.queryByText(/StockUpdated|no cabeçalho Authorization/i)).not.toBeInTheDocument();
-    expect(flow.getByText('P0').closest('[data-selected]')).toBeTruthy();
-    for (const partition of [1, 2, 0]) {
-      fireEvent.animationIteration(token);
-      expect(flow.getByText('P' + partition).closest('[data-selected]')).toBeTruthy();
-    }
-    expect(flow.getByText('Partição 0 · offset 1')).toBeInTheDocument();
+    expect(diagram.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/architecture-dark\.webp$/));
+    const names = Array.from(diagram.querySelectorAll('.architecture-names span'), (name) => name.textContent);
+    expect(names).toEqual(expect.arrayContaining(['ALB', 'RDS', dictionaries.pt.about.delivery.architecture.brokers]));
+    expect(within(flow.getAllByRole('list').at(-1)!).getAllByRole('listitem').map((step) => step.querySelector('strong')?.textContent))
+      .toEqual(['Spring Boot API', 'inventory', 'Go', 'PostgreSQL']);
   });
 
   it('shows technologies as labeled icons without cluster dashboards', () => {

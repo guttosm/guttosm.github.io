@@ -34,7 +34,6 @@ export const nl: Messages = {
     delivery: {
       producer: 'Producer',
       consumer: 'Consumer',
-      partition: 'Partitie',
       auth: "Authenticatie met een JWT",
       issue: "Geeft een toegangstoken uit",
       validate: "Valideert token en scope",

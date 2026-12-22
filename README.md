@@ -22,6 +22,7 @@ Requires Node.js 18 or newer.
 - **The CV behind "Download CV":** `public/CV_Gustavo_Moraes.pdf`
 
 - **3D pictures:** the server on Home and the badge on Contact show a picture first (`public/hero-server.webp`, `public/contact-badge.webp`). On computers with a mouse, a scene from `src/scenes/` (three.js, loaded separately) replaces it. Touch screens and visitors who prefer reduced motion never load it, and Contact leaves the badge out on narrow screens.
+- **The architecture on Home and About:** `public/architecture-dark.webp` and `-light.webp` are drawn once by `src/scenes/architectureScene.ts`. After changing it or `src/data/architecture.ts`, run `npm run dev`, open `/tools/render-architecture.html` and save both images over them. The names and the moving events are not in the image.
 
 - Company logos are local SVGs in `public/logos/`. See [company logo sources](docs/company-logos.md).
 
