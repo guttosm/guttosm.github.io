@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CreateScene, PictureScene } from '../../scenes/stage';
 import { cx } from '../../utils/cx';
+import { sway } from '../../utils/sway';
 import { showLoaded } from '../../utils/showLoaded';
 import './Picture3D.css';
 
@@ -16,6 +17,10 @@ const savesData = () =>
 interface Picture3DProps {
   /** The picture of the scene at rest, on a transparent background. Decorative. */
   image: string;
+  /** The scene's own first frame, shown instead where the scene can run, if `image` is a different drawing. */
+  firstFrame?: string;
+  /** Hangs and sways, around this point (a CSS transform-origin). The scene has to sway along. */
+  hangsFrom?: string;
   /** Loads the scene. Keep it outside the component, so it stays the same between renders. */
   load: () => Promise<CreateScene>;
   /** Narrowest window that gets the 3D version, in px. */
@@ -28,21 +33,33 @@ interface Picture3DProps {
 /**
  * A decorative picture that turns into a live 3D scene. The picture shows first and stays for small
  * screens, touch, reduced motion, data saving, and browsers that can't run the scene well; elsewhere
- * the scene is loaded once the page has settled and fades in over it.
+ * the scene is loaded once the page has settled, tried out of sight, and then swapped in: its first
+ * frame is the picture, so nothing jumps.
  */
-export function Picture3D({ image, load, minWidth, className, loading }: Picture3DProps) {
+export function Picture3D({ image, firstFrame, hangsFrom, load, minWidth, className, loading }: Picture3DProps) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const swayingSince = useRef(0);
   const [wanted, setWanted] = useState(false);
   const [ready, setReady] = useState(false);
 
+  const media = `(min-width: ${minWidth}px) and ${CURSOR_AND_MOTION}`;
+
+  // The picture sways from the start, long before the scene is there
   useEffect(() => {
-    const query = window.matchMedia?.(`(min-width: ${minWidth}px) and ${CURSOR_AND_MOTION}`);
+    if (!hangsFrom || !imageRef.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    swayingSince.current = performance.now();
+    return sway(imageRef.current, swayingSince.current);
+  }, [hangsFrom]);
+
+  useEffect(() => {
+    const query = window.matchMedia?.(media);
     if (!query) return undefined;
     const update = () => setWanted(query.matches && !savesData());
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
-  }, [minWidth]);
+  }, [media]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -59,8 +76,14 @@ export function Picture3D({ image, load, minWidth, className, loading }: Picture
       canvas.setAttribute('aria-hidden', 'true');
       box.append(canvas);
       let scene: PictureScene;
+      // It first runs out of sight, to see if it is smooth enough
+      let shown = false;
       try {
-        scene = create(canvas, box.clientWidth, box.clientHeight, () => stop());
+        scene = create(canvas, box.clientWidth, box.clientHeight, (smooth) => {
+          if (!smooth) return stop();
+          shown = true;
+          setReady(true);
+        }, swayingSince.current);
       } catch {
         canvas.remove();
         return;
@@ -81,13 +104,14 @@ export function Picture3D({ image, load, minWidth, className, loading }: Picture
       };
       let held = false;
       const onMove = (event: PointerEvent) => {
+        if (!shown) return;
         const grabbable = scene.point(locate(event));
         canvas.style.cursor = held ? 'grabbing' : grabbable ? 'grab' : '';
         // Around the object, the canvas lets clicks through to the page
         canvas.style.pointerEvents = held || grabbable ? 'auto' : '';
       };
       const onDown = (event: PointerEvent) => {
-        if (event.button !== 0 || !scene.grab?.(locate(event))) return;
+        if (!shown || event.button !== 0 || !scene.grab?.(locate(event))) return;
         // Dragging would otherwise select the text around it
         event.preventDefault();
         held = true;
@@ -125,7 +149,6 @@ export function Picture3D({ image, load, minWidth, className, loading }: Picture
         canvas.remove();
         setReady(false);
       };
-      setReady(true);
     };
 
     // If the download fails, the picture simply stays
@@ -149,7 +172,18 @@ export function Picture3D({ image, load, minWidth, className, loading }: Picture
 
   return (
     <div ref={boxRef} className={cx('picture-3d', className)} data-ready={ready || undefined}>
-      <img src={image} alt="" loading={loading} draggable={false} onLoad={showLoaded} />
+      <picture>
+        {firstFrame && <source media={media} srcSet={firstFrame} />}
+        <img
+          ref={imageRef}
+          src={image}
+          alt=""
+          loading={loading}
+          draggable={false}
+          onLoad={showLoaded}
+          style={hangsFrom ? { transformOrigin: hangsFrom } : undefined}
+        />
+      </picture>
     </div>
   );
 }

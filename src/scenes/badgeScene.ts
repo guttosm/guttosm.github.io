@@ -2,20 +2,24 @@ import {
   AmbientLight,
   CanvasTexture,
   DirectionalLight,
+  ExtrudeGeometry,
   Group,
   MeshPhysicalMaterial,
   PlaneGeometry,
   PointLight,
+  Shape,
+  SphereGeometry,
   SRGBColorSpace,
   TorusGeometry,
   Vector3,
 } from 'three';
 import { profile } from '../data/profile';
+import { swayAngle } from '../utils/sway';
 import { clamp, createStage, CYAN, LAVENDER, VIOLET, type CreateScene } from './stage';
 
 /*
- * The access badge on the contact page: it hangs from the top of the page on a strap, swings in when
- * it appears, turns towards the cursor, and can be pulled and let go. contact-badge.webp is this
+ * The staff pass on the contact page: it hangs from the top of the page on a strap, sways like its picture,
+ * turns towards the cursor, and can be pulled and let go. contact-badge.webp is this
  * scene at rest.
  */
 
@@ -33,62 +37,57 @@ const HAND = { stiffness: 170, damping: 22 };
 const FOLLOW = { stiffness: 40, damping: 9 };
 const MAX_SWING = 0.4;
 const MAX_STRETCH = 0.3;
-/** Seconds it hangs still while it fades in over the picture; moving then would show two badges. */
-const FADE = 0.6;
+/** The paper pass inside the holder, and where it sits on the card. */
+const PASS = { width: 2.36, height: 2.98, radius: 0.13, y: -0.2 };
+/** Written in English on every version, like the job titles in the page titles. */
+const ROLE = 'Software Engineer';
+const HEADER = 0.92;
+const FOOTER = 0.46;
 
-const PX = 300;
+const PX = 400;
+const INK = '#2e0f78';
 
-/** The printed side. Only the name is on it, so it reads the same in every language. */
+/** The printed side: name and role, as on a staff pass. The portrait on it is solid. */
 function print(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  const width = (canvas.width = CARD.width * PX);
-  const height = (canvas.height = CARD.height * PX);
+  const width = (canvas.width = PASS.width * PX);
+  const height = (canvas.height = PASS.height * PX);
   const context = canvas.getContext('2d');
   if (!context) return canvas;
 
-  const background = context.createLinearGradient(0, 0, width, height);
-  background.addColorStop(0, '#8b5cf6');
-  background.addColorStop(0.55, '#5b21b6');
-  background.addColorStop(1, '#2e0f78');
-  context.fillStyle = background;
   context.beginPath();
-  context.roundRect(0, 0, width, height, (CARD.radius - 0.03) * PX);
-  context.fill();
+  context.roundRect(0, 0, width, height, PASS.radius * PX);
+  context.clip();
+  context.fillStyle = '#f7f3ff';
+  context.fillRect(0, 0, width, height);
+  const band = context.createLinearGradient(0, 0, width, 0);
+  band.addColorStop(0, '#7c3aed');
+  band.addColorStop(1, '#4c1d95');
+  context.fillStyle = band;
+  context.fillRect(0, 0, width, HEADER * PX);
+  context.fillRect(0, height - FOOTER * PX, width, FOOTER * PX);
 
-  const margin = 74;
+  context.textAlign = 'center';
   context.textBaseline = 'alphabetic';
-  context.fillStyle = '#ffffff';
-  context.font = '700 64px Sora, sans-serif';
-  context.fillText(profile.initials, margin, 268);
-
-  // Contactless mark
-  context.strokeStyle = '#c4b5fd';
-  context.lineWidth = 11;
-  context.lineCap = 'round';
-  [26, 54, 82].forEach((radius) => {
-    context.beginPath();
-    context.arc(width - margin - 88, 246, radius, -0.75, 0.75);
-    context.stroke();
-  });
-
-  // The name fills the width of the card
-  const fit = (text: string, limit: number) => {
-    context.font = '700 100px Sora, sans-serif';
-    return Math.min(limit, (100 * (width - margin * 2)) / context.measureText(text).width);
+  /** One line in the middle, as large as fits. */
+  const line = (text: string, y: number, size: number, weight: number, color: string) => {
+    context.font = `${weight} ${size}px Sora, sans-serif`;
+    const fitted = Math.min(size, (size * width * 0.86) / context.measureText(text).width);
+    context.font = `${weight} ${fitted}px Sora, sans-serif`;
+    context.fillStyle = color;
+    context.fillText(text, width / 2, y * PX);
   };
-  const size = Math.min(fit(profile.firstName, 170), fit(profile.lastName, 170));
-  context.font = `700 ${size}px Sora, sans-serif`;
-  context.fillStyle = '#ffffff';
-  context.fillText(profile.firstName, margin - 6, height - margin - size * 1.05);
-  context.fillStyle = '#c4b5fd';
-  context.fillText(profile.lastName, margin - 6, height - margin);
+  line(profile.initials, 0.3, 74, 700, '#ffffff');
+  line(profile.firstName, 2.02, 172, 700, INK);
+  line(profile.lastName, 2.33, 104, 600, '#6d28d9');
+  line(ROLE, PASS.height - FOOTER / 2 + 0.05, 58, 600, '#ffffff');
   return canvas;
 }
 
-export const createBadgeScene: CreateScene = (...canvas) => {
-  const { scene, keep, gloss, slab, add, run } = createStage(...canvas);
+export const createBadgeScene: CreateScene = (canvas, width, height, onChecked, swayingSince) => {
+  const { scene, keep, gloss, slab, add, run } = createStage(canvas, width, height, onChecked);
   const metal = keep(new MeshPhysicalMaterial({ color: '#e2dafa', metalness: 0.45, roughness: 0.3 }));
-  scene.environmentIntensity = 0.45;
+  scene.environmentIntensity = 0.4;
 
   // Everything hangs from the anchor
   const swing = new Group();
@@ -111,34 +110,56 @@ export const createBadgeScene: CreateScene = (...canvas) => {
   const card = new Group();
   card.position.y = -0.24 - CARD.height / 2;
   badge.add(card);
-  const body = add(card, slab(CARD.width, CARD.height, CARD.depth, CARD.radius, 0.035), [gloss(VIOLET), gloss(LAVENDER)]);
-  body.position.z = -CARD.depth / 2;
+  // A holder with a raised rim, and the paper pass set into it
+  const holder = add(card, slab(CARD.width, CARD.height, CARD.depth, CARD.radius, 0.04), [gloss('#8257e6'), gloss(LAVENDER)]);
+  holder.position.z = -CARD.depth / 2;
+  const front = CARD.depth / 2;
   const map = keep(new CanvasTexture(print()));
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
   const face = add(
     card,
-    keep(new PlaneGeometry(CARD.width - 0.06, CARD.height - 0.06)),
-    keep(
-      new MeshPhysicalMaterial({ map, transparent: true, roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
-    ),
-    false,
+    keep(new PlaneGeometry(PASS.width, PASS.height)),
+    keep(new MeshPhysicalMaterial({ map, transparent: true, roughness: 0.7, clearcoat: 0.25, clearcoatRoughness: 0.3 })),
   );
-  face.position.z = CARD.depth / 2 + 0.004;
-  // The slot the ring goes through, and the chip
+  face.castShadow = false;
+  face.position.set(0, PASS.y, front + 0.004);
+  const corners = (w: number, h: number, r: number) =>
+    new Shape()
+      .absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false)
+      .absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false)
+      .absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false)
+      .absarc(w / 2 - r, -h / 2 + r, r, Math.PI * 1.5, Math.PI * 2, false);
+  const outline = corners(PASS.width + 0.11, PASS.height + 0.11, PASS.radius + 0.055);
+  outline.holes.push(corners(PASS.width + 0.02, PASS.height + 0.02, PASS.radius + 0.01));
+  const rim = keep(
+    new ExtrudeGeometry(outline, { depth: 0.03, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 5, curveSegments: 14 }),
+  );
+  add(card, rim, gloss('#b79cf7')).position.set(0, PASS.y, front);
+  // The slot the ring goes through
   const slot = add(card, slab(0.62, 0.15, 0.02, 0.07, 0.005), gloss('#1b0a4d', 0.9), false);
-  slot.position.set(0, CARD.height / 2 - 0.2, CARD.depth / 2);
-  const chip = add(card, slab(0.56, 0.44, 0.05, 0.09, 0.02), metal);
-  chip.position.set(-CARD.width / 2 + 0.53, 0.32, CARD.depth / 2 - 0.01);
-  const contact = gloss('#6d5aa8', 0.6);
-  [
-    [0.018, 0.4, 0],
-    [0.52, 0.018, 0.075],
-    [0.52, 0.018, -0.075],
-  ].forEach(([w, h, y]) => {
-    const line = add(card, slab(w, h, 0.004, 0.008, 0.001), contact, false);
-    line.position.set(chip.position.x, chip.position.y + y, CARD.depth / 2 + 0.039);
-  });
+  slot.position.set(0, CARD.height / 2 - 0.2, front);
+
+  // The portrait: head and shoulders on a round plate, half over the header
+  const portrait = new Group();
+  portrait.position.set(0, PASS.y + PASS.height / 2 - HEADER - 0.06, front);
+  card.add(portrait);
+  const disc = (radius: number, depth: number, color: string, z: number) => {
+    const mesh = add(portrait, slab(radius * 2, radius * 2, depth, radius, 0.025), gloss(color));
+    mesh.position.z = z;
+    return mesh;
+  };
+  disc(0.54, 0.07, '#ffffff', 0);
+  disc(0.475, 0.05, '#cdb8ff', 0.035);
+  const shoulders = new Shape().moveTo(-0.36, -0.25).bezierCurveTo(-0.33, 0.02, -0.16, 0.05, 0, 0.05);
+  shoulders.bezierCurveTo(0.16, 0.05, 0.33, 0.02, 0.36, -0.25).absarc(0, 0, 0.438, -0.607, -Math.PI + 0.607, true);
+  const bust = keep(
+    new ExtrudeGeometry(shoulders, { depth: 0.07, bevelSize: 0.02, bevelThickness: 0.025, bevelSegments: 5, curveSegments: 24 }),
+  );
+  add(portrait, bust, gloss(VIOLET)).position.z = 0.09;
+  const head = add(portrait, keep(new SphereGeometry(0.185, 40, 28)), gloss('#8b5cf6'));
+  head.position.set(0, 0.2, 0.14);
+  head.scale.z = 0.6;
 
   const key = new DirectionalLight('#ffffff', 2.6);
   key.position.set(-2.5, 5, 7);
@@ -159,10 +180,13 @@ export const createBadgeScene: CreateScene = (...canvas) => {
   const stretch = spring();
   const yaw = spring();
   const pitch = spring();
-  const springs = [roll, stretch, yaw, pitch];
   let held: { roll: number; reach: number } | null = null;
-  let time = 0;
-  let entered = false;
+  let calm = 1;
+  const angleNow = () => {
+    // The sway is clockwise, and angles here are not
+    const sway = swayingSince === undefined ? 0 : -swayAngle(performance.now() - swayingSince) * calm;
+    return roll.value + (sway * Math.PI) / 180;
+  };
 
   const move = (item: Spring, { stiffness, damping }: { stiffness: number; damping: number }, dt: number) => {
     item.speed += ((item.target - item.value) * stiffness - item.speed * damping) * dt;
@@ -170,17 +194,8 @@ export const createBadgeScene: CreateScene = (...canvas) => {
   };
 
   const update = (dt: number) => {
-    time += dt;
-    if (dt > 0 && time < FADE) return false;
-    // Then a push, so it swings in
-    if (dt > 0 && !entered) {
-      entered = true;
-      roll.speed = 0.85;
-    }
-    const still = springs.every(
-      (item) => Math.abs(item.speed) < 0.0015 && Math.abs(item.target - item.value) < 0.0008,
-    );
-    if (still && dt > 0) return false;
+    // In the hand it doesn't sway, and it picks that up again slowly
+    calm += ((held ? 0 : 1) - calm) * (1 - Math.exp(-dt * (held ? 14 : 1.2)));
 
     // Small steps keep the stiff springs stable at low frame rates
     const steps = Math.max(1, Math.ceil(dt / 0.008));
@@ -191,7 +206,7 @@ export const createBadgeScene: CreateScene = (...canvas) => {
       move(pitch, FOLLOW, dt / steps);
     }
 
-    swing.rotation.z = roll.value;
+    swing.rotation.z = angleNow();
     const length = STRAP + stretch.value;
     strap.scale.y = stripe.scale.y = length / STRAP;
     strap.position.y = stripe.position.y = -length / 2;
@@ -210,8 +225,8 @@ export const createBadgeScene: CreateScene = (...canvas) => {
   const onCard = (pointer: { u: number; v: number }) => {
     const { angle, distance } = reach(pointer);
     const top = STRAP + stretch.value;
-    const across = distance * Math.sin(angle - roll.value);
-    const along = distance * Math.cos(angle - roll.value);
+    const across = distance * Math.sin(angle - angleNow());
+    const along = distance * Math.cos(angle - angleNow());
     return Math.abs(across) < CARD.width / 2 && along > top && along < top + 0.24 + CARD.height;
   };
 
@@ -238,6 +253,9 @@ export const createBadgeScene: CreateScene = (...canvas) => {
       if (!onCard(pointer)) return false;
       // Keep the spot under the cursor where it was picked up
       const { angle, distance } = reach(pointer);
+      // It starts from the angle it hangs at
+      roll.value = angleNow();
+      calm = 0;
       held = { roll: roll.value - angle, reach: stretch.value - distance };
       roll.target = roll.value;
       stretch.target = stretch.value;

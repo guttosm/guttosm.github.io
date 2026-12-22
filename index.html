@@ -21,7 +21,8 @@
     <link rel="preload" href="/src/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/src/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Home only: vite.config.ts takes it out of the other pages -->
-    <link rel="preload" href="/hero-server.webp" as="image" />
+    <link rel="preload" href="/hero-server-live.webp" as="image" media="(min-width: 701px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="/hero-server.webp" as="image" media="not all and (min-width: 701px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />
     <script>
       // Apply the saved or system theme before first paint to avoid a flash
       (function () {
