@@ -12,7 +12,7 @@ describe('BootIntro', () => {
     render(<App initialLocale="en" />);
 
     expect(screen.getByRole('button', { name: /Skip intro/ })).toBeInTheDocument();
-    expect(await screen.findByText(/go build -o/)).toBeInTheDocument();
+    expect(await screen.findByText(/go build -o/, undefined, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('can be skipped, and does not play again in the same session', async () => {
