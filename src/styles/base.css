@@ -84,6 +84,16 @@ a {
   font-size: 13px;
 }
 
+/* Pictures with onLoad={showLoaded} */
+:is(.picture-3d, .architecture-picture) img {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+:is(.picture-3d, .architecture-picture) img[data-loaded] {
+  opacity: 1;
+}
+
 .text-highlight {
   color: var(--purple);
 }

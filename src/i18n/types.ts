@@ -58,11 +58,6 @@ export interface Messages {
   dashboard: {
     architecture: string;
     delivery: {
-      producer: string;
-      consumer: string;
-      auth: string;
-      issue: string;
-      validate: string;
       telemetry: string;
       signals: readonly [string, string, string];
     };
