@@ -1,24 +1,31 @@
 import {
   AmbientLight,
   CanvasTexture,
+  CircleGeometry,
+  CylinderGeometry,
   DirectionalLight,
   ExtrudeGeometry,
   Group,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
+  Path,
   PlaneGeometry,
   PointLight,
   Shape,
   SphereGeometry,
   SRGBColorSpace,
+  Texture,
   TorusGeometry,
+  Vector2,
   Vector3,
 } from 'three';
+import photoUrl from '../assets/badge-photo.webp';
 import { profile } from '../data/profile';
 import { swayAngle } from '../utils/sway';
-import { clamp, createStage, CYAN, LAVENDER, VIOLET, type CreateScene } from './stage';
+import { clamp, createStage, CYAN, LAVENDER, type CreateScene } from './stage';
 
 /*
- * The staff pass on the contact page: it hangs from the top of the page on a strap, sways like its picture,
+ * The staff pass on the contact page: it hangs from the top of the page on a lanyard, sways like its picture,
  * turns towards the cursor, and can be pulled and let go. contact-badge.webp is this
  * scene at rest.
  */
@@ -37,17 +44,49 @@ const HAND = { stiffness: 170, damping: 22 };
 const FOLLOW = { stiffness: 40, damping: 9 };
 const MAX_SWING = 0.4;
 const MAX_STRETCH = 0.3;
+/** The two straps: how wide and long, and how far each starts from the middle. They end inside the clamp. */
+const STRAPS = { width: 0.3, length: STRAP - 0.3, apart: 0.42 };
+/** From the clamp's group to the top of the card, the hole in the card (`top` is below the card's edge), and the ring. */
+const CARD_TOP = 0.24;
+const HOLE = { width: 0.5, height: 0.17, top: 0.13 };
+const RING = { radius: 0.25, wire: 0.03 };
+
 /** The paper pass inside the holder, and where it sits on the card. */
 const PASS = { width: 2.36, height: 2.98, radius: 0.13, y: -0.2 };
 /** Written in English on every version, like the job titles in the page titles. */
 const ROLE = 'Software Engineer';
-const HEADER = 0.92;
+const HEADER = 0.84;
 const FOOTER = 0.46;
 
 const PX = 400;
 const INK = '#2e0f78';
 
-/** The printed side: name and role, as on a staff pass. The portrait on it is solid. */
+/** The front of a strap: twill, and a cyan line along each side. */
+function weave(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const width = (canvas.width = 192);
+  const height = (canvas.height = Math.round((width * STRAPS.length) / STRAPS.width));
+  const context = canvas.getContext('2d');
+  if (!context) return canvas;
+  context.fillStyle = '#6d28d9';
+  context.fillRect(0, 0, width, height);
+  context.fillStyle = '#22e4f5';
+  context.fillRect(16, 0, 9, height);
+  context.fillRect(width - 25, 0, 9, height);
+
+  // Threads over everything
+  context.lineWidth = 3;
+  for (let y = -width; y < height; y += 8) {
+    context.strokeStyle = 'rgb(20 4 70 / 0.3)';
+    context.beginPath();
+    context.moveTo(0, y + width);
+    context.lineTo(width, y);
+    context.stroke();
+  }
+  return canvas;
+}
+
+/** The printed side: nickname, last name and role, as on a staff pass. The photo is a separate layer on top. */
 function print(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const width = (canvas.width = PASS.width * PX);
@@ -77,14 +116,21 @@ function print(): HTMLCanvasElement {
     context.fillStyle = color;
     context.fillText(text, width / 2, y * PX);
   };
-  line(profile.initials, 0.3, 74, 700, '#ffffff');
-  line(profile.firstName, 2.02, 172, 700, INK);
+  line(profile.nickname, 2.03, 196, 700, INK);
   line(profile.lastName, 2.33, 104, 600, '#6d28d9');
   line(ROLE, PASS.height - FOOTER / 2 + 0.05, 58, 600, '#ffffff');
   return canvas;
 }
 
-export const createBadgeScene: CreateScene = (canvas, width, height, onChecked, swayingSince) => {
+/** The photo has to be loaded before the scene is made. */
+export const loadPhoto = async () => {
+  const photo = new Image();
+  photo.src = photoUrl;
+  await photo.decode();
+  return photo;
+};
+
+export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, width, height, onChecked, swayingSince) => {
   const { scene, keep, gloss, slab, add, run } = createStage(canvas, width, height, onChecked);
   const metal = keep(new MeshPhysicalMaterial({ color: '#e2dafa', metalness: 0.45, roughness: 0.3 }));
   scene.environmentIntensity = 0.4;
@@ -94,25 +140,69 @@ export const createBadgeScene: CreateScene = (canvas, width, height, onChecked, 
   swing.position.y = ANCHOR;
   scene.add(swing);
 
-  const strap = add(swing, slab(0.4, STRAP, 0.05, 0.03, 0.01), gloss(VIOLET, 0.6));
-  strap.position.set(0, -STRAP / 2, -0.03);
-  const stripe = add(swing, slab(0.05, STRAP, 0.02, 0.01, 0.004), gloss(CYAN, 0.6), false);
-  stripe.position.set(0, -STRAP / 2, 0.015);
+  // Two woven straps that come together in the clamp. One lies over the other where they meet
+  const woven = keep(new CanvasTexture(weave()));
+  woven.colorSpace = SRGBColorSpace;
+  woven.anisotropy = 8;
+  const fabric = keep(new MeshPhysicalMaterial({ map: woven, transparent: true, roughness: 0.85, clearcoat: 0.05 }));
+  const strapEdge = gloss('#4c1d95', 0.9);
+  const straps = new Group();
+  swing.add(straps);
+  [-1, 1].forEach((side) => {
+    const strap = new Group();
+    strap.position.set(side * STRAPS.apart, 0, side * 0.03 - 0.02);
+    strap.rotation.set(0, side * -0.3, Math.atan((side * -STRAPS.apart) / STRAPS.length), 'ZYX');
+    straps.add(strap);
+    add(strap, slab(STRAPS.width, STRAPS.length, 0.035, 0.01, 0.008), strapEdge).position.set(0, -STRAPS.length / 2, -0.036);
+    add(strap, keep(new PlaneGeometry(STRAPS.width - 0.006, STRAPS.length)), fabric).position.set(0, -STRAPS.length / 2, 0.001);
+  });
 
   const badge = new Group();
   swing.add(badge);
-  const buckle = add(badge, slab(0.54, 0.2, 0.12, 0.06, 0.03), metal);
-  buckle.position.set(0, 0.02, -0.05);
-  const ring = add(badge, keep(new TorusGeometry(0.18, 0.032, 12, 40)), metal);
-  // In front of the card, with its lower end in the slot
-  ring.position.set(0, -0.25, 0.1);
+  // The clamp with its two rivets, and the swivel the ring hangs from
+  const clasp = add(badge, slab(0.5, 0.3, 0.17, 0.06, 0.03), metal);
+  clasp.position.set(0, 0.36, -0.085);
+  [-0.14, 0.14].forEach((x) => {
+    const rivet = add(badge, keep(new SphereGeometry(0.035, 20, 14)), metal);
+    rivet.position.set(x, 0.36, 0.085);
+    rivet.scale.z = 0.5;
+  });
+  const swivel = add(badge, keep(new CylinderGeometry(0.065, 0.085, 0.16, 28)), metal);
+  swivel.position.y = 0.15;
+  // Turned, so it goes through the hole: one side of it is in front of the card and the other behind
+  const ring = add(badge, keep(new TorusGeometry(RING.radius, RING.wire, 16, 64)), metal);
+  ring.position.y = -CARD_TOP - HOLE.top - 0.045 + RING.radius;
+  ring.rotation.y = -Math.PI / 3;
 
   const card = new Group();
-  card.position.y = -0.24 - CARD.height / 2;
+  card.position.y = -CARD_TOP - CARD.height / 2;
   badge.add(card);
   // A holder with a raised rim, and the paper pass set into it
-  const holder = add(card, slab(CARD.width, CARD.height, CARD.depth, CARD.radius, 0.04), [gloss('#8257e6'), gloss(LAVENDER)]);
-  holder.position.z = -CARD.depth / 2;
+  const corners = (w: number, h: number, r: number) =>
+    new Shape()
+      .absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false)
+      .absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false)
+      .absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false)
+      .absarc(w / 2 - r, -h / 2 + r, r, Math.PI * 1.5, Math.PI * 2, false);
+  const bevel = 0.03;
+  const plate = corners(CARD.width - bevel * 2, CARD.height - bevel * 2, CARD.radius - bevel);
+  // A real hole. The bevel makes it smaller again
+  const hole = corners(HOLE.width + bevel * 2, HOLE.height + bevel * 2, HOLE.height / 2 + bevel - 0.001);
+  plate.holes.push(new Path(hole.getPoints(16).map(({ x, y }) => new Vector2(x, y + CARD.height / 2 - HOLE.top - HOLE.height / 2))));
+  const holder = add(
+    card,
+    keep(
+      new ExtrudeGeometry(plate, {
+        depth: CARD.depth - bevel * 2,
+        bevelSize: bevel,
+        bevelThickness: bevel,
+        bevelSegments: 5,
+        curveSegments: 20,
+      }),
+    ),
+    [gloss('#8257e6'), gloss(LAVENDER)],
+  );
+  holder.position.z = -CARD.depth / 2 + bevel;
   const front = CARD.depth / 2;
   const map = keep(new CanvasTexture(print()));
   map.colorSpace = SRGBColorSpace;
@@ -124,42 +214,24 @@ export const createBadgeScene: CreateScene = (canvas, width, height, onChecked, 
   );
   face.castShadow = false;
   face.position.set(0, PASS.y, front + 0.004);
-  const corners = (w: number, h: number, r: number) =>
-    new Shape()
-      .absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false)
-      .absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false)
-      .absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false)
-      .absarc(w / 2 - r, -h / 2 + r, r, Math.PI * 1.5, Math.PI * 2, false);
   const outline = corners(PASS.width + 0.11, PASS.height + 0.11, PASS.radius + 0.055);
   outline.holes.push(corners(PASS.width + 0.02, PASS.height + 0.02, PASS.radius + 0.01));
   const rim = keep(
     new ExtrudeGeometry(outline, { depth: 0.03, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 5, curveSegments: 14 }),
   );
   add(card, rim, gloss('#b79cf7')).position.set(0, PASS.y, front);
-  // The slot the ring goes through
-  const slot = add(card, slab(0.62, 0.15, 0.02, 0.07, 0.005), gloss('#1b0a4d', 0.9), false);
-  slot.position.set(0, CARD.height / 2 - 0.2, front);
-
-  // The portrait: head and shoulders on a round plate, half over the header
+  // The photo in a white ring, half over the header
   const portrait = new Group();
-  portrait.position.set(0, PASS.y + PASS.height / 2 - HEADER - 0.06, front);
+  portrait.position.set(0, PASS.y + PASS.height / 2 - HEADER - 0.04, front);
   card.add(portrait);
-  const disc = (radius: number, depth: number, color: string, z: number) => {
-    const mesh = add(portrait, slab(radius * 2, radius * 2, depth, radius, 0.025), gloss(color));
-    mesh.position.z = z;
-    return mesh;
-  };
-  disc(0.54, 0.07, '#ffffff', 0);
-  disc(0.475, 0.05, '#cdb8ff', 0.035);
-  const shoulders = new Shape().moveTo(-0.36, -0.25).bezierCurveTo(-0.33, 0.02, -0.16, 0.05, 0, 0.05);
-  shoulders.bezierCurveTo(0.16, 0.05, 0.33, 0.02, 0.36, -0.25).absarc(0, 0, 0.438, -0.607, -Math.PI + 0.607, true);
-  const bust = keep(
-    new ExtrudeGeometry(shoulders, { depth: 0.07, bevelSize: 0.02, bevelThickness: 0.025, bevelSegments: 5, curveSegments: 24 }),
-  );
-  add(portrait, bust, gloss(VIOLET)).position.z = 0.09;
-  const head = add(portrait, keep(new SphereGeometry(0.185, 40, 28)), gloss('#8b5cf6'));
-  head.position.set(0, 0.2, 0.14);
-  head.scale.z = 0.6;
+  add(portrait, slab(1.32, 1.32, 0.07, 0.66, 0.025), gloss('#ffffff'));
+  const photoMap = keep(new Texture(photo));
+  photoMap.colorSpace = SRGBColorSpace;
+  photoMap.anisotropy = 8;
+  photoMap.needsUpdate = true;
+  // Unlit, so the lights don't tint the face
+  const picture = add(portrait, keep(new CircleGeometry(0.6, 72)), keep(new MeshBasicMaterial({ map: photoMap, toneMapped: false })), false);
+  picture.position.z = 0.074;
 
   const key = new DirectionalLight('#ffffff', 2.6);
   key.position.set(-2.5, 5, 7);
@@ -208,8 +280,7 @@ export const createBadgeScene: CreateScene = (canvas, width, height, onChecked, 
 
     swing.rotation.z = angleNow();
     const length = STRAP + stretch.value;
-    strap.scale.y = stripe.scale.y = length / STRAP;
-    strap.position.y = stripe.position.y = -length / 2;
+    straps.scale.y = length / STRAP;
     badge.position.y = -length;
     // The card trails behind a fast swing
     badge.rotation.set(pitch.value, yaw.value - roll.speed * 0.22, -roll.speed * 0.05);
@@ -224,10 +295,10 @@ export const createBadgeScene: CreateScene = (canvas, width, height, onChecked, 
   };
   const onCard = (pointer: { u: number; v: number }) => {
     const { angle, distance } = reach(pointer);
-    const top = STRAP + stretch.value;
+    const top = STRAP + stretch.value - 0.3;
     const across = distance * Math.sin(angle - angleNow());
     const along = distance * Math.cos(angle - angleNow());
-    return Math.abs(across) < CARD.width / 2 && along > top && along < top + 0.24 + CARD.height;
+    return Math.abs(across) < CARD.width / 2 && along > top && along < top + 0.3 + CARD_TOP + CARD.height;
   };
 
   const stage = run(

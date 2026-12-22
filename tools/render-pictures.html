@@ -17,7 +17,7 @@
     <script type="module">
       import { FRAME } from '/src/data/architecture.ts';
       import { architectureScene } from '/src/scenes/architectureScene.ts';
-      import { createBadgeScene } from '/src/scenes/badgeScene.ts';
+      import { badgeScene, loadPhoto } from '/src/scenes/badgeScene.ts';
       import { createServerScene } from '/src/scenes/serverScene.ts';
       import { datadogScene } from '/src/scenes/datadogScene.ts';
 
@@ -32,8 +32,10 @@
       // The badge prints the name in this font
       await Promise.all(['700 64px Sora', '600 40px Sora'].map((font) => document.fonts.load(font)));
 
+      const badge = badgeScene(await loadPhoto());
+
       const pictures = [
-        { name: 'public/contact-badge', scene: () => createBadgeScene, ratio: 8.6 / 7.6, width: 1600, quality: 0.92, themes: [''] },
+        { name: 'public/contact-badge', scene: () => badge, ratio: 8.6 / 7.6, width: 1600, quality: 0.92, themes: [''] },
         { name: 'public/hero-server-live', scene: () => createServerScene, ratio: 6.34 / 4.75, width: 1600, quality: 0.92, themes: [''] },
         { name: 'public/architecture', scene: architectureScene, ratio: FRAME.width / FRAME.height, width: 1920, quality: 0.9 },
         { name: 'src/assets/brands/datadog-3d', scene: datadogScene, ratio: 21 / 22, width: 256, quality: 0.95 },
