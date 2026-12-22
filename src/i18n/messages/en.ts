@@ -34,7 +34,6 @@ export const en: Messages = {
     delivery: {
       producer: 'Producer',
       consumer: 'Consumer',
-      partition: 'Partition',
       auth: "JWT authentication",
       issue: "Issues an access token",
       validate: "Validates token and scope",

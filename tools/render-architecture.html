@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Draws the home page's architecture pictures. Run `npm run dev`, open /tools/render-architecture.html
+     and save the images as public/architecture-dark.webp and -light.webp after changing src/data/architecture.ts or the scene. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Render the architecture pictures</title>
+    <style>
+      body { margin: 0; background: #0a0f24; }
+      img { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <img id="dark" alt="" />
+    <img id="light" alt="" style="background: #f6f7fd" />
+    <script type="module">
+      import { FRAME } from '/src/data/architecture.ts';
+      import { architectureScene } from '/src/scenes/architectureScene.ts';
+
+      // Speed doesn't matter for a picture, and it is read back after drawing
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
+      };
+      Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
+
+      const width = 1000;
+      for (const theme of ['dark', 'light']) {
+        const canvas = document.createElement('canvas');
+        architectureScene(theme)(canvas, width, Math.round((width * FRAME.height) / FRAME.width), () => {});
+        document.getElementById(theme).src = canvas.toDataURL('image/webp', 0.88);
+      }
+    </script>
+  </body>
+</html>

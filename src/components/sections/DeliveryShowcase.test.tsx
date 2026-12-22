@@ -58,12 +58,12 @@ describe('DeliveryShowcase', () => {
 
     expect(container.querySelector('.delivery-file')).toHaveTextContent('main.tf');
     expect(container.querySelector('.delivery-result')).not.toHaveAttribute('data-formed');
-    expect(container.querySelector('.architecture')).not.toHaveAttribute('data-complete');
+    expect(container.querySelector('.architecture')).not.toHaveAttribute('data-live');
     await play(7500);
     expect(container.querySelector('.delivery-result')).toHaveAttribute('data-formed');
-    expect(container.querySelectorAll('.iso-piece')).toHaveLength(4);
-    expect(container.querySelector('.architecture')).toHaveAttribute('data-complete');
-    const names = Array.from(container.querySelectorAll('.architecture-scene text'), (text) => text.textContent);
+    expect(container.querySelector('.architecture img')).toHaveAttribute('src', expect.stringMatching(/architecture-dark\.webp$/));
+    expect(container.querySelector('.architecture')).toHaveAttribute('data-live');
+    const names = Array.from(container.querySelectorAll('.architecture-names span'), (text) => text.textContent);
     expect(names).toEqual(expect.arrayContaining(['VPC', 'Route 53', 'ALB', 'ECR', 'RDS', 'Kafka brokers', 'Kafka topics']));
     expect(names).toEqual(expect.arrayContaining(['EKS cluster', 'Control plane', 'Ingress', 'Service', 'HPA', 'Pods', 'Nodes']));
   });
