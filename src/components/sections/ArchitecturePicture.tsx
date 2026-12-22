@@ -5,16 +5,18 @@ import { cx } from '../../utils/cx';
 import { showLoaded } from '../../utils/showLoaded';
 import './ArchitecturePicture.css';
 
+const FILE = import.meta.env.BASE_URL + 'architecture';
+
 const percent = (value: number) => `${Math.round(value * 100) / 100}%`;
 
 /** Each event runs along its cable: from one point of the picture to another. */
 const EVENTS = [...CABLES, ...TOPIC_EVENTS].map(({ points, at }): CSSProperties => {
   const [from, to] = [place(points[0]), place(points[points.length - 1])];
   return {
-    '--from-x': percent(from.left),
-    '--from-y': percent(from.top),
-    '--to-x': percent(to.left),
-    '--to-y': percent(to.top),
+    '--from-x': `${from.left.toFixed(2)}cqw`,
+    '--from-y': `${from.top.toFixed(2)}cqh`,
+    '--to-x': `${to.left.toFixed(2)}cqw`,
+    '--to-y': `${to.top.toFixed(2)}cqh`,
     '--at': at,
   } as CSSProperties;
 });
@@ -37,11 +39,22 @@ export function ArchitecturePicture({ labels, live = true }: ArchitecturePicture
       <div className="architecture-picture" style={{ aspectRatio: `${FRAME.width} / ${FRAME.height}` }}>
         {/* The hidden one is not downloaded, because it is lazy */}
         {(['dark', 'light'] as const).map((theme) => (
-          <img key={theme} data-for={theme} src={`${import.meta.env.BASE_URL}architecture-${theme}.webp`} alt="" loading="lazy" draggable={false} onLoad={showLoaded} />
+          <img
+            key={theme}
+            data-for={theme}
+            src={`${FILE}-${theme}.webp`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            onLoad={showLoaded}
+          />
         ))}
-        {EVENTS.map((style, index) => (
-          <i key={index} className="architecture-pulse" style={style} />
-        ))}
+        <div className="architecture-events">
+          {EVENTS.map((style, index) => (
+            <i key={index} className="architecture-pulse" style={style} />
+          ))}
+        </div>
         <div className="architecture-names">
           {names.map(({ text, at, below }) => {
             const { left, top } = place(at);

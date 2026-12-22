@@ -37,14 +37,22 @@
   translate: -50% 6px;
 }
 
+/* A container, so the events can be placed and moved with transforms alone: the browser then moves them
+   without laying out the page again on every frame */
+.architecture-events {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
 .architecture-pulse {
   position: absolute;
-  top: var(--from-y);
-  left: var(--from-x);
+  top: -5px;
+  left: -5px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  translate: -50% -50%;
+  transform: translate(var(--from-x), var(--from-y));
   background: #f0fff4;
   box-shadow: 0 0 10px 3px #4ade80;
   opacity: 0;
@@ -75,8 +83,7 @@
 
 @keyframes event-travel {
   0% {
-    top: var(--from-y);
-    left: var(--from-x);
+    transform: translate(var(--from-x), var(--from-y));
     opacity: 0;
   }
 
@@ -87,8 +94,7 @@
 
   12%,
   100% {
-    top: var(--to-y);
-    left: var(--to-x);
+    transform: translate(var(--to-x), var(--to-y));
     opacity: 0;
   }
 }
@@ -103,6 +109,8 @@
   }
 
   .architecture-pulse {
+    top: -3px;
+    left: -3px;
     width: 6px;
     height: 6px;
     box-shadow: 0 0 6px 2px #4ade80;
