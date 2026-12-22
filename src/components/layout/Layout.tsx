@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { useReveal } from '../../hooks/useReveal';
 import ClickSpark from '../ui/ClickSpark';
 import { BootIntro } from './BootIntro';
 import { Footer } from './Footer';
@@ -14,6 +15,8 @@ export function Layout() {
   const { pathname, hash } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const lastPathname = useRef(pathname);
+
+  useReveal(mainRef, pathname);
 
   // Fragment targets are mounted by React after the browser initially resolves the URL.
   useEffect(() => {
@@ -40,12 +43,16 @@ export function Layout() {
         sparkCount={10}
         duration={450}
         zIndex={50}
+        className="site-frame"
         style={{ height: 'auto' }}
       >
         <SkipLink />
         <Nav />
         <main id="main" ref={mainRef} tabIndex={-1} className="site-main">
-          <Outlet />
+          {/* Keyed by page, so each one fades in */}
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
         <Footer />
       </ClickSpark>

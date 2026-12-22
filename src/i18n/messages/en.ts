@@ -232,5 +232,6 @@ export const en: Messages = {
     title: 'Page not found',
     text: "The page you're looking for doesn't exist or has moved.",
     home: 'Back to home',
+    pages: 'Pages on this site',
   },
 };
