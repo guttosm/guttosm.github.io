@@ -110,5 +110,11 @@ export interface Messages {
     copyField: (field: string) => string;
     copied: string;
   };
-  notFound: { title: string; text: string; home: string };
+  notFound: {
+    title: string;
+    text: string;
+    home: string;
+    /** Accessible name of the list of pages in the terminal */
+    pages: string;
+  };
 }

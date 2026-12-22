@@ -4,9 +4,11 @@ import { useLinkTo } from '../../hooks/useLinkTo';
 import { useI18n } from '../../i18n/useI18n';
 import { ButtonLink, ButtonRouterLink } from '../ui/ButtonLink';
 import { Icon } from '../ui/Icon';
-import { HeroServer } from './HeroServer';
+import { Picture3D } from '../ui/Picture3D';
 import { HomeDashboard } from './HomeDashboard';
 import './Hero.css';
+
+const loadServer = () => import('../../scenes/serverScene').then((module) => module.createServerScene);
 
 export function Hero() {
   const { messages } = useI18n();
@@ -38,7 +40,14 @@ export function Hero() {
             <Icon name="pin" size={16} /> {hero.location}
           </p>
         </div>
-        <HeroServer />
+        <div className="hero-art" data-reveal="">
+          <Picture3D
+            className="hero-server"
+            image={import.meta.env.BASE_URL + 'hero-server.webp'}
+            load={loadServer}
+            minWidth={701}
+          />
+        </div>
       </div>
 
       <HomeDashboard />
