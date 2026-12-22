@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../i18n/useI18n';
 import { Icon } from '../ui/Icon';
-import { EventArchitecture } from './EventArchitecture';
+import { ArchitecturePicture } from './ArchitecturePicture';
 import './KafkaDelivery.css';
 
 const SIGNAL_TYPES = ['traces', 'lag', 'latency'] as const;
@@ -87,7 +87,7 @@ export function KafkaDelivery() {
           </div>
         </div>
         <div id="event-route" className="event-route">
-          <EventArchitecture />
+          <ArchitecturePicture labels={messages.about.delivery.architecture} />
           <ol className="event-path">
             <li>
               <span className="flow-label">{copy.producer}</span>

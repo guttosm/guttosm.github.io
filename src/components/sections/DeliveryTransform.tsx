@@ -3,7 +3,7 @@ import { CANARY_WEIGHTS, SOURCES, type TransformId } from '../../data/delivery';
 import type { ArchitectureLabels, DeliveryResult } from '../../i18n/types';
 import { accentAt } from '../../utils/accent';
 import { Icon } from '../ui/Icon';
-import { ArchitectureScene } from './ArchitectureScene';
+import { ArchitecturePicture } from './ArchitecturePicture';
 import {
   clamp, drawPieces, FORM_AT, planBuild, REVEAL, SCAN_START, scanAt, smooth, type FormationName,
 } from './deliveryParticles';
@@ -124,6 +124,8 @@ export function DeliveryTransform({
     };
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(remeasure);
     resize?.observe(stage);
+    // The pieces take their colours from the picture, once it is there
+    output.addEventListener('load', remeasure, true);
 
     let frame = 0;
     if (running) {
@@ -141,6 +143,7 @@ export function DeliveryTransform({
     return () => {
       cancelAnimationFrame(frame);
       resize?.disconnect();
+      output.removeEventListener('load', remeasure, true);
     };
   }, [id, mode, running, duration, formation]);
 
@@ -155,7 +158,7 @@ export function DeliveryTransform({
       <div ref={beamRef} className="delivery-beam" />
       <canvas ref={canvasRef} />
       <div ref={resultRef} className="delivery-result" data-formed={formed ? '' : undefined}>
-        {!result && <ArchitectureScene labels={architecture} complete={shown > 0} />}
+        {!result && <ArchitecturePicture labels={architecture} live={shown > 0} />}
         {id === 'test' && <TestFlask passed={shown} total={ROWS} />}
         {result && (
           <div className="delivery-rows">
