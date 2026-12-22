@@ -16,12 +16,12 @@ export function Hero() {
     <section id="top" className="hero" aria-labelledby="hero-title">
       <div className="container hero-main">
         <div className="hero-copy">
-          <p className="eyebrow">{hero.eyebrow}</p>
-          <h1 id="hero-title">
+          <p className="eyebrow" data-reveal="">{hero.eyebrow}</p>
+          <h1 id="hero-title" data-reveal="" data-reveal-style="blur">
             {profile.firstName} <span className="text-highlight">{profile.lastName}</span>
           </h1>
-          <p className="hero-intro">{hero.intro}</p>
-          <div className="button-row">
+          <p className="hero-intro" data-reveal="">{hero.intro}</p>
+          <div className="button-row" data-reveal="">
             <ButtonRouterLink
               to={linkTo(sectionPath('experience'))}
               iconEnd="arrow"
@@ -33,11 +33,11 @@ export function Hero() {
               {hero.downloadCv}
             </ButtonLink>
           </div>
-          <p className="hero-meta">
+          <p className="hero-meta" data-reveal="">
             <Icon name="pin" size={16} /> {hero.location}
           </p>
         </div>
-        <div className="hero-art">
+        <div className="hero-art" data-reveal="">
           <img
             src={import.meta.env.BASE_URL + 'hero-server.webp'}
             alt=""

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { useI18n } from '../../i18n/useI18n';
 import { BentoPipeline, type PipelineStatus } from '../ui/MagicBentoVisuals';
 import './BootIntro.css';
@@ -89,6 +89,15 @@ export function BootIntro() {
   const [typing, setTyping] = useState<string | null>(null);
   const [stage, setStage] = useState<StageId | null>(null);
   const [finished, setFinished] = useState(false);
+
+  // Holds the page's own entrances (styles/reveal.css) until the intro starts to leave
+  useLayoutEffect(() => {
+    if (phase !== 'playing') return undefined;
+    document.documentElement.dataset.booting = '';
+    return () => {
+      delete document.documentElement.dataset.booting;
+    };
+  }, [phase]);
 
   // Play the script once
   useEffect(() => {
