@@ -86,7 +86,7 @@ function weave(): HTMLCanvasElement {
   return canvas;
 }
 
-/** The printed side: nickname, last name and role, as on a staff pass. The photo is a separate layer on top. */
+/** The printed side: nickname and role, as on a staff pass. The photo is a separate layer on top. */
 function print(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const width = (canvas.width = PASS.width * PX);
@@ -116,8 +116,7 @@ function print(): HTMLCanvasElement {
     context.fillStyle = color;
     context.fillText(text, width / 2, y * PX);
   };
-  line(profile.nickname, 2.03, 196, 700, INK);
-  line(profile.lastName, 2.33, 104, 600, '#6d28d9');
+  line(profile.nickname, 2.23, 262, 700, INK);
   line(ROLE, PASS.height - FOOTER / 2 + 0.05, 58, 600, '#ffffff');
   return canvas;
 }

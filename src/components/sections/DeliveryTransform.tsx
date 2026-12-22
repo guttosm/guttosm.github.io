@@ -195,7 +195,7 @@ export function DeliveryTransform({
                 data-shown={index < shown ? '' : undefined}
               >
                 <span className="delivery-row-check">
-                  <Icon name="check" size={12} />
+                  <Icon name="check" size={15} />
                 </span>
                 <span>
                   <strong>{row.title}</strong>
