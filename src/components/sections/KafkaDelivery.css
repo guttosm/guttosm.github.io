@@ -20,12 +20,12 @@
 .datadog-identity { display: flex; align-items: center; gap: 12px; }
 .datadog-identity h3 { margin: 0; font: 700 clamp(21px, 2.5cqi, 29px)/1.1 var(--font-display); color: var(--fg); letter-spacing: -.035em; }
 .datadog-identity .flow-label { margin-bottom: 3px; color: var(--purple); }
-/* Unmodified Bits icons from the official Datadog logo kit. */
+/* Bits, from the official Datadog logo kit, in 3D (scenes/datadogScene.ts). */
 .datadog-mark {
-  display: block; flex: 0 0 52px; width: 52px; height: 52px;
-  background: url('../../assets/brands/datadog-white.svg') center / contain no-repeat;
+  display: block; flex: 0 0 64px; width: 64px; height: 67px;
+  background: url('../../assets/brands/datadog-3d-dark.webp') center / contain no-repeat;
 }
-:root[data-theme='light'] .datadog-mark { background-image: url('../../assets/brands/datadog.svg'); }
+:root[data-theme='light'] .datadog-mark { background-image: url('../../assets/brands/datadog-3d-light.webp'); }
 .telemetry-signals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .telemetry-signals li { display: grid; align-content: center; gap: 5px; padding-inline-start: clamp(6px, 1.1cqi, 14px); border-inline-start: 1px solid color-mix(in srgb, var(--purple) 35%, var(--line)); }
 .signal-chart { width: min(100%, 96px); height: 32px; display: block; overflow: hidden; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
