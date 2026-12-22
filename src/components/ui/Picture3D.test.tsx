@@ -15,6 +15,11 @@ const fakeScene = () => ({
   setRunning: vi.fn(),
   dispose: vi.fn(),
 });
+/** The scene has run its first frames */
+const check = async (smooth: boolean) => {
+  await waitFor(() => expect(create).toHaveBeenCalled(), { timeout: 3000 });
+  act(() => create.mock.calls[0][3](smooth));
+};
 const picture = (container: HTMLElement) => container.querySelector('img[src$="server.webp"]');
 
 function allow3D(matches: boolean) {
@@ -63,18 +68,21 @@ describe('Picture3D', () => {
     const scene = fakeScene();
     create.mockReturnValue(scene);
     const { container, unmount } = render(<Picture />);
-    await waitFor(() => expect(container.querySelector('[data-ready] canvas')).toBeInTheDocument(), { timeout: 3000 });
+    await waitFor(() => expect(container.querySelector('canvas')).toBeInTheDocument(), { timeout: 3000 });
+    // Not before it is known to run well
+    expect(container.querySelector('[data-ready]')).toBeNull();
+    await check(true);
+    expect(container.querySelector('[data-ready] canvas')).toBeInTheDocument();
     unmount();
     expect(scene.dispose).toHaveBeenCalledOnce();
   });
 
-  it('goes back to the picture when the scene runs slowly', async () => {
+  it('never shows a scene that runs slowly', async () => {
     allow3D(true);
     const scene = fakeScene();
     create.mockReturnValue(scene);
     const { container } = render(<Picture />);
-    await waitFor(() => expect(container.querySelector('[data-ready]')).toBeInTheDocument(), { timeout: 3000 });
-    act(() => create.mock.calls[0][3]());
+    await check(false);
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelector('[data-ready]')).toBeNull();
     expect(scene.dispose).toHaveBeenCalledOnce();
@@ -85,7 +93,7 @@ describe('Picture3D', () => {
     const scene = fakeScene();
     create.mockReturnValue(scene);
     const { container } = render(<Picture />);
-    await waitFor(() => expect(container.querySelector('[data-ready]')).toBeInTheDocument(), { timeout: 3000 });
+    await check(true);
     const canvas = container.querySelector('canvas')!;
     canvas.setPointerCapture = vi.fn();
     // jsdom has no PointerEvent

@@ -19,8 +19,8 @@ import {
 import { clamp, createStage, CYAN, LAVENDER, VIOLET, type CreateScene } from './stage';
 
 /*
- * The hero's server in real 3D, posed and framed like hero-server.webp so it can take the picture's
- * place. It turns towards the cursor, the units part when the cursor is over it, and events travel
+ * The hero's server in real 3D, which takes the place of hero-server-live.webp, its own first frame drawn by
+ * tools/render-pictures.html. It turns towards the cursor, the units part when the cursor is over it, and events travel
  * along the cables and light up the unit they reach.
  */
 
@@ -220,7 +220,8 @@ export const createServerScene: CreateScene = (...canvas) => {
 
   const update = (dt: number) => {
     time += dt;
-    const ease = 1 - Math.exp(-dt * 6);
+    // Gently at first, so it doesn't jerk towards the cursor as it takes the picture's place
+    const ease = 1 - Math.exp(-dt * 6 * Math.min(1, time / 1.5) ** 2);
     pose.yaw += (target.yaw - pose.yaw) * ease;
     pose.pitch += (target.pitch - pose.pitch) * ease;
     pose.over += (target.over - pose.over) * ease;
@@ -236,7 +237,8 @@ export const createServerScene: CreateScene = (...canvas) => {
     });
     cables.forEach((cable) => {
       const progress = ((time + cable.offset) % EVENT_EVERY) / EVENT_SECONDS;
-      const travelling = progress < 1;
+      // None at rest, as in the picture
+      const travelling = time > 0 && progress < 1;
       cable.event.visible = travelling;
       if (travelling) {
         cable.arrived = false;

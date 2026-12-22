@@ -50,8 +50,13 @@ export type CreateScene = (
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
-  /** Called once if it turns out to run below about 22 frames a second. */
-  onSlow: () => void,
+  /**
+   * Called once, after the first frames: false if they ran below about 22 a second. Until then the scene
+   * stays in the pose of its picture, so it can be tried out of sight and then take the picture's place.
+   */
+  onChecked: (smooth: boolean) => void,
+  /** When its picture started to sway (performance.now()), for a scene that sways along. */
+  swayingSince?: number,
 ) => PictureScene;
 
 export const clamp = (value: number, limit = 1) => Math.max(-limit, Math.min(limit, value));
@@ -71,7 +76,7 @@ interface Framing {
   distance: number;
 }
 
-export function createStage(...[canvas, width, height, onSlow]: Parameters<CreateScene>) {
+export function createStage(...[canvas, width, height, onChecked]: Parameters<CreateScene>) {
   // Software rendering would be slower than the picture is worth
   const renderer = new WebGLRenderer({
     canvas,
@@ -153,11 +158,14 @@ export function createStage(...[canvas, width, height, onSlow]: Parameters<Creat
 
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      if (update(Math.min(0.05, (now - last) / 1000))) renderer.render(scene, camera);
+      if (frames < WARM_UP_FRAMES + CHECKED_FRAMES) {
+        update(0);
+        renderer.render(scene, camera);
+      } else if (update(Math.min(0.05, (now - last) / 1000))) renderer.render(scene, camera);
       last = now;
       frames++;
       if (frames === WARM_UP_FRAMES) checkFrom = now;
-      if (frames === WARM_UP_FRAMES + CHECKED_FRAMES && now - checkFrom > CHECKED_FRAMES * SLOW_FRAME_MS) onSlow();
+      if (frames === WARM_UP_FRAMES + CHECKED_FRAMES) onChecked(now - checkFrom <= CHECKED_FRAMES * SLOW_FRAME_MS);
     };
 
     const resize = (nextWidth: number, nextHeight: number) => {

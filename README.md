@@ -21,8 +21,8 @@ Requires Node.js 18 or newer.
 - **Text in each language:** `src/i18n/messages/en.ts`, `pt.ts` and `nl.ts`
 - **The CV behind "Download CV":** `public/CV_Gustavo_Moraes.pdf`
 
-- **3D pictures:** the server on Home and the badge on Contact show a picture first (`public/hero-server.webp`, `public/contact-badge.webp`). On computers with a mouse, a scene from `src/scenes/` (three.js, loaded separately) replaces it. Touch screens and visitors who prefer reduced motion never load it, and Contact leaves the badge out on narrow screens.
-- **The architecture on Home and About:** `public/architecture-dark.webp` and `-light.webp` (1080p) are drawn once by `src/scenes/architectureScene.ts`. After changing it or `src/data/architecture.ts`, run `npm run dev`, open `/tools/render-pictures.html` and save the images over them. The 3D Datadog logo comes from the same page. The names and the moving events are not in the image.
+- **3D pictures:** the server on Home and the badge on Contact show a picture first (`public/hero-server-live.webp`, or `hero-server.webp` where the scene can't run, and `public/contact-badge.webp`). On computers with a mouse, a scene from `src/scenes/` (three.js, loaded separately) replaces it. Touch screens and visitors who prefer reduced motion never load it, and Contact leaves the badge out on narrow screens.
+- **The architecture on Home and About:** `public/architecture-dark.webp` and `-light.webp` (1080p) are drawn once by `src/scenes/architectureScene.ts`. After changing it or `src/data/architecture.ts`, run `npm run dev`, open `/tools/render-pictures.html` and save the images over them. The 3D Datadog logo, `hero-server-live.webp` and `contact-badge.webp` come from the same page; render the last two again after changing their scenes, or they jump when the live ones take over. The names and the moving events are not in the image.
 
 - Company logos are local SVGs in `public/logos/`. See [company logo sources](docs/company-logos.md).
 
