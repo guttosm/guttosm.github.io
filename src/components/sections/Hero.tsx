@@ -4,6 +4,7 @@ import { useLinkTo } from '../../hooks/useLinkTo';
 import { useI18n } from '../../i18n/useI18n';
 import { ButtonLink, ButtonRouterLink } from '../ui/ButtonLink';
 import { Icon } from '../ui/Icon';
+import { HeroServer } from './HeroServer';
 import { HomeDashboard } from './HomeDashboard';
 import './Hero.css';
 
@@ -37,12 +38,7 @@ export function Hero() {
             <Icon name="pin" size={16} /> {hero.location}
           </p>
         </div>
-        <div className="hero-art" data-reveal="">
-          <img
-            src={import.meta.env.BASE_URL + 'hero-server.webp'}
-            alt=""
-          />
-        </div>
+        <HeroServer />
       </div>
 
       <HomeDashboard />
