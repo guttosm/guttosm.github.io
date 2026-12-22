@@ -1,51 +1,15 @@
 .kafka-delivery { container-type: inline-size; scroll-margin-top: 6rem; }
 .architecture-flow {
-  --wire: color-mix(in srgb, var(--border-light) 88%, var(--line));
-  --wire-width: 2px;
   border: 1px solid color-mix(in srgb, var(--border-light) 28%, var(--line));
   border-radius: 12px; overflow: clip; background: var(--bg);
-}
-.auth-lane {
-  background: color-mix(in srgb, var(--purple) 5%, var(--card));
-  padding: 14px clamp(12px, 2.6cqi, 26px);
 }
 .flow-label {
   display: block; color: var(--muted); font: 600 12px/1.5 var(--font-mono);
   letter-spacing: .055em; text-transform: uppercase;
 }
-.auth-path {
-  display: grid; grid-template-columns: auto minmax(64px, 1fr) auto;
-  align-items: center; gap: 5px; margin-top: 8px;
-}
-.auth-end { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.auth-end > svg { color: var(--purple); flex: none; width: 23px; }
-.auth-end strong { display: block; color: var(--fg); font: 600 15px/1.4 var(--font-display); }
-.auth-end small { color: var(--muted); font: 12px/1.5 var(--font-body); }
-.auth-end small { display: block; }
-.auth-end code { white-space: nowrap; color: var(--purple); }
-.token-path { position: relative; height: var(--wire-width); background: var(--wire); }
-.token-path code {
-  position: absolute; top: 50%; left: 50%; translate: -50% -50%; white-space: nowrap;
-  padding: 2px 6px; background: var(--card); border: 1px solid var(--purple);
-  border-radius: 5px; color: var(--purple); font: 600 12px/1.3 var(--font-mono);
-}
 .event-route {
   padding: 14px clamp(12px, 2.5cqi, 26px) 20px;
-  border-top: 1px solid var(--line);
 }
-/* The event's path in words, joined by the cable it travels on */
-.event-path { --cable: #3fb950; display: flex; margin-top: 14px; }
-:root[data-theme='light'] .event-path { --cable: #1a7f37; }
-.event-path li { position: relative; }
-.event-path li:not(:last-child) { flex: 1; }
-.event-path li:not(:last-child)::after {
-  content: ''; position: absolute; top: 32px; right: 18px; left: 150px; height: 2px;
-  background: color-mix(in srgb, var(--cable) 75%, transparent);
-}
-.event-path strong { display: block; font: 600 15px/1.4 var(--font-display); }
-.event-path code { color: var(--cyan); font: 12px/1.5 var(--font-mono); }
-.kafka-brand { display: flex; align-items: center; gap: 5px; }
-.kafka-brand i { width: 13px; height: 15px; background: currentColor; mask: url('../../assets/brands/apachekafka.svg') center / contain no-repeat; }
 .observe-lane {
   display: grid; grid-template-columns: max-content minmax(0, 1fr);
   align-items: center; gap: clamp(16px, 3cqi, 40px);
@@ -71,23 +35,11 @@
 .signal-guide { opacity: .23; }
 .lag-bar { stroke-width: 5px; transform-origin: 0 22px; }
 .telemetry-signals span { color: var(--fg); font: 500 12px/1.3 var(--font-body); }
-.token-path {
-  --from-x: 0%; --to-x: 100%; --from-y: 50%; --to-y: 50%;
-}
-.token-path { --from-x: 24px; --to-x: calc(100% + 5px); }
 @media (prefers-reduced-motion: no-preference) {
-  .architecture-flow { --cycle: 5s; }
   .trace-span { stroke-dasharray: 1; animation: datadog-span 2.8s ease-in-out infinite; }
   .lag-bar { animation: datadog-lag 2.6s ease-in-out infinite; }
   .latency-wave { animation: datadog-latency 3.2s linear infinite; }
   .trace-span, .lag-bar, .latency-wave { animation-play-state: var(--flow-play, running); }
-  .token-path code { animation: carry-token var(--cycle) linear infinite; }
-  .token-path code { animation-play-state: var(--flow-play, running); }
-}
-@keyframes carry-token {
-  0% { left: var(--from-x); top: var(--from-y); opacity: 1; }
-  18% { opacity: 1; }
-  20%, 100% { left: var(--to-x); top: var(--to-y); opacity: 0; }
 }
 @keyframes datadog-span {
   0%, 100% { stroke-dashoffset: .88; }
@@ -98,20 +50,9 @@
 }
 @keyframes datadog-latency { to { transform: translateX(-72px); } }
 @container (max-width: 680px) {
-  .event-path { display: grid; gap: 14px; margin-top: 18px; padding-left: 20px; }
-  .event-path li::before {
-    content: ''; position: absolute; top: 5px; left: -20px; width: 8px; height: 8px;
-    border-radius: 50%; background: var(--cable);
-  }
-  .event-path li:not(:last-child)::after { inset: 9px auto -19px -17px; width: 2px; height: auto; }
   .observe-lane { grid-template-columns: 1fr; gap: 14px; }
 }
 @container (max-width: 460px) {
-  .auth-path { grid-template-columns: 42px minmax(0, 1fr); gap: 4px 7px; }
-  .auth-end { display: grid; grid-column: 1 / -1; grid-template-columns: 42px minmax(0, 1fr); gap: 7px; }
-  .auth-end > svg { justify-self: center; }
-  .token-path { grid-column: 1; justify-self: center; width: var(--wire-width); height: 38px;
-    --from-x: 50%; --to-x: 50%; --from-y: 7px; --to-y: calc(100% + 4px); }
   .telemetry-signals { grid-template-columns: 1fr; gap: 6px; }
   .telemetry-signals li { grid-template-columns: minmax(0, 1fr) 74px; align-items: center; gap: 8px; padding: 0; border: 0; }
   .signal-chart { width: 72px; height: 26px; }

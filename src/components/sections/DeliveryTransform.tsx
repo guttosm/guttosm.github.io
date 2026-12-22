@@ -15,6 +15,8 @@ import { TestFlask } from './TestFlask';
  */
 
 const PODS = 10;
+/** One file and its result give way to the next, in ms */
+const FADE = 260;
 const ROWS = REVEAL.length;
 
 export type TransformMode = 'before' | 'run' | 'after';
@@ -101,7 +103,15 @@ export function DeliveryTransform({
       const cut = returned > 0 ? 0 : Math.max(0, shift - approach);
       card.style.transform = vertical ? `translateY(${shift}px)` : `translateX(${shift}px)`;
       card.style.clipPath = vertical ? `inset(0 0 ${cut}px 0)` : `inset(0 ${cut}px 0 0)`;
-      card.style.opacity = String(returned > 0 ? returned * 0.55 : 1);
+      // Steps fade into each other. The first file is on screen since the push, and the last result stays when live
+      const entering = mode === 'before' || (mode === 'run' && id !== 'terraform');
+      const leaving = mode === 'after' || (mode === 'run' && id !== 'canary');
+      const fade = running
+        ? Math.min(entering ? clamp(elapsed.current / FADE) : 1, leaving ? clamp((duration - elapsed.current) / FADE) : 1)
+        : 1;
+      card.style.opacity = String((returned > 0 ? returned * 0.55 : 1) * fade);
+      // Only while it leaves: before that, the styles keep the result hidden until it is formed
+      output.style.opacity = leaving && fade < 1 && progress >= FORM_AT ? String(fade) : '';
       beam.style.opacity = String(0.35 + 0.65 * (scan > 0 && scan < 1 ? 1 : 0));
       setFormed(progress >= FORM_AT);
       setShown(REVEAL.filter((at) => progress >= at).length);

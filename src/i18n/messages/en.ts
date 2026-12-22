@@ -32,11 +32,6 @@ export const en: Messages = {
   dashboard: {
     architecture: "Event-driven architecture",
     delivery: {
-      producer: 'Producer',
-      consumer: 'Consumer',
-      auth: "JWT authentication",
-      issue: "Issues an access token",
-      validate: "Validates token and scope",
       telemetry: "Observability",
       signals: ["API traces","Consumer lag","Database latency"],
     },

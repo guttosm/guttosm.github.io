@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { jobs } from '../../data/profile';
 import { useI18n } from '../../i18n/useI18n';
 import { CompanyLogo } from '../ui/CompanyLogo';
@@ -9,9 +10,23 @@ const rows = [companies.filter((_, i) => i % 2 === 0), companies.filter((_, i) =
 
 export function CompanyRows() {
   const { messages: { experience } } = useI18n();
+  const ref = useRef<HTMLElement>(null);
+  const [ready, setReady] = useState(false);
+
+  // The rows appear with all their logos in place, instead of each one popping up in a moving row
+  useEffect(() => {
+    let gone = false;
+    const logos = Array.from(ref.current?.querySelectorAll('img') ?? []);
+    void Promise.allSettled(logos.map((logo) => logo.decode?.())).then(() => {
+      if (!gone) setReady(true);
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
 
   return (
-    <section className="company-rows" aria-labelledby="company-rows-title">
+    <section ref={ref} className="company-rows" data-ready={ready || undefined} aria-labelledby="company-rows-title">
       <h2 id="company-rows-title">{experience.companies}</h2>
       {rows.map((row, i) => (
         <div className="company-lane" key={i}>

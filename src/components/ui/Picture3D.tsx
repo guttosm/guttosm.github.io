@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CreateScene, PictureScene } from '../../scenes/stage';
 import { cx } from '../../utils/cx';
+import { showLoaded } from '../../utils/showLoaded';
 import './Picture3D.css';
 
 /** 3D needs a cursor to answer to, and a visitor who is fine with motion. */
 const CURSOR_AND_MOTION = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+
+/** Long enough for the page's entrances to finish. */
+const SETTLE_MS = 1300;
 
 const savesData = () =>
   (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -24,7 +28,7 @@ interface Picture3DProps {
 /**
  * A decorative picture that turns into a live 3D scene. The picture shows first and stays for small
  * screens, touch, reduced motion, data saving, and browsers that can't run the scene well; elsewhere
- * the scene is loaded once the page is idle and fades in over it.
+ * the scene is loaded once the page has settled and fades in over it.
  */
 export function Picture3D({ image, load, minWidth, className, loading }: Picture3DProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -127,18 +131,25 @@ export function Picture3D({ image, load, minWidth, className, loading }: Picture
     // If the download fails, the picture simply stays
     const begin = () => void start().catch(() => {});
     const idle = typeof window.requestIdleCallback === 'function';
-    const handle = idle ? window.requestIdleCallback(begin, { timeout: 2000 }) : window.setTimeout(begin, 300);
+    let request = 0;
+    // Starting a scene can hold up the page for a moment, so it waits for the boot intro and the entrances
+    const settle = () => {
+      if (document.documentElement.dataset.booting !== undefined) timer = window.setTimeout(settle, SETTLE_MS);
+      else if (idle) request = window.requestIdleCallback(begin, { timeout: 2000 });
+      else begin();
+    };
+    let timer = window.setTimeout(settle, SETTLE_MS);
     return () => {
       cancelled = true;
-      if (idle) window.cancelIdleCallback(handle);
-      else window.clearTimeout(handle);
+      window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(request);
       stop();
     };
   }, [wanted, load]);
 
   return (
     <div ref={boxRef} className={cx('picture-3d', className)} data-ready={ready || undefined}>
-      <img src={image} alt="" loading={loading} draggable={false} />
+      <img src={image} alt="" loading={loading} draggable={false} onLoad={showLoaded} />
     </div>
   );
 }

@@ -11,12 +11,17 @@
   overflow: hidden;
   container-type: inline-size;
   mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
 }
+.company-rows[data-ready] .company-lane { opacity: 1; }
 .company-lane + .company-lane { margin-top: 9px; }
 .company-track {
   display: flex;
   width: max-content;
   animation: company-drift 32s linear infinite;
+  /* Drawn once and then only moved */
+  will-change: transform;
 }
 .company-lane:last-child .company-track { animation-direction: reverse; }
 .company-sequence {

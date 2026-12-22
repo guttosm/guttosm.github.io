@@ -76,37 +76,8 @@ export function KafkaDelivery() {
             ))}
           </ul>
         </section>
-        <div id="token-flow" className="auth-lane">
-          <span className="flow-label">{copy.auth}</span>
-          <div className="auth-path">
-            <div className="auth-end"><Icon name="shield" /><span><strong>Okta</strong><small>{copy.issue}</small></span></div>
-            <div className="token-path">
-              <code>{'{JWT}'}</code>
-            </div>
-            <div className="auth-end"><Icon name="key" /><span><strong>Spring Boot API</strong><small>{copy.validate} · <code>stock:write</code></small></span></div>
-          </div>
-        </div>
         <div id="event-route" className="event-route">
           <ArchitecturePicture labels={messages.about.delivery.architecture} />
-          <ol className="event-path">
-            <li>
-              <span className="flow-label">{copy.producer}</span>
-              <strong>Spring Boot API</strong>
-              <code>PATCH /stock</code>
-            </li>
-            <li>
-              <span className="flow-label kafka-brand"><i aria-hidden="true" />Apache Kafka</span>
-              <strong>inventory</strong>
-            </li>
-            <li>
-              <span className="flow-label">{copy.consumer}</span>
-              <strong>Go</strong>
-            </li>
-            <li>
-              <span className="flow-label">RDS</span>
-              <strong>PostgreSQL</strong>
-            </li>
-          </ol>
         </div>
       </div>
     </article>
