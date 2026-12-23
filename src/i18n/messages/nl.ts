@@ -44,14 +44,16 @@ export const nl: Messages = {
     ],
     delivery: {
       title: 'Zo breng ik software live',
-      lead: 'Een push start GitHub Actions, Terraform richt AWS in en een canary brengt de release naar EKS.',
+      lead: 'Een merge naar main start GitHub Actions, en die voert alles uit: gedeelde Go-workflows testen en bouwen de service, Terraform richt AWS in en een canary brengt de release naar EKS. Datadog bewaakt alles.',
       steps: {
         push: { title: 'git push', text: 'Merge naar main' },
+        actions: { title: 'GitHub Actions', text: 'Voert alles uit' },
         terraform: { title: 'Terraform', text: 'AWS inrichten' },
-        test: { title: 'GitHub Actions', text: 'Lint en tests' },
+        test: { title: 'go-workflows', text: 'Lint, tests, e2e' },
         image: { title: 'Docker-image', text: 'Bouwen en pushen' },
-        canary: { title: 'Canary', text: '20% → 60% → 100%' },
+        canary: { title: 'Helm canary', text: '20% → 60% → 100%' },
         live: { title: 'Live op EKS', text: 'Al het verkeer' },
+        datadog: { title: 'Datadog', text: 'Bewaakt elke release en alles wat draait' },
       },
       architecture: {
         cloud: 'AWS',
@@ -65,7 +67,7 @@ export const nl: Messages = {
         test: {
           title: 'Controles',
           rows: [
-            { title: 'Lint', text: 'Geen problemen' },
+            { title: 'Lint en build', text: 'Ook opmaak en mocks' },
             { title: 'Unittests', text: 'Geslaagd' },
             { title: 'Integratietests', text: 'Geslaagd' },
             { title: 'End-to-endtests', text: 'Geslaagd' },
@@ -77,7 +79,7 @@ export const nl: Messages = {
             { title: 'Go-binary', text: 'Statisch gelinkt' },
             { title: 'Minimale image', text: 'Geen shell, geen root' },
             { title: 'Getagd met de commit', text: 'sha-3f9c2ab' },
-            { title: 'Naar de registry gepusht', text: 'Vastgezet op digest' },
+            { title: 'Naar de registry gepusht', text: 'Vastgezet op digest, met SBOM' },
           ],
         },
         canary: {
@@ -87,6 +89,15 @@ export const nl: Messages = {
             { title: 'Datadog-analyse', text: 'Foutpercentage en latency zijn gezond' },
             { title: '60% canary', text: 'Opnieuw geanalyseerd' },
             { title: '100% uitgerold', text: 'Een mislukte controle draait terug' },
+          ],
+        },
+        datadog: {
+          title: 'Bewaakt door Datadog',
+          rows: [
+            { title: 'Elke deploy', text: 'Gemeld met versie en commit' },
+            { title: 'Traces, logs en metrics', text: 'Van de API tot de database' },
+            { title: "SLO's en monitors", text: 'Waarschuwen als het error budget opraakt' },
+            { title: 'Synthetische login', text: 'Een testgebruiker controleert de service' },
           ],
         },
       },

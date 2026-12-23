@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CANARY_WEIGHTS, SOURCES, type TransformId } from '../../data/delivery';
 import type { ArchitectureLabels, DeliveryResult } from '../../i18n/types';
 import { accentAt } from '../../utils/accent';
+import { DatadogMark } from '../ui/DatadogMark';
 import { Icon } from '../ui/Icon';
 import { ArchitecturePicture } from './ArchitecturePicture';
 import {
@@ -19,14 +20,14 @@ const PODS = 10;
 const FADE = 260;
 const ROWS = REVEAL.length;
 
-export type TransformMode = 'before' | 'run' | 'after' | 'still';
+export type TransformMode = 'before' | 'waiting' | 'run' | 'after' | 'still';
 
 interface DeliveryTransformProps {
   id: TransformId;
   /** The rows it produces; without them, the file becomes the picture of the architecture */
   result: DeliveryResult | undefined;
   architecture: ArchitectureLabels;
-  /** Before the file is scanned, while it is, or with the finished result. "still" is one picture of both */
+  /** Before the file is scanned ("waiting": it is there already, so it does not fade in), while it is, or with the finished result. "still" is one picture of both */
   mode: TransformMode;
   running: boolean;
   duration: number;
@@ -169,6 +170,11 @@ export function DeliveryTransform({
       <div ref={resultRef} className="delivery-result" data-formed={formed ? '' : undefined}>
         {!result && <ArchitecturePicture labels={architecture} live={shown > 0} />}
         {id === 'test' && <TestFlask passed={shown} total={ROWS} />}
+        {id === 'datadog' && (
+          <div className="delivery-watcher">
+            <DatadogMark />
+          </div>
+        )}
         {result && (
           <div className="delivery-rows">
             <p className="delivery-result-title">

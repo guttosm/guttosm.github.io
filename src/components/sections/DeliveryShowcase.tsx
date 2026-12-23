@@ -8,38 +8,42 @@ import './DeliveryShowcase.css';
 
 const DURATION: Record<StepId, number> = {
   push: 1100,
+  actions: 1500,
   terraform: 8000,
   test: 6500,
   image: 6000,
   canary: 6400,
-  live: 3200,
+  live: 2600,
+  datadog: 7000,
 };
 
-/** Infrastructure settles from the ground up, tests swirl, an image is made of layers and a canary takes over in waves. */
+/** Infrastructure settles from the ground up, tests swirl, an image is made of layers, a canary takes over in waves and Datadog gathers signals. */
 const FORMATION: Record<TransformId, FormationName> = {
   terraform: 'settle',
   test: 'swirl',
   image: 'layers',
   canary: 'waves',
+  datadog: 'gather',
 };
 
-/** What the transform shows during a step: the first file waits during the push, the last result stays when live. */
+/** What the transform shows during a step: the first file waits until GitHub Actions runs it, the last result stays when live. */
 function transformOf(step: StepId): { id: TransformId; mode: TransformMode } {
   if (step === 'push') return { id: 'terraform', mode: 'before' };
+  if (step === 'actions') return { id: 'terraform', mode: 'waiting' };
   if (step === 'live') return { id: 'canary', mode: 'after' };
   return { id: step, mode: 'run' };
 }
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-/** A release from git push to EKS: the pipeline runs a step, and the step's file turns into its result. */
+/** A release from git push to EKS, watched by Datadog: the pipeline runs a step, and the step's file turns into its result. */
 export function DeliveryShowcase() {
   const { messages } = useI18n();
   const copy = messages.about.delivery;
   const ref = useRef<HTMLElement>(null);
   const [still] = useState(prefersReducedMotion);
   // `run` counts the steps played, so choosing the current step again restarts it
-  const [{ step, run }, setPosition] = useState<{ step: StepId; run: number }>({ step: still ? 'live' : 'push', run: 0 });
+  const [{ step, run }, setPosition] = useState<{ step: StepId; run: number }>({ step: still ? 'datadog' : 'push', run: 0 });
   const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
@@ -77,7 +81,7 @@ export function DeliveryShowcase() {
         id={transform.id}
         result={transform.id === 'terraform' ? undefined : copy.results[transform.id]}
         architecture={copy.architecture}
-        mode={still && transform.mode !== 'before' ? 'still' : transform.mode}
+        mode={still && transform.mode !== 'before' && transform.mode !== 'waiting' ? 'still' : transform.mode}
         running={running}
         duration={DURATION[step]}
         formation={FORMATION[transform.id]}

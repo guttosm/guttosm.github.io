@@ -44,14 +44,16 @@ export const en: Messages = {
     ],
     delivery: {
       title: 'How I ship',
-      lead: 'A push starts GitHub Actions, Terraform provisions AWS, and a canary moves the release onto EKS.',
+      lead: 'A merge to main starts GitHub Actions, and it runs everything: shared Go workflows test and build the service, Terraform provisions AWS, and a canary moves the release onto EKS. Datadog watches all of it.',
       steps: {
         push: { title: 'git push', text: 'Merge to main' },
+        actions: { title: 'GitHub Actions', text: 'Runs every step' },
         terraform: { title: 'Terraform', text: 'Provision AWS' },
-        test: { title: 'GitHub Actions', text: 'Lint and tests' },
+        test: { title: 'go-workflows', text: 'Lint, tests, e2e' },
         image: { title: 'Docker image', text: 'Build and push' },
-        canary: { title: 'Canary', text: '20% → 60% → 100%' },
+        canary: { title: 'Helm canary', text: '20% → 60% → 100%' },
         live: { title: 'Live on EKS', text: 'All traffic' },
+        datadog: { title: 'Datadog', text: 'Watches every release and everything that runs' },
       },
       architecture: {
         cloud: 'AWS',
@@ -65,7 +67,7 @@ export const en: Messages = {
         test: {
           title: 'Checks',
           rows: [
-            { title: 'Lint', text: 'No issues' },
+            { title: 'Lint and build', text: 'Format and mocks too' },
             { title: 'Unit tests', text: 'Passed' },
             { title: 'Integration tests', text: 'Passed' },
             { title: 'End-to-end tests', text: 'Passed' },
@@ -77,7 +79,7 @@ export const en: Messages = {
             { title: 'Go binary', text: 'Statically linked' },
             { title: 'Minimal image', text: 'No shell, non-root user' },
             { title: 'Tagged with the commit', text: 'sha-3f9c2ab' },
-            { title: 'Pushed to the registry', text: 'Pinned by digest' },
+            { title: 'Pushed to the registry', text: 'Pinned by digest, with an SBOM' },
           ],
         },
         canary: {
@@ -87,6 +89,15 @@ export const en: Messages = {
             { title: 'Datadog analysis', text: 'Error rate and latency are healthy' },
             { title: '60% canary', text: 'Analysed again' },
             { title: '100% promoted', text: 'A failed check would roll back' },
+          ],
+        },
+        datadog: {
+          title: 'Watched by Datadog',
+          rows: [
+            { title: 'Every deploy', text: 'Reported with its version and commit' },
+            { title: 'Traces, logs and metrics', text: 'From the API to the database' },
+            { title: 'SLOs and monitors', text: 'Alert when the error budget burns' },
+            { title: 'Synthetic login', text: 'A test user checks the live service' },
           ],
         },
       },

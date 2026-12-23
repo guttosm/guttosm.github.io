@@ -25,20 +25,20 @@ describe('DeliveryShowcase', () => {
   it('runs every step in order, then starts again', async () => {
     show();
     const seen = [currentStep()?.textContent];
-    for (let i = 0; i < 360 && seen.length < 7; i++) {
+    for (let i = 0; i < 450 && seen.length < 9; i++) {
       await play(100);
       const now = currentStep()?.textContent;
       if (now !== seen[seen.length - 1]) seen.push(now);
     }
-    expect(seen.map((text) => text?.match(/^(git push|Terraform|GitHub Actions|Docker image|Canary|Live on EKS)/)?.[0])).toEqual([
-      'git push', 'Terraform', 'GitHub Actions', 'Docker image', 'Canary', 'Live on EKS', 'git push',
+    expect(seen.map((text) => text?.match(/^(git push|GitHub Actions|Terraform|go-workflows|Docker image|Helm canary|Live on EKS|Datadog)/)?.[0])).toEqual([
+      'git push', 'GitHub Actions', 'Terraform', 'go-workflows', 'Docker image', 'Helm canary', 'Live on EKS', 'Datadog', 'git push',
     ]);
     // It plays the whole pipeline frame by frame, which is slow on a busy machine
   }, 20_000);
 
   it('turns the file of a chosen step into its result', async () => {
     const { container } = show();
-    fireEvent.click(screen.getByRole('button', { name: /^Canary/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Helm canary/ }));
 
     expect(container.querySelector('.delivery-file')).toHaveTextContent('rollout.yaml');
     expect(container.querySelectorAll('[data-shown]')).toHaveLength(0);
@@ -70,7 +70,7 @@ describe('DeliveryShowcase', () => {
 
   it('fills the flask as the test suites pass', async () => {
     const { container } = show();
-    fireEvent.click(screen.getByRole('button', { name: /^GitHub Actions/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^go-workflows/ }));
     const level = () => Number(container.querySelector<SVGGElement>('.flask-level')!.style.transform.match(/[\d.]+/)![0]);
     const empty = level();
 
@@ -85,13 +85,27 @@ describe('DeliveryShowcase', () => {
     expect(container.querySelector('.delivery-result-title')).toHaveTextContent('4/4');
   });
 
+  it('starts every step from GitHub Actions, and ends with what Datadog watches', async () => {
+    const { container } = show();
+    fireEvent.click(screen.getByRole('button', { name: /^GitHub Actions/ }));
+    // The first file waits while the workflows start
+    expect(container.querySelector('.delivery-file')).toHaveTextContent('main.tf');
+    expect(container.querySelector('.delivery-node[data-step="terraform"]')).toHaveAttribute('data-status', 'pending');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Datadog/ }));
+    expect(container.querySelector('.delivery-file')).toHaveTextContent('datadog.tf');
+    await play(6600);
+    expect(container.querySelector('.delivery-result-title')).toHaveTextContent('Watched by Datadog');
+    expect(container.querySelectorAll('[data-shown]')).toHaveLength(4);
+  });
+
   it('shows the finished release without moving for reduced motion', async () => {
     const original = window.matchMedia;
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ ...original(query), matches: true }));
     const { container } = show();
     await play(5000);
 
-    expect(within(currentStep()!).getByText('Live on EKS')).toBeInTheDocument();
+    expect(within(currentStep()!).getByText('Datadog')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-shown]')).toHaveLength(4);
   });
 });
