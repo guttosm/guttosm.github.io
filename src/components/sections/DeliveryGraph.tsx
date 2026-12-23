@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { EDGES, STEP_IDS, STEP_LOGOS, type StepId } from '../../data/delivery';
+import { EDGES, STEP_IDS, STEP_LOGOS, WATCHED, type StepId } from '../../data/delivery';
 import type { TitledText } from '../../i18n/types';
+import { DatadogMark } from '../ui/DatadogMark';
 import { Icon } from '../ui/Icon';
 
 export type StepStatus = 'pending' | 'running' | 'done';
@@ -15,6 +16,11 @@ interface Layout {
 }
 
 const NODE_HEIGHT = 62;
+/** Side by side the nodes are narrow, and some texts take two lines */
+const WIDE_NODE_HEIGHT = 74;
+const COLUMNS = 6;
+/** Datadog: as wide as the whole graph */
+const WATCHER_HEIGHT = 56;
 const DEFAULT_WIDTH = 1000;
 const VERTICAL_BELOW = 860;
 /** Below this the labels wrap, so the nodes are taller */
@@ -32,34 +38,48 @@ function layoutFor(width: number): Layout {
       vertical: true,
       nodeWidth,
       nodeHeight,
-      height: row(4) + nodeHeight / 2 + 1,
+      height: row(6) + nodeHeight / 2 + 1,
       at: {
         push: [width / 2, row(0)],
-        test: [left, row(1)],
-        terraform: [right, row(1)],
-        image: [left, row(2)],
-        canary: [width / 2, row(3)],
-        live: [width / 2, row(4)],
+        actions: [width / 2, row(1)],
+        test: [left, row(2)],
+        terraform: [right, row(2)],
+        image: [left, row(3)],
+        canary: [width / 2, row(4)],
+        live: [width / 2, row(5)],
+        datadog: [width / 2, row(6)],
       },
     };
   }
-  const nodeWidth = Math.min(190, width / 5 - 26);
-  const column = (index: number) => nodeWidth / 2 + 1 + (index * (width - nodeWidth - 2)) / 4;
-  const height = 184;
+  const nodeWidth = Math.min(190, width / COLUMNS - 14);
+  const column = (index: number) => nodeWidth / 2 + 1 + (index * (width - nodeWidth - 2)) / (COLUMNS - 1);
+  const upper = WIDE_NODE_HEIGHT / 2 + 9;
+  const lower = upper + WIDE_NODE_HEIGHT + 22;
+  const middle = (upper + lower) / 2;
+  const height = lower + WIDE_NODE_HEIGHT / 2 + 34 + WATCHER_HEIGHT + 1;
   return {
     vertical: false,
     nodeWidth,
-    nodeHeight: NODE_HEIGHT,
+    nodeHeight: WIDE_NODE_HEIGHT,
     height,
     at: {
-      push: [column(0), height / 2],
-      test: [column(1), 42],
-      image: [column(2), 42],
-      terraform: [(column(1) + column(2)) / 2, height - 42],
-      canary: [column(3), height / 2],
-      live: [column(4), height / 2],
+      push: [column(0), middle],
+      actions: [column(1), middle],
+      test: [column(2), upper],
+      image: [column(3), upper],
+      terraform: [(column(2) + column(3)) / 2, lower],
+      canary: [column(4), middle],
+      live: [column(5), middle],
+      datadog: [width / 2, height - WATCHER_HEIGHT / 2 - 1],
     },
   };
+}
+
+/** Straight down to Datadog. Stacked, only from the live service: the others would cross the steps between. */
+function watchPath({ at, vertical, nodeHeight }: Layout, from: StepId) {
+  if (vertical && from !== 'live') return undefined;
+  const [x, y] = at[from];
+  return `M${x} ${y + nodeHeight / 2}V${at.datadog[1] - (vertical ? nodeHeight : WATCHER_HEIGHT) / 2}`;
 }
 
 function edgePath({ at, vertical, nodeWidth, nodeHeight }: Layout, from: StepId, to: StepId) {
@@ -82,7 +102,7 @@ interface DeliveryGraphProps {
   onSelect: (step: StepId) => void;
 }
 
-/** The pipeline as a graph: each step is a button that plays the showcase from there. */
+/** The pipeline as a graph, with Datadog under it all: each step is a button that plays the showcase from there. */
 export function DeliveryGraph({ steps, status, current, onSelect }: DeliveryGraphProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
@@ -96,35 +116,42 @@ export function DeliveryGraph({ steps, status, current, onSelect }: DeliveryGrap
   }, []);
 
   const layout = layoutFor(width);
+  const edges = [
+    ...EDGES.map(([from, to]) => ({ from, to, d: edgePath(layout, from, to) })),
+    ...WATCHED.map((from) => ({ from, to: 'datadog' as const, d: watchPath(layout, from) })),
+  ];
 
   return (
     <div ref={ref} className="delivery-graph" style={{ height: layout.height }}>
       <svg className="delivery-edges" width={width} height={layout.height} aria-hidden="true">
-        {EDGES.map(([from, to]) => {
-          const d = edgePath(layout, from, to);
-          return (
+        {edges.map(({ from, to, d }) =>
+          d ? (
             <g key={from + to} data-status={status[from] === 'done' ? status[to] : 'pending'}>
               <path className="delivery-edge" d={d} />
               <path className="delivery-edge-flow" d={d} pathLength={1} />
             </g>
-          );
-        })}
+          ) : null,
+        )}
       </svg>
       <ol>
         {STEP_IDS.map((id) => {
           const [x, y] = layout.at[id];
-          const logo = STEP_LOGOS[id];
+          const logo = id === 'datadog' ? null : STEP_LOGOS[id];
+          const nodeWidth = id === 'datadog' ? width : layout.nodeWidth;
+          const nodeHeight = id === 'datadog' && !layout.vertical ? WATCHER_HEIGHT : layout.nodeHeight;
           const style: CSSProperties = {
-            width: layout.nodeWidth,
-            height: layout.nodeHeight,
-            left: x - layout.nodeWidth / 2,
-            top: y - layout.nodeHeight / 2,
+            width: nodeWidth,
+            height: nodeHeight,
+            left: x - nodeWidth / 2,
+            top: y - nodeHeight / 2,
           };
           return (
-            <li key={id} className="delivery-node" data-status={status[id]} style={style}>
+            <li key={id} className="delivery-node" data-step={id} data-status={status[id]} style={style}>
               <button type="button" aria-current={current === id ? 'step' : undefined} onClick={() => onSelect(id)}>
                 <span className="delivery-node-icon" aria-hidden="true">
-                  {logo ? (
+                  {id === 'datadog' ? (
+                    <DatadogMark />
+                  ) : logo ? (
                     <img src={`${import.meta.env.BASE_URL}technology-icons/${logo}.svg`} alt="" />
                   ) : (
                     <Icon name="branch" />

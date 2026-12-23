@@ -21,8 +21,12 @@ export const REVEAL = [0.73, 0.78, 0.83, 0.88] as const;
 const FLIGHT = [0.15, 0.17] as const;
 /** The result is read, and clears, in places of about this size in px */
 const PLACE = 5;
-const GRAINS = 20000;
-const GRAINS_PER_PLACE = 3;
+const GRAINS = 26000;
+const GRAINS_PER_PLACE = 4;
+/** Out of every clump of grains, the first few stay together and look like sand: solid, and lighter or darker */
+const CLUMP = 18;
+const SAND = 7;
+const isSand = (index: number) => index % CLUMP < SAND;
 /** The haze around the grains is worked out on a coarse grid, with cells of this size in px */
 const HAZE = 8;
 
@@ -93,6 +97,13 @@ const FORMATIONS = {
     },
     travel: smooth,
     strayY: (age, _, birth) => Math.sin(age * Math.PI * 2 + birth * 12) * Math.sin(age * Math.PI) * 58,
+  },
+  /** Fans out wide, then comes together from all sides, as signals do in one place */
+  gather: {
+    order: (x, y) => Math.hypot(x - 0.18, (y - 0.5) * 0.8),
+    travel: smooth,
+    strayX: (age, phase) => Math.cos(phase) * 60 * Math.sin(age * Math.PI),
+    strayY: (age, phase) => Math.sin(phase) * 130 * Math.sin(age * Math.PI),
   },
 } satisfies Record<string, Formation>;
 
@@ -183,7 +194,7 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
   const token = (name: string): Rgb => toRgb(theme.getPropertyValue(name).trim()) ?? [167, 139, 250];
   const [light, second] = [token('--purple'), token('--cyan')];
   // Full colours are too heavy for a mist on the light theme
-  const pale = document.documentElement.dataset.theme === 'light' ? 0.38 : 0;
+  const pale = document.documentElement.dataset.theme === 'light' ? 0.2 : 0;
   const misty = ([r, g, b]: Rgb): Rgb => [mix(r, 255, pale), mix(g, 255, pale), mix(b, 255, pale)];
   const known = new Map<string, Rgb | null>();
   const colorOf = (value: string) => {
@@ -294,19 +305,25 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
     color: new Uint8Array(count * 3),
   };
   // What passes first makes what clears first
-  starts.forEach(({ birth, across }, index) => {
-    const { index: place, row, column, color } = filled[Math.floor((index / count) * filled.length)];
-    const x = corner.x + (column + Math.random()) * width;
-    const y = corner.y + (row + Math.random()) * height;
+  starts.forEach((_, index) => {
+    // Sand follows the first grain of its clump, a few px beside it
+    const leader = isSand(index) ? index - (index % CLUMP) : index;
+    const { birth, across } = starts[leader];
+    const { index: place, row, column, color } = filled[Math.floor((leader / count) * filled.length)];
+    const beside = isSand(index) ? Math.random() * 7 : 0;
+    const angle = Math.random() * Math.PI * 2;
+    const x = corner.x + (column + Math.random()) * width + Math.cos(angle) * beside;
+    const y = corner.y + (row + Math.random()) * height + Math.sin(angle) * beside;
     const open = opens[place];
-    grains.fromX[index] = vertical ? (formation.level ? x : across) : beamAt;
-    grains.fromY[index] = vertical ? beamAt : formation.level ? y : across;
+    grains.fromX[index] = vertical ? (formation.level ? x : across + Math.cos(angle) * beside) : beamAt + Math.cos(angle) * beside;
+    grains.fromY[index] = vertical ? beamAt + Math.sin(angle) * beside : formation.level ? y : across + Math.sin(angle) * beside;
     grains.toX[index] = x;
     grains.toY[index] = y;
     grains.birth[index] = birth;
-    grains.dock[index] = Math.min(birth + FLIGHT[0] + Math.random() * FLIGHT[1], open - 0.01);
+    grains.dock[index] =
+      leader === index ? Math.min(birth + FLIGHT[0] + Math.random() * FLIGHT[1], open - 0.01) : grains.dock[leader];
     grains.open[index] = open;
-    grains.phase[index] = Math.random() * Math.PI * 2;
+    grains.phase[index] = leader === index ? Math.random() * Math.PI * 2 : grains.phase[leader];
     grains.color.set(misty(color ?? light), index * 3);
   });
   return {
@@ -348,11 +365,11 @@ function spread(from: Float32Array, to: Float32Array, width: number, height: num
   }
 }
 
-/** Mixes a colour into a pixel; `amount` is 0 to 255. */
+/** Mixes a colour into a pixel; an `amount` of 255 covers it. */
 function dab(data: Uint8ClampedArray, at: number, r: number, g: number, b: number, amount: number) {
   if (amount < 1) return;
   const alpha = Math.min(255, data[at + 3] + amount);
-  const share = amount / alpha;
+  const share = Math.min(1, amount / alpha);
   data[at] += (r - data[at]) * share;
   data[at + 1] += (g - data[at + 1]) * share;
   data[at + 2] += (b - data[at + 2]) * share;
@@ -397,14 +414,20 @@ export function drawMist(context: CanvasRenderingContext2D, build: Build, progre
     const top = Math.floor(y);
     if (left < 0 || top < 0 || left >= width - 1 || top >= height - 1) continue;
     const tint = age * age;
-    const r = mix(light[0], color[index * 3], tint);
-    const g = mix(light[1], color[index * 3 + 1], tint);
-    const b = mix(light[2], color[index * 3 + 2], tint);
+    const sand = isSand(index);
+    // Grains of sand catch the light differently: from a darker one to a nearly white one
+    const shine = sand ? ((index * 7) % 11) / 10 : 0.36;
+    const white = Math.max(0, shine - 0.36) * 0.85;
+    const shade = 0.72 + Math.min(shine, 0.36) * 0.78;
+    const r = mix(mix(light[0], color[index * 3], tint) * shade, 255, white);
+    const g = mix(mix(light[1], color[index * 3 + 1], tint) * shade, 255, white);
+    const b = mix(mix(light[2], color[index * 3 + 2], tint) * shade, 255, white);
     const strength = Math.min(1, age * 8) * (1 - gone);
     // Over the four pixels it touches, or it would jump from one to the next
     const partX = x - left;
     const partY = y - top;
-    const amount = strength * (125 + 75 * Math.sin(turn * 3));
+    // More than a pixel can hold makes the middle of a grain of sand solid
+    const amount = strength * (sand ? 520 : 140 + 75 * Math.sin(turn * 3));
     const at = (top * width + left) * 4;
     dab(data, at, r, g, b, amount * (1 - partX) * (1 - partY));
     dab(data, at + 4, r, g, b, amount * partX * (1 - partY));
@@ -435,7 +458,7 @@ export function drawMist(context: CanvasRenderingContext2D, build: Build, progre
     const x = (at / 4) % across;
     const y = Math.floor(at / 4 / across);
     const patch = Math.sin(x * 0.17 + time * 0.7 + Math.sin(y * 0.23 - time * 0.4) * 1.6) * Math.cos(y * 0.21 + time * 0.5 + x * 0.05);
-    fog[at + 3] = (125 + 55 * patch) * (1 - Math.exp(-amount * 0.22));
+    fog[at + 3] = (185 + 50 * patch) * (1 - Math.exp(-amount * 0.3));
   }
   haze.context.putImageData(haze.image, 0, 0);
   dust.context.putImageData(dust.image, 0, 0);

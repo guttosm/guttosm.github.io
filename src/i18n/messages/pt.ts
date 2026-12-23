@@ -44,14 +44,16 @@ export const pt: Messages = {
     ],
     delivery: {
       title: 'Como eu entrego',
-      lead: 'Um push inicia o GitHub Actions, o Terraform provisiona a AWS e um canary leva a versão ao EKS.',
+      lead: 'Um merge na main inicia o GitHub Actions, que executa tudo: workflows Go compartilhados testam e constroem o serviço, o Terraform provisiona a AWS e um canary leva a versão ao EKS. O Datadog observa tudo.',
       steps: {
         push: { title: 'git push', text: 'Merge na main' },
+        actions: { title: 'GitHub Actions', text: 'Executa tudo' },
         terraform: { title: 'Terraform', text: 'Provisiona a AWS' },
-        test: { title: 'GitHub Actions', text: 'Lint e testes' },
+        test: { title: 'go-workflows', text: 'Lint, testes, e2e' },
         image: { title: 'Imagem Docker', text: 'Build e push' },
-        canary: { title: 'Canary', text: '20% → 60% → 100%' },
+        canary: { title: 'Helm canary', text: '20% → 60% → 100%' },
         live: { title: 'No ar no EKS', text: 'Todo o tráfego' },
+        datadog: { title: 'Datadog', text: 'Observa cada versão e tudo o que está rodando' },
       },
       architecture: {
         cloud: 'AWS',
@@ -65,7 +67,7 @@ export const pt: Messages = {
         test: {
           title: 'Verificações',
           rows: [
-            { title: 'Lint', text: 'Sem problemas' },
+            { title: 'Lint e build', text: 'Formatação e mocks também' },
             { title: 'Testes unitários', text: 'Aprovados' },
             { title: 'Testes de integração', text: 'Aprovados' },
             { title: 'Testes end-to-end', text: 'Aprovados' },
@@ -77,7 +79,7 @@ export const pt: Messages = {
             { title: 'Binário Go', text: 'Linkado estaticamente' },
             { title: 'Imagem mínima', text: 'Sem shell e sem root' },
             { title: 'Tag com o commit', text: 'sha-3f9c2ab' },
-            { title: 'Enviada ao registry', text: 'Fixada por digest' },
+            { title: 'Enviada ao registry', text: 'Fixada por digest, com SBOM' },
           ],
         },
         canary: {
@@ -87,6 +89,15 @@ export const pt: Messages = {
             { title: 'Análise no Datadog', text: 'Taxa de erros e latência saudáveis' },
             { title: 'Canary em 60%', text: 'Analisado novamente' },
             { title: '100% promovido', text: 'Uma falha reverteria a versão' },
+          ],
+        },
+        datadog: {
+          title: 'Observado pelo Datadog',
+          rows: [
+            { title: 'Cada deploy', text: 'Registrado com versão e commit' },
+            { title: 'Traces, logs e métricas', text: 'Da API ao banco de dados' },
+            { title: 'SLOs e monitores', text: 'Alertam quando o error budget é consumido' },
+            { title: 'Login sintético', text: 'Um usuário de teste verifica o serviço' },
           ],
         },
       },

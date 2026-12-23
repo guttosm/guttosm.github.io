@@ -2,27 +2,32 @@
 // Titles and results are translated in src/i18n/messages, keyed by the ids below.
 
 /** Steps that turn a file into something running, in the order the showcase plays them. */
-export const TRANSFORM_IDS = ['terraform', 'test', 'image', 'canary'] as const;
+export const TRANSFORM_IDS = ['terraform', 'test', 'image', 'canary', 'datadog'] as const;
 export type TransformId = (typeof TRANSFORM_IDS)[number];
 
-export const STEP_IDS = ['push', ...TRANSFORM_IDS, 'live'] as const;
+export const STEP_IDS = ['push', 'actions', 'terraform', 'test', 'image', 'canary', 'live', 'datadog'] as const;
 export type StepId = (typeof STEP_IDS)[number];
 
-/** Terraform and the tests both start from the push; the canary needs the cluster and the image. */
+/** GitHub Actions starts Terraform and the shared Go workflow; the canary needs the cluster and the image. */
 export const EDGES: readonly (readonly [StepId, StepId])[] = [
-  ['push', 'terraform'],
-  ['push', 'test'],
+  ['push', 'actions'],
+  ['actions', 'terraform'],
+  ['actions', 'test'],
   ['test', 'image'],
   ['terraform', 'canary'],
   ['image', 'canary'],
   ['canary', 'live'],
 ];
 
-/** The logo of each step, from public/technology-icons. */
-export const STEP_LOGOS: Record<StepId, string | null> = {
+/** Datadog gets its monitors from Terraform, judges the canary and watches what is live. */
+export const WATCHED: readonly StepId[] = ['terraform', 'canary', 'live'];
+
+/** The logo of each step, from public/technology-icons. Datadog has its own mark. */
+export const STEP_LOGOS: Record<Exclude<StepId, 'datadog'>, string | null> = {
   push: null,
+  actions: 'github-actions',
   terraform: 'terraform',
-  test: 'github-actions',
+  test: 'go',
   image: 'docker',
   canary: 'kubernetes',
   live: 'eks',
@@ -49,10 +54,10 @@ export const SOURCES: Record<TransformId, { file: string; code: readonly string[
       '  push:',
       '    branches: [main]',
       'jobs:',
-      '  lint:        make lint',
-      '  unit:        make test-unit',
-      '  integration: make test-int',
-      '  e2e:         make test-e2e',
+      '  pipeline:',
+      '    uses: guttosm/go-workflows/',
+      '      .github/workflows/',
+      '      go-app.yml@v2',
     ],
   },
   image: {
@@ -79,6 +84,18 @@ export const SOURCES: Record<TransformId, { file: string; code: readonly string[
       '      - analysis: datadog',
       '      - setWeight: 60',
       '      - analysis: datadog',
+    ],
+  },
+  datadog: {
+    file: 'datadog.tf',
+    code: [
+      '# datadog_*',
+      'dashboard       "service" { ... }',
+      'monitor         "service" { ... }',
+      'slo             "availability" { ... }',
+      'synthetics_test "login" { ... }',
+      'logs_pipeline   "service" { ... }',
+      'aws_integration "account" { ... }',
     ],
   },
 };

@@ -1,0 +1,4 @@
+:root[data-theme='light'] .datadog-3d[data-for='dark'],
+:root:not([data-theme='light']) .datadog-3d[data-for='light'] {
+  display: none;
+}
