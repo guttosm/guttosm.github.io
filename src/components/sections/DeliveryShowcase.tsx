@@ -15,10 +15,10 @@ const DURATION: Record<StepId, number> = {
   live: 3200,
 };
 
-/** Infrastructure is stacked, tests bubble up, an image is made of layers and a canary takes over in waves. */
+/** Infrastructure settles from the ground up, tests swirl, an image is made of layers and a canary takes over in waves. */
 const FORMATION: Record<TransformId, FormationName> = {
-  terraform: 'blocks',
-  test: 'bubbles',
+  terraform: 'settle',
+  test: 'swirl',
   image: 'layers',
   canary: 'waves',
 };
