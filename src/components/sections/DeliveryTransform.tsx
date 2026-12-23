@@ -5,12 +5,12 @@ import { accentAt } from '../../utils/accent';
 import { Icon } from '../ui/Icon';
 import { ArchitecturePicture } from './ArchitecturePicture';
 import {
-  clamp, drawPieces, FORM_AT, planBuild, REVEAL, SCAN_START, scanAt, smooth, type FormationName,
+  clamp, drawMist, FORM_AT, planBuild, REVEAL, SCAN_START, scanAt, smooth, type FormationName,
 } from './deliveryParticles';
 import { TestFlask } from './TestFlask';
 
 /*
- * A file slides into a beam of light, and its pieces build what the step produced. Everything on screen is a
+ * A file slides into a beam of light and turns into a mist, which forms what the step produced. Everything on screen is a
  * function of one progress value (0 to 1), so pausing, jumping and resizing need no extra state.
  */
 
@@ -30,7 +30,7 @@ interface DeliveryTransformProps {
   mode: TransformMode;
   running: boolean;
   duration: number;
-  /** How the pieces of the file build the result */
+  /** How the mist forms the result */
   formation: FormationName;
   onComplete: () => void;
 }
@@ -55,7 +55,7 @@ export function DeliveryTransform({
   const elapsed = useRef(0);
   const completeRef = useRef(onComplete);
   const [shown, setShown] = useState(finished ? ROWS : 0);
-  // The result starts to show, piece by piece
+  // The result starts to show through the mist
   const [formed, setFormed] = useState(finished);
   const source = SOURCES[id];
 
@@ -117,14 +117,13 @@ export function DeliveryTransform({
       setShown(REVEAL.filter((at) => progress >= at).length);
 
       if (!context) return;
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
-      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
+      // A mist needs no more than one pixel for each CSS pixel, and four times as many would cost frames
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
       }
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
-      if (build) drawPieces(context, build, progress);
+      if (build) drawMist(context, build, progress);
     };
 
     paint();
@@ -134,7 +133,7 @@ export function DeliveryTransform({
     };
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(remeasure);
     resize?.observe(stage);
-    // The pieces take their colours from the picture, once it is there
+    // The grains take their colours from the picture, once it is there
     output.addEventListener('load', remeasure, true);
 
     let frame = 0;

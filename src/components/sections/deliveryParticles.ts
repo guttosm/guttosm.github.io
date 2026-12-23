@@ -1,24 +1,30 @@
 /*
- * The file becomes its result. The result is cut into pieces: each one leaves the file as a grain of light when
- * the beam reaches it, grows on its way, and docks where it belongs. Once the whole file has passed, the pieces
- * open one after the other and the real component is seen through them. It is not clipped, which would redraw a
- * large picture on every frame: the canvas lies over it and covers whatever is not open yet.
- * How the pieces look, fly and open is the formation; every step of the pipeline has its own.
+ * The file becomes its result by way of a mist. It turns into thousands of fine grains as it passes the beam. They
+ * drift over on slow currents, take the colour of what they are going to be, and hang where it belongs. Once the
+ * whole file has passed, the mist clears and the real component is behind it. The component is not clipped, which
+ * would redraw a large picture on every frame: the canvas lies over it and hides whatever has not cleared yet.
+ * How the grains travel and in which order it clears is the formation; every step of the pipeline has its own.
  */
 
 /** Share of the step in which the file passes the beam. */
 export const SCAN_START = 0.08;
 export const SCAN_END = 0.46;
-/** From here the pieces open: never before the file is through. */
+/** From here the mist clears: never before the file is through. */
 export const FORM_AT = 0.48;
-const OPEN_SPAN = 0.18;
-const OPEN_TIME = 0.05;
+const OPEN_SPAN = 0.15;
+const OPEN_TIME = 0.08;
 const FORMED_AT = FORM_AT + OPEN_SPAN + OPEN_TIME;
 /** When the finished component checks off its four parts. */
 export const REVEAL = [0.73, 0.78, 0.83, 0.88] as const;
 
-const FLIGHT = 0.18;
-const COLOR_STEPS = 10;
+/** The shortest time a grain is on its way, and how much longer others take */
+const FLIGHT = [0.15, 0.17] as const;
+/** The result is read, and clears, in places of about this size in px */
+const PLACE = 5;
+const GRAINS = 20000;
+const GRAINS_PER_PLACE = 3;
+/** The haze around the grains is worked out on a coarse grid, with cells of this size in px */
+const HAZE = 8;
 
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const smooth = (value: number) => value * value * (3 - 2 * value);
@@ -44,82 +50,49 @@ function progressAt(scan: number) {
 }
 
 type Rgb = readonly [number, number, number];
-interface Point {
-  x: number;
-  y: number;
-}
-
-interface Piece extends Point {
-  row: number;
-  column: number;
-  birth: number;
-  dock: number;
-  open: number;
-  from: Point;
-  phase: number;
-  /** From the light of the beam to the colour of its place */
-  colors: readonly string[];
-}
-
 interface Formation {
-  /** Size of a piece */
-  cell: readonly [number, number];
-  shape: 'square' | 'circle' | 'diamond';
-  /** Which pieces come first, by their place in the result (0 to 1 each way) */
+  /** What clears first, by its place in the result (0 to 1 each way) */
   order: (x: number, y: number) => number;
-  /** Where a piece is on its way, and how far it is turned */
-  fly: (piece: Piece, age: number) => Point & { turn?: number };
-  /** When a piece opens (0 to 1), by its turn (0 to 1); evenly without it */
+  /** How far along a grain is, by its age (0 to 1) */
+  travel: (age: number) => number;
+  /** How far off the straight way it is, in px. `phase` is a random angle, `birth` when it left */
+  strayX?: (age: number, phase: number, birth: number) => number;
+  strayY?: (age: number, phase: number, birth: number) => number;
+  /** When a place clears (0 to 1), by its turn (0 to 1); evenly without it */
   pace?: (turn: number) => number;
   /** Leaves the beam level with its place, instead of from the code */
   level?: boolean;
 }
 
-const travel = ({ from, x, y }: Piece, amount: number) => ({ x: mix(from.x, x, amount), y: mix(from.y, y, amount) });
-
 const FORMATIONS = {
-  /** Blocks are thrown up, fall into place and stack from the ground */
-  blocks: {
-    cell: [14, 14],
-    shape: 'square',
+  /** Billows up, then settles from the ground up */
+  settle: {
     order: (x, y) => 1 - y + x * 0.25,
-    fly: (piece, age) => {
-      const at = travel(piece, smooth(age));
-      return { x: at.x, y: at.y - Math.sin(age * Math.PI) * (70 + piece.phase * 12), turn: (1 - age) ** 2 * (piece.phase - 3) };
-    },
+    travel: smooth,
+    strayY: (age, phase) => -Math.sin(age * Math.PI) * (40 + phase * 12),
   },
-  /** Bubbles drift over and swell until they run together */
-  bubbles: {
-    cell: [13, 13],
-    shape: 'circle',
+  /** Swirls over and clears from the bottom of the flask outwards */
+  swirl: {
     order: (x, y) => Math.hypot(x - 0.2, (y - 0.75) * 0.8),
-    fly: (piece, age) => {
-      const at = travel(piece, smooth(age));
-      const sway = Math.sin(age * Math.PI);
-      return { x: at.x + Math.cos(piece.phase + age * 5) * 16 * sway, y: at.y + Math.sin(piece.phase + age * 5) * 26 * sway };
-    },
+    travel: smooth,
+    strayX: (age, phase) => Math.cos(phase + age * 5) * 30 * Math.sin(age * Math.PI),
+    strayY: (age, phase) => Math.sin(phase + age * 5) * 44 * Math.sin(age * Math.PI),
   },
-  /** Bars slide out of the beam, one layer under the other, as an image is built */
+  /** Rolls out of the beam in banks, one under the other, as an image is built in layers */
   layers: {
-    cell: [46, 11],
-    shape: 'square',
     level: true,
     order: (x, y) => Math.floor(y * 7) / 7 + (1 - x) * 0.12,
-    fly: (piece, age) => travel(piece, easeOut(age)),
+    travel: easeOut,
   },
-  /** Diamonds stream over in a ribbon and take over in three waves, as a canary does: 20%, 60%, then everything */
+  /** Streams over in a ribbon and clears in three waves, as a canary takes over: 20%, 60%, then everything */
   waves: {
-    cell: [13, 13],
-    shape: 'diamond',
     order: (x, y) => x + Math.sin(y * Math.PI * 2) * 0.07,
     pace: (turn) => {
       if (turn < 0.2) return turn;
       return turn < 0.6 ? 0.36 + (turn - 0.2) * 0.6 : 0.76 + (turn - 0.6) * 0.6;
     },
-    fly: (piece, age) => {
-      const at = travel(piece, smooth(age));
-      return { x: at.x, y: at.y + Math.sin(age * Math.PI * 2 + piece.birth * 12) * Math.sin(age * Math.PI) * 58 };
-    },
+    travel: smooth,
+    strayY: (age, _, birth) => Math.sin(age * Math.PI * 2 + birth * 12) * Math.sin(age * Math.PI) * 58,
   },
 } satisfies Record<string, Formation>;
 
@@ -139,8 +112,6 @@ function toRgb(color: string): Rgb | null {
 
 /** Parts that only light up once the result is there. */
 const LATER = 'defs, clipPath, .flask-level, .flask-light, .flask-fumes, .flask-shadow';
-/** Where a place is tested against a large shape: the middle, then near its corners */
-const CORNERS = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]] as const;
 const SHAPES = 'path, rect, circle, ellipse, polyline';
 
 interface Stage {
@@ -151,34 +122,76 @@ interface Stage {
   vertical: boolean;
 }
 
+/** One entry per grain in each list. */
+interface Grains {
+  count: number;
+  /** Where it leaves the beam and where it belongs */
+  fromX: Float32Array;
+  fromY: Float32Array;
+  toX: Float32Array;
+  toY: Float32Array;
+  birth: Float32Array;
+  dock: Float32Array;
+  open: Float32Array;
+  phase: Float32Array;
+  /** Red, green and blue of its place */
+  color: Uint8Array;
+}
+
+/** A canvas that is written pixel by pixel. */
+interface Layer {
+  canvas: HTMLCanvasElement;
+  context: CanvasRenderingContext2D;
+  image: ImageData;
+}
+
 export interface Build {
   formation: Formation;
-  /** Row by row, so open neighbours can be joined */
-  pieces: readonly Piece[];
+  grains: Grains;
+  /** The light of the beam, the colour every grain starts with */
+  light: Rgb;
+  /** When each place of the result clears, row by row */
+  opens: Float32Array;
+  /** One pixel for each place: how far it has cleared */
+  mask: Layer;
+  /** One pixel for each CSS pixel of the stage */
+  dust: Layer;
+  haze: Layer;
+  /** Red, green, blue and amount for each pixel of the haze, and a second list to blur it into */
+  grids: readonly [Float32Array, Float32Array];
   /** The box of the result, and the background that hides it */
   cover: { x: number; y: number; width: number; height: number; color: string };
 }
 
-/** Reads the file and the hidden result off the page, and plans the way of every piece. */
-export function planBuild(name: FormationName, { stage, card, beam, output, vertical }: Stage): Build {
+function createLayer(width: number, height: number): Layer | undefined {
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, width), height: Math.max(1, height) });
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  return context ? { canvas, context, image: context.createImageData(canvas.width, canvas.height) } : undefined;
+}
+
+/** Reads the file and the hidden result off the page, and plans the way of every grain. */
+export function planBuild(name: FormationName, { stage, card, beam, output, vertical }: Stage): Build | undefined {
   const formation: Formation = FORMATIONS[name];
   const origin = stage.getBoundingClientRect();
   const area = output.getBoundingClientRect();
   const corner = { x: area.left - origin.left, y: area.top - origin.top };
-  const columns = Math.max(1, Math.round(area.width / formation.cell[0]));
-  const rows = Math.max(1, Math.round(area.height / formation.cell[1]));
+  const columns = Math.max(1, Math.round(area.width / PLACE));
+  const rows = Math.max(1, Math.round(area.height / PLACE));
   const width = area.width / columns;
   const height = area.height / rows;
   const theme = getComputedStyle(stage);
   const token = (name: string): Rgb => toRgb(theme.getPropertyValue(name).trim()) ?? [167, 139, 250];
   const [light, second] = [token('--purple'), token('--cyan')];
+  // Full colours are too heavy for a mist on the light theme
+  const pale = document.documentElement.dataset.theme === 'light' ? 0.38 : 0;
+  const misty = ([r, g, b]: Rgb): Rgb => [mix(r, 255, pale), mix(g, 255, pale), mix(b, 255, pale)];
   const known = new Map<string, Rgb | null>();
   const colorOf = (value: string) => {
     if (!known.has(value)) known.set(value, toRgb(value));
     return known.get(value) ?? null;
   };
 
-  // The colour of every piece is that of what it turns into; places without one stay empty
+  // Grains have the colour of what they turn into; places without one stay empty
   const places: (Rgb | undefined)[] = Array(columns * rows);
   const cover = (box: DOMRect, color: Rgb, inside?: (x: number, y: number) => boolean) => {
     const left = Math.max(0, Math.floor((box.left - area.left - 1) / width));
@@ -188,7 +201,7 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
     for (let row = top; row <= bottom; row++) {
       for (let column = left; column <= right; column++) {
         const [x, y] = [area.left + column * width, area.top + row * height];
-        if (inside && !CORNERS.some(([across, down]) => inside(x + across * width, y + down * height))) continue;
+        if (inside && !inside(x + width / 2, y + height / 2)) continue;
         places[row * columns + column] = color;
       }
     }
@@ -227,25 +240,28 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
     const matrix = shape.getScreenCTM()?.inverse();
     if (matrix) cover(box, color, (x, y) => shape.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix)));
   }
-  const range = document.createRange();
-  const text = token(picture ? '--muted' : '--fg');
-  for (const line of output.querySelectorAll('.delivery-row strong, .delivery-result-title, .architecture-names span')) {
-    range.selectNodeContents(line);
-    cover(range.getBoundingClientRect(), text);
-  }
+  // Every place has its turn to clear, also the empty ones
+  const slots = Array.from(places, (color, index) => {
+    const row = Math.floor(index / columns);
+    const column = index % columns;
+    const order = formation.order((column + 0.5) / columns, (row + 0.5) / rows) + Math.random() * 0.1;
+    return { index, row, column, order, color };
+  }).sort((a, b) => a.order - b.order);
+  const opens = new Float32Array(slots.length);
+  slots.forEach(({ index }, position) => {
+    const turn = position / slots.length;
+    opens[index] = FORM_AT + (formation.pace?.(turn) ?? turn) * OPEN_SPAN;
+  });
+  const filled = slots.filter(({ color }) => color);
 
-  const slots = places
-    .flatMap((color, index) => {
-      if (!color) return [];
-      const row = Math.floor(index / columns);
-      const column = index % columns;
-      const order = formation.order((column + 0.5) / columns, (row + 0.5) / rows) + Math.random() * 0.12;
-      return [{ row, column, order, color }];
-    })
-    .sort((a, b) => a.order - b.order);
+  const mask = createLayer(columns, rows);
+  const dust = createLayer(stage.clientWidth, stage.clientHeight);
+  const haze = createLayer(Math.ceil(stage.clientWidth / HAZE) + 1, Math.ceil(stage.clientHeight / HAZE) + 1);
+  if (!mask || !dust || !haze) return undefined;
 
-  // Pieces leave from the words of the file, some from the card around them
+  // Grains leave from the words of the file, some from the card around them
   const cardBox = card.getBoundingClientRect();
+  const range = document.createRange();
   const code = card.querySelector('pre')?.firstChild;
   const words = code
     ? Array.from((code.textContent ?? '').matchAll(/\S+/g), (word) => {
@@ -255,122 +271,175 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
       })
     : [];
   const beamAt = vertical ? beam.offsetTop : beam.offsetLeft;
-  const starts = slots
-    .map((_, index) => {
-      const box = index % 3 && words.length ? words[Math.floor(Math.random() * words.length)] : cardBox;
-      const x = box.left + Math.random() * box.width;
-      const y = box.top + Math.random() * box.height;
-      const offset = vertical ? (y - cardBox.top) / cardBox.height : (x - cardBox.left) / cardBox.width;
-      return {
-        birth: progressAt(1 - clamp(offset)),
-        from: vertical ? { x: x - origin.left, y: beamAt } : { x: beamAt, y: y - origin.top },
-      };
-    })
-    .sort((a, b) => a.birth - b.birth);
+  const count = filled.length ? Math.min(GRAINS, filled.length * GRAINS_PER_PLACE) : 0;
+  const starts = Array.from({ length: count }, (_, index) => {
+    const box = index % 3 && words.length ? words[Math.floor(Math.random() * words.length)] : cardBox;
+    const x = box.left + Math.random() * box.width;
+    const y = box.top + Math.random() * box.height;
+    const offset = vertical ? (y - cardBox.top) / cardBox.height : (x - cardBox.left) / cardBox.width;
+    return { birth: progressAt(1 - clamp(offset)), across: vertical ? x - origin.left : y - origin.top };
+  }).sort((a, b) => a.birth - b.birth);
 
-  // What passes first makes what is built first
-  const pieces = slots.map(({ row, column, color }, index): Piece => {
-    const { birth, from } = starts[index];
-    const turn = index / slots.length;
-    const open = FORM_AT + (formation.pace?.(turn) ?? turn) * OPEN_SPAN;
-    const place = { x: corner.x + (column + 0.5) * width, y: corner.y + (row + 0.5) * height };
-    return {
-      ...place,
-      row,
-      column,
-      birth,
-      open,
-      dock: Math.min(birth + FLIGHT, open - 0.01),
-      from: formation.level ? (vertical ? { x: place.x, y: beamAt } : { x: beamAt, y: place.y }) : from,
-      phase: Math.random() * Math.PI * 2,
-      colors: Array.from({ length: COLOR_STEPS + 1 }, (_, step) => {
-        const [r, g, b] = [0, 1, 2].map((channel) => Math.round(mix(light[channel], color[channel], step / COLOR_STEPS)));
-        return `rgb(${r} ${g} ${b})`;
-      }),
-    };
+  const list = () => new Float32Array(count);
+  const grains: Grains = {
+    count,
+    fromX: list(),
+    fromY: list(),
+    toX: list(),
+    toY: list(),
+    birth: list(),
+    dock: list(),
+    open: list(),
+    phase: list(),
+    color: new Uint8Array(count * 3),
+  };
+  // What passes first makes what clears first
+  starts.forEach(({ birth, across }, index) => {
+    const { index: place, row, column, color } = filled[Math.floor((index / count) * filled.length)];
+    const x = corner.x + (column + Math.random()) * width;
+    const y = corner.y + (row + Math.random()) * height;
+    const open = opens[place];
+    grains.fromX[index] = vertical ? (formation.level ? x : across) : beamAt;
+    grains.fromY[index] = vertical ? beamAt : formation.level ? y : across;
+    grains.toX[index] = x;
+    grains.toY[index] = y;
+    grains.birth[index] = birth;
+    grains.dock[index] = Math.min(birth + FLIGHT[0] + Math.random() * FLIGHT[1], open - 0.01);
+    grains.open[index] = open;
+    grains.phase[index] = Math.random() * Math.PI * 2;
+    grains.color.set(misty(color ?? light), index * 3);
   });
-  pieces.sort((a, b) => a.row - b.row || a.column - b.column);
   return {
-    formation: { ...formation, cell: [width, height] },
-    pieces,
+    formation,
+    grains,
+    light: misty(light),
+    opens,
+    mask,
+    dust,
+    haze,
+    grids: [new Float32Array(haze.image.data.length), new Float32Array(haze.image.data.length)],
     cover: { ...corner, width: area.width, height: area.height, color: theme.backgroundColor },
   };
 }
 
-/** Hides the result, but for the places that are open. */
-function drawCover(context: CanvasRenderingContext2D, { formation, pieces, cover }: Build, progress: number) {
-  const [width, height] = formation.cell;
-  // What no piece stands for, such as thin lines, fades in with the last pieces instead of appearing at once
-  context.globalAlpha = 1 - smooth(clamp((progress - FORM_AT - OPEN_SPAN) / OPEN_TIME));
+/** Hides the result, but for the places that have cleared. */
+function drawCover(context: CanvasRenderingContext2D, { opens, mask, cover }: Build, progress: number) {
+  const { data } = mask.image;
+  for (let index = 0; index < opens.length; index++) {
+    data[index * 4 + 3] = 255 * smooth(clamp((progress - opens[index]) / OPEN_TIME));
+  }
+  mask.context.putImageData(mask.image, 0, 0);
   context.fillStyle = cover.color;
   context.fillRect(cover.x - 1, cover.y - 1, cover.width + 2, cover.height + 2);
-  context.globalAlpha = 1;
+  // Enlarged, the pixels of the mask run into each other, so there are no edges
   context.globalCompositeOperation = 'destination-out';
-  context.beginPath();
-  for (const { x, y, open } of pieces) {
-    const opened = easeOut(clamp((progress - open) / OPEN_TIME));
-    if (opened <= 0) continue;
-    if (formation.shape === 'diamond' && opened < 1) {
-      // Reaches the corners of its place when it is twice as large
-      const [w, h] = [width * opened, height * opened];
-      context.moveTo(x, y - h);
-      context.lineTo(x + w, y);
-      context.lineTo(x, y + h);
-      context.lineTo(x - w, y);
-      context.closePath();
-    } else if (formation.shape === 'circle' && opened < 1) {
-      const radius = opened * Math.hypot(width, height) * 0.52;
-      context.moveTo(x + radius, y);
-      context.arc(x, y, radius, 0, Math.PI * 2);
-    } else {
-      // A little over the edge, or seams show between open places
-      const [w, h] = [width * opened + 1, height * opened + 1];
-      context.rect(x - w / 2, y - h / 2, w, h);
-    }
-  }
-  context.fill();
+  context.imageSmoothingEnabled = true;
+  context.drawImage(mask.canvas, cover.x - 1, cover.y - 1, cover.width + 2, cover.height + 2);
   context.globalCompositeOperation = 'source-over';
 }
 
-export function drawPieces(context: CanvasRenderingContext2D, build: Build, progress: number) {
-  const { formation, pieces } = build;
-  const [width, height] = formation.cell;
-  if (progress >= FORM_AT && progress < FORMED_AT) drawCover(context, build, progress);
-  for (const piece of pieces) {
-    const opened = clamp((progress - piece.open) / OPEN_TIME);
-    if (progress <= piece.birth || opened >= 1) continue;
-    const age = clamp((progress - piece.birth) / (piece.dock - piece.birth));
-    const { x, y, turn = 0 } = age < 1 ? formation.fly(piece, age) : { x: piece.x, y: piece.y };
-    // A grain at the beam, a piece of the component where it docks
-    const size = mix(0.2, 0.86, age * age) * (1 + 0.25 * Math.sin(opened * Math.PI));
-    context.globalAlpha = clamp(age * 10) * (1 - opened);
-    context.fillStyle = piece.colors[Math.round(age * COLOR_STEPS)];
-    if (formation.shape === 'diamond') {
-      const [w, h] = [Math.max(1.4, (width / 2) * size * 1.1), Math.max(1.4, (height / 2) * size * 1.1)];
-      context.beginPath();
-      context.moveTo(x, y - h);
-      context.lineTo(x + w, y);
-      context.lineTo(x, y + h);
-      context.lineTo(x - w, y);
-      context.fill();
-      continue;
-    }
-    if (formation.shape === 'circle') {
-      context.beginPath();
-      context.arc(x, y, (Math.min(width, height) / 2) * size, 0, Math.PI * 2);
-      context.fill();
-      continue;
-    }
-    const [w, h] = [Math.max(2, width * size), Math.max(2, height * size)];
-    if (turn) {
-      context.save();
-      context.translate(x, y);
-      context.rotate(turn);
-      context.fillRect(-w / 2, -h / 2, w, h);
-      context.restore();
-    } else {
-      context.fillRect(x - w / 2, y - h / 2, w, h);
-    }
+/** Spreads a coarse grid of [red, green, blue, amount] over its neighbours, along one direction. */
+function spread(from: Float32Array, to: Float32Array, width: number, height: number, step: number) {
+  const last = width * height * 4;
+  for (let index = 0; index < last; index++) {
+    const before = index - step >= 0 ? from[index - step] : 0;
+    const after = index + step < last ? from[index + step] : 0;
+    to[index] = before * 0.27 + from[index] * 0.46 + after * 0.27;
   }
-  context.globalAlpha = 1;
+}
+
+/** Mixes a colour into a pixel; `amount` is 0 to 255. */
+function dab(data: Uint8ClampedArray, at: number, r: number, g: number, b: number, amount: number) {
+  if (amount < 1) return;
+  const alpha = Math.min(255, data[at + 3] + amount);
+  const share = amount / alpha;
+  data[at] += (r - data[at]) * share;
+  data[at + 1] += (g - data[at + 1]) * share;
+  data[at + 2] += (b - data[at + 2]) * share;
+  data[at + 3] = alpha;
+}
+
+export function drawMist(context: CanvasRenderingContext2D, build: Build, progress: number) {
+  if (progress >= FORMED_AT) return;
+  if (progress >= FORM_AT) drawCover(context, build, progress);
+  const { formation, grains, light, dust, haze } = build;
+  const { fromX, fromY, toX, toY, birth, dock, open, phase, color } = grains;
+  const { width, height, data } = dust.image;
+  const [across, down] = [haze.image.width, haze.image.height];
+  let [grid, other] = build.grids;
+  grid.fill(0);
+  data.fill(0);
+  const time = progress * 14;
+
+  for (let index = 0; index < grains.count; index++) {
+    if (progress <= birth[index]) continue;
+    const opened = (progress - open[index]) / OPEN_TIME;
+    if (opened >= 1) continue;
+    const gone = Math.max(0, opened);
+    const age = clamp((progress - birth[index]) / (dock[index] - birth[index]));
+    const turn = phase[index];
+    const along = formation.travel(age);
+    let x = mix(fromX[index], toX[index], along);
+    let y = mix(fromY[index], toY[index], along);
+    if (age < 1) {
+      x += formation.strayX?.(age, turn, birth[index]) ?? 0;
+      y += formation.strayY?.(age, turn, birth[index]) ?? 0;
+    }
+    // Currents carry neighbours the same way, which makes wisps. They calm down where the grain belongs
+    const loose = 4 * age * (1 - age) + 0.32 + gone * 0.7;
+    const atX = x;
+    const atY = y;
+    x += (Math.sin(atY * 0.021 + time + Math.sin(atX * 0.013 - time * 0.6) * 1.8) * 20 + Math.cos(turn * 7) * 13) * loose;
+    y += (Math.cos(atX * 0.017 - time * 0.8 + Math.sin(atY * 0.015 + time * 0.5) * 1.8) * 20 + Math.sin(turn * 5) * 13) * loose;
+    y -= gone * gone * 16;
+
+    const left = Math.floor(x);
+    const top = Math.floor(y);
+    if (left < 0 || top < 0 || left >= width - 1 || top >= height - 1) continue;
+    const tint = age * age;
+    const r = mix(light[0], color[index * 3], tint);
+    const g = mix(light[1], color[index * 3 + 1], tint);
+    const b = mix(light[2], color[index * 3 + 2], tint);
+    const strength = Math.min(1, age * 8) * (1 - gone);
+    // Over the four pixels it touches, or it would jump from one to the next
+    const partX = x - left;
+    const partY = y - top;
+    const amount = strength * (125 + 75 * Math.sin(turn * 3));
+    const at = (top * width + left) * 4;
+    dab(data, at, r, g, b, amount * (1 - partX) * (1 - partY));
+    dab(data, at + 4, r, g, b, amount * partX * (1 - partY));
+    dab(data, at + width * 4, r, g, b, amount * (1 - partX) * partY);
+    dab(data, at + width * 4 + 4, r, g, b, amount * partX * partY);
+    const cell = (Math.round(y / HAZE) * across + Math.round(x / HAZE)) * 4;
+    grid[cell] += r * strength;
+    grid[cell + 1] += g * strength;
+    grid[cell + 2] += b * strength;
+    grid[cell + 3] += strength;
+  }
+
+  for (const step of [4, across * 4, 4, across * 4, 4, across * 4]) {
+    spread(grid, other, across, down, step);
+    [grid, other] = [other, grid];
+  }
+  const fog = haze.image.data;
+  for (let at = 0; at < fog.length; at += 4) {
+    const amount = grid[at + 3];
+    if (amount < 0.01) {
+      fog[at + 3] = 0;
+      continue;
+    }
+    fog[at] = grid[at] / amount;
+    fog[at + 1] = grid[at + 1] / amount;
+    fog[at + 2] = grid[at + 2] / amount;
+    // Thicker in some places than in others, and that drifts too
+    const x = (at / 4) % across;
+    const y = Math.floor(at / 4 / across);
+    const patch = Math.sin(x * 0.17 + time * 0.7 + Math.sin(y * 0.23 - time * 0.4) * 1.6) * Math.cos(y * 0.21 + time * 0.5 + x * 0.05);
+    fog[at + 3] = (125 + 55 * patch) * (1 - Math.exp(-amount * 0.22));
+  }
+  haze.context.putImageData(haze.image, 0, 0);
+  dust.context.putImageData(dust.image, 0, 0);
+  context.imageSmoothingEnabled = true;
+  context.drawImage(haze.canvas, -HAZE / 2, -HAZE / 2, across * HAZE, down * HAZE);
+  context.drawImage(dust.canvas, 0, 0);
 }
