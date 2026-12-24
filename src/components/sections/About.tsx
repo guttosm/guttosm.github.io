@@ -1,7 +1,6 @@
 import { FOCUS_AREA_IDS, type FocusAreaId, type SkillName } from '../../data/profile';
 import { useI18n } from '../../i18n/useI18n';
 import { accentAt, type Accent } from '../../utils/accent';
-import { cx } from '../../utils/cx';
 import { BlurHighlight } from '../ui/BlurHighlight';
 import { CardWheel } from '../ui/CardWheel';
 import { Icon, type IconName } from '../ui/Icon';
@@ -34,10 +33,10 @@ export function About() {
     <Section id="about" className="about">
       <CardWheel
         aside={(front) => {
-          // The text marks the phrase whose card faces front, and takes its color
+          // The text marks the phrase whose card faces front
           const active = front === undefined ? undefined : FOCUS_AREA_IDS[front];
           return (
-            <div className={cx('card about-copy', active && `accent-${FOCUS_ACCENTS[active]}`)} data-linked={active && ''}>
+            <div className="about-copy">
               <SectionHeader section="about" title={copy.title} />
               <BlurHighlight className="about-lead" text={copy.lead} accents={FOCUS_ACCENTS} active={active} />
               {copy.body.map((paragraph) => (
