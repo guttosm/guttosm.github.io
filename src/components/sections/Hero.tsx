@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { ButtonLink, ButtonRouterLink } from '../ui/ButtonLink';
 import { Icon } from '../ui/Icon';
 import { Picture3D } from '../ui/Picture3D';
+import { VaporText } from '../ui/VaporText';
 import { HomeDashboard } from './HomeDashboard';
 import './Hero.css';
 
@@ -21,7 +22,9 @@ export function Hero() {
         <div className="hero-copy">
           <p className="eyebrow" data-reveal="">{hero.eyebrow}</p>
           <h1 id="hero-title" data-reveal="" data-reveal-style="blur">
-            {profile.firstName} <span className="text-highlight">{profile.lastName}</span>
+            <VaporText>
+              {profile.firstName} <span className="text-highlight">{profile.lastName}</span>
+            </VaporText>
           </h1>
           <p className="hero-intro" data-reveal="">{hero.intro}</p>
           <div className="button-row" data-reveal="">
