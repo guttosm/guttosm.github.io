@@ -44,7 +44,15 @@ export const en: Messages = {
   },
   about: {
     title: 'Secure systems, built to scale',
-    lead: "I work across backend development, identity, and cloud delivery. I like owning a service from its first design through production support.",
+    lead: [
+      'I work across ',
+      { id: 'backends', text: 'backend development' },
+      ', ',
+      { id: 'identity', text: 'identity' },
+      ', and ',
+      { id: 'cloud', text: 'cloud delivery' },
+      '. I like owning a service from its first design through production support.',
+    ],
     body: [
       'Away from the keyboard: behavioral economics, dog training, the gym and anime.',
     ],

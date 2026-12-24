@@ -11,8 +11,11 @@ export interface WheelCard {
 
 interface CardWheelProps {
   cards: readonly WheelCard[];
-  /** Shown beside the cards, and pinned with them while the wheel turns */
-  aside: ReactNode;
+  /**
+   * Shown beside the cards, and pinned with them while the wheel turns.
+   * A function gets the index of the card in front, or nothing while the cards are a plain list.
+   */
+  aside: ReactNode | ((front: number | undefined) => ReactNode);
   /** Degrees between neighbouring cards */
   step?: number;
   /** Roughly how many pixels separate neighbouring cards */
@@ -96,7 +99,7 @@ export function CardWheel({ cards, aside, step = 58, gap = 30, className }: Card
       style={{ '--cards': cards.length } as CSSProperties}
     >
       <div ref={stage} className="card-wheel__stage">
-        <div className="card-wheel__aside">{aside}</div>
+        <div className="card-wheel__aside">{typeof aside === 'function' ? aside(wheel ? active : undefined) : aside}</div>
         <div className="card-wheel__drum">
           <ul ref={list} className="card-wheel__list">
             {cards.map((card, index) => (

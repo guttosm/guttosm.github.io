@@ -44,7 +44,15 @@ export const pt: Messages = {
   },
   about: {
     title: 'Sistemas seguros, feitos para escalar',
-    lead: "Trabalho com desenvolvimento backend, identidade e entrega em nuvem. Gosto de acompanhar um serviço desde o primeiro desenho até o suporte em produção.",
+    lead: [
+      'Trabalho com ',
+      { id: 'backends', text: 'desenvolvimento backend' },
+      ', ',
+      { id: 'identity', text: 'identidade' },
+      ' e ',
+      { id: 'cloud', text: 'entrega em nuvem' },
+      '. Gosto de acompanhar um serviço desde o primeiro desenho até o suporte em produção.',
+    ],
     body: [
       'Longe do teclado: economia comportamental, adestramento de cães, academia e anime.',
     ],

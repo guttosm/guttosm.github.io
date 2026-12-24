@@ -60,6 +60,19 @@ describe('CardWheel', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
+  it('tells the text beside it which card is in front', () => {
+    const aside = (index: number | undefined) => <p>Front: {index === undefined ? 'none' : cards[index].id}</p>;
+    const { unmount } = render(<CardWheel cards={cards} aside={aside} />);
+    expect(screen.getByText('Front: none')).toBeInTheDocument();
+    unmount();
+
+    wideScreen();
+    render(<CardWheel cards={cards} aside={aside} />);
+    expect(screen.getByText('Front: one')).toBeInTheDocument();
+    scrollTo(1000);
+    expect(screen.getByText('Front: two')).toBeInTheDocument();
+  });
+
   it('returns the cards to a plain list when it stops being a wheel', () => {
     wideScreen();
     const { unmount } = show();

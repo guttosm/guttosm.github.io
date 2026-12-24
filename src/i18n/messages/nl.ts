@@ -44,7 +44,15 @@ export const nl: Messages = {
   },
   about: {
     title: 'Veilige systemen, gebouwd om te schalen',
-    lead: "Ik werk aan backendontwikkeling, identity en clouddelivery. Ik begeleid een service graag van het eerste ontwerp tot ondersteuning in productie.",
+    lead: [
+      'Ik werk aan ',
+      { id: 'backends', text: 'backendontwikkeling' },
+      ', ',
+      { id: 'identity', text: 'identity' },
+      ' en ',
+      { id: 'cloud', text: 'clouddelivery' },
+      '. Ik begeleid een service graag van het eerste ontwerp tot ondersteuning in productie.',
+    ],
     body: [
       'Buiten het werk: gedragseconomie, hondentraining, sporten en anime.',
     ],

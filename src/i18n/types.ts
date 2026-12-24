@@ -10,6 +10,9 @@ export interface Highlighted {
   after?: string;
 }
 
+/** Part of a sentence: plain text, or a key phrase to mark. The phrases sit where each language puts them. */
+export type Phrase<Id extends string> = string | { readonly id: Id; readonly text: string };
+
 export interface TitledText {
   title: string;
   text: string;
@@ -74,7 +77,8 @@ export interface Messages {
   };
   about: {
     title: string;
-    lead: string;
+    /** Names each focus area once; the page marks the one whose card is in front */
+    lead: readonly Phrase<FocusAreaId>[];
     body: readonly string[];
     /** The release animation: pipeline steps, and what each step's file turns into */
     delivery: {
