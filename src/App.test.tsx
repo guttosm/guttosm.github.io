@@ -100,6 +100,18 @@ describe('App', () => {
     expect(flow.getByRole('img', { name: /Route 53, ALB.*RDS/ })).toBeInTheDocument();
   });
 
+  it('shows sign-ins on a world map under the architecture, with every colour named', () => {
+    renderAt('/', 'pt');
+    const copy = dictionaries.pt.dashboard.identity;
+    const panel = within(screen.getByRole('region', { name: dictionaries.pt.about.focus.identity.title }));
+    expect(panel.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+    expect(panel.getByRole('img', { name: copy.mapLabel })).toBeInTheDocument();
+    expect(panel.getByText(/ilustração com tráfego simulado/)).toBeInTheDocument();
+    const legend = panel.getAllByRole('listitem').map((item) => item.textContent);
+    expect(legend).toEqual([...Object.values(copy.cities), copy.rejected]);
+    expect(panel.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('shows technologies as labeled icons without cluster dashboards', () => {
     const { container } = renderAt('/skills?lang=pt');
     const cards = container.querySelectorAll('.skill-card');

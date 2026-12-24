@@ -35,6 +35,12 @@ export const en: Messages = {
       telemetry: "Observability",
       signals: ["API traces","Consumer lag","Database latency"],
     },
+    identity: {
+      lead: "Sign-ins from many places reach one identity platform. At PicPay I worked on that layer: Okta integrations for single sign-on, multi-factor authentication and user lifecycle management. The map is an illustration with simulated traffic.",
+      mapLabel: 'World map. Sign-in requests travel from six cities to one identity platform.',
+      rejected: 'Rejected sign-in',
+      cities: { sf: 'San Francisco', sp: 'São Paulo', am: 'Amsterdam', mb: 'Mumbai', tk: 'Tokyo', sy: 'Sydney' },
+    },
   },
   about: {
     title: 'Secure systems, built to scale',

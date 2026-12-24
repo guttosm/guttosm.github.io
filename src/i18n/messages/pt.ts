@@ -35,6 +35,12 @@ export const pt: Messages = {
       telemetry: "Observabilidade",
       signals: ["Traces da API","Atraso do consumidor","Latência do banco"],
     },
+    identity: {
+      lead: "Logins de muitos lugares chegam a uma única plataforma de identidade. No PicPay, trabalhei nessa camada: integrações do Okta para autenticação única, autenticação multifator e gestão do ciclo de vida dos usuários. O mapa é uma ilustração com tráfego simulado.",
+      mapLabel: 'Mapa-múndi. Pedidos de login viajam de seis cidades até uma plataforma de identidade.',
+      rejected: 'Login recusado',
+      cities: { sf: 'São Francisco', sp: 'São Paulo', am: 'Amsterdã', mb: 'Mumbai', tk: 'Tóquio', sy: 'Sydney' },
+    },
   },
   about: {
     title: 'Sistemas seguros, feitos para escalar',

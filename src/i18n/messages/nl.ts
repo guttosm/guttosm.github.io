@@ -35,6 +35,12 @@ export const nl: Messages = {
       telemetry: "Observability",
       signals: ["API-traces","Consumerlag","Databaselatentie"],
     },
+    identity: {
+      lead: "Aanmeldingen vanaf veel plekken komen uit bij één identity-platform. Bij PicPay werkte ik aan die laag: Okta-integraties voor single sign-on, multifactorauthenticatie en het beheer van de gebruikerslevenscyclus. De kaart is een illustratie met gesimuleerd verkeer.",
+      mapLabel: 'Wereldkaart. Aanmeldverzoeken reizen van zes steden naar één identity-platform.',
+      rejected: 'Geweigerde aanmelding',
+      cities: { sf: 'San Francisco', sp: 'São Paulo', am: 'Amsterdam', mb: 'Mumbai', tk: 'Tokio', sy: 'Sydney' },
+    },
   },
   about: {
     title: 'Veilige systemen, gebouwd om te schalen',
