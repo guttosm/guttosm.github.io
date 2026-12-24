@@ -1,0 +1,137 @@
+/* Plain list: phones, short screens and reduced motion. The text sits beside a compact list of cards. */
+.card-wheel {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.card-wheel__stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 40px;
+}
+
+.card-wheel__aside {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.card-wheel__drum {
+  flex: 1 1 56%;
+  min-width: 0;
+}
+
+.card-wheel__list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.card-wheel__card {
+  position: relative;
+  border-radius: 12px;
+}
+
+.card-wheel__count,
+.card-wheel__rail {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .card-wheel__list {
+    grid-auto-rows: auto;
+  }
+}
+
+/* Wheel: the stage pins under the header while the page scrolls through the cards */
+.card-wheel[data-wheel] {
+  height: calc(100svh - var(--header-height) + (var(--cards) - 1) * 60svh);
+}
+
+.card-wheel[data-wheel] .card-wheel__stage {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.card-wheel[data-wheel] .card-wheel__drum {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  /* Cards fade out as they roll over the top and bottom */
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+
+.card-wheel[data-wheel] .card-wheel__list {
+  position: relative;
+  display: block;
+  height: 100%;
+  perspective: 1400px;
+}
+
+.card-wheel[data-wheel] .card-wheel__card {
+  position: absolute;
+  inset: 0 44px 0 24px;
+  margin: auto;
+  height: min(340px, 62%);
+  max-width: 520px;
+  border-radius: 22px;
+  backface-visibility: hidden;
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Cards turned away from the front sink into the background */
+.card-wheel[data-wheel] .card-wheel__card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--section-bg, var(--bg));
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+
+.card-wheel[data-wheel] .card-wheel__card[aria-current='step'] {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  box-shadow: 0 0 70px -24px var(--accent);
+}
+
+.card-wheel[data-wheel] .card-wheel__count {
+  display: block;
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card-wheel[data-wheel] .card-wheel__rail {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.card-wheel__rail span {
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--line);
+  transition:
+    background-color 300ms ease,
+    height 300ms ease;
+}
+
+.card-wheel__rail span[data-on] {
+  height: 34px;
+  background: var(--accent);
+}

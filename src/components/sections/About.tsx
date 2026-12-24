@@ -1,9 +1,11 @@
-import { FOCUS_AREA_IDS, type FocusAreaId } from '../../data/profile';
+import { FOCUS_AREA_IDS, type FocusAreaId, type SkillName } from '../../data/profile';
 import { useI18n } from '../../i18n/useI18n';
 import { accentAt } from '../../utils/accent';
+import { CardWheel } from '../ui/CardWheel';
 import { Icon, type IconName } from '../ui/Icon';
 import { Section } from '../ui/Section';
 import { SectionHeader } from '../ui/SectionHeader';
+import { TechnologyIcon } from '../ui/TechnologyIcon';
 import { DeliveryShowcase } from './DeliveryShowcase';
 import './About.css';
 
@@ -13,34 +15,56 @@ const FOCUS_ICONS: Record<FocusAreaId, IconName> = {
   cloud: 'cloud',
 };
 
+/** The technologies each focus text names, shown on the card when the wheel gives it room. */
+const FOCUS_TECHNOLOGIES: Record<FocusAreaId, readonly SkillName[]> = {
+  backends: ['Go', 'Kafka'],
+  identity: ['Okta'],
+  cloud: ['Terraform', 'Datadog', 'Kubernetes', 'Helm'],
+};
+
 export function About() {
   const { messages } = useI18n();
   const copy = messages.about;
 
   return (
     <Section id="about" className="about">
-      <div className="about-copy">
-        <SectionHeader section="about" title={copy.title} />
-        <p className="about-lead">{copy.lead}</p>
-        {copy.body.map((paragraph) => (
-          <p key={paragraph} className="muted">
-            {paragraph}
-          </p>
-        ))}
-      </div>
-      <ul className="focus-list">
-        {FOCUS_AREA_IDS.map((id, index) => (
-          <li key={id} className="card focus-card">
-            <span className={`focus-icon accent-${accentAt(index)}`}>
-              <Icon name={FOCUS_ICONS[id]} size={22} />
-            </span>
-            <div>
-              <h2>{copy.focus[id].title}</h2>
-              <p className="muted">{copy.focus[id].text}</p>
+      <CardWheel
+        aside={
+          <div className="about-copy">
+            <SectionHeader section="about" title={copy.title} />
+            <p className="about-lead">{copy.lead}</p>
+            {copy.body.map((paragraph) => (
+              <p key={paragraph} className="muted">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        }
+        cards={FOCUS_AREA_IDS.map((id, index) => ({
+          id,
+          accent: accentAt(index),
+          content: (
+            <div className="focus-card">
+              <span className="focus-icon">
+                <Icon name={FOCUS_ICONS[id]} size={22} />
+              </span>
+              <div>
+                <h2>{copy.focus[id].title}</h2>
+                <p className="muted">{copy.focus[id].text}</p>
+                {/* Not a list, so the cards stay the only list items */}
+                <p className="focus-tags">
+                  {FOCUS_TECHNOLOGIES[id].map((name) => (
+                    <span key={name}>
+                      <TechnologyIcon name={name} size="sm" />
+                      {name}
+                    </span>
+                  ))}
+                </p>
+              </div>
             </div>
-          </li>
-        ))}
-      </ul>
+          ),
+        }))}
+      />
       <DeliveryShowcase />
     </Section>
   );
