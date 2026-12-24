@@ -46,11 +46,11 @@ export const pt: Messages = {
     title: 'Sistemas seguros, feitos para escalar',
     lead: [
       'Trabalho com ',
-      { id: 'backends', text: 'desenvolvimento backend' },
+      { mark: 'desenvolvimento backend' },
       ', ',
-      { id: 'identity', text: 'identidade' },
+      { mark: 'identidade' },
       ' e ',
-      { id: 'cloud', text: 'entrega em nuvem' },
+      { mark: 'entrega em nuvem' },
       '. Gosto de acompanhar um serviço desde o primeiro desenho até o suporte em produção.',
     ],
     body: [
@@ -240,7 +240,9 @@ export const pt: Messages = {
   contact: {
     title: { before: 'Vamos construir algo ', highlight: 'seguro' },
     lead: 'Contratando para backend, cloud ou identidade? Me mande uma mensagem e eu retorno.',
-    emailMe: 'E-mail',
+    emailMe: 'Enviar e-mail',
+    emailReady: 'Pronto',
+    emailOpening: 'Abrindo o seu aplicativo de e-mail',
     linkedIn: 'LinkedIn',
     fields: { email: 'E-mail', phone: 'Telefone', linkedin: 'LinkedIn', github: 'GitHub', location: 'Moro em' },
     location: 'Eindhoven, Países Baixos',

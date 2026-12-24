@@ -30,21 +30,17 @@ export function About() {
   return (
     <Section id="about" className="about">
       <CardWheel
-        aside={(front) => {
-          // The text marks the phrase whose card faces front
-          const active = front === undefined ? undefined : FOCUS_AREA_IDS[front];
-          return (
-            <div className="about-copy">
-              <SectionHeader section="about" title={copy.title} />
-              <BlurHighlight className="about-lead" text={copy.lead} active={active} />
-              {copy.body.map((paragraph) => (
-                <p key={paragraph} className="muted blur-in">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          );
-        }}
+        aside={
+          <div className="about-copy">
+            <SectionHeader section="about" title={copy.title} />
+            <BlurHighlight className="about-lead" text={copy.lead} />
+            {copy.body.map((paragraph) => (
+              <p key={paragraph} className="muted blur-in">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        }
         cards={FOCUS_AREA_IDS.map((id, index) => ({
           id,
           accent: accentAt(index),

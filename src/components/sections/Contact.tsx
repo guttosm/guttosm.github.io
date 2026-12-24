@@ -2,6 +2,7 @@ import { profile } from '../../data/profile';
 import { useClipboard } from '../../hooks/useClipboard';
 import { useI18n } from '../../i18n/useI18n';
 import { ButtonLink } from '../ui/ButtonLink';
+import { FoldSend } from '../ui/FoldSend';
 import { Highlight } from '../ui/Highlight';
 import { Icon, type IconName } from '../ui/Icon';
 import { IconButton } from '../ui/IconButton';
@@ -53,13 +54,12 @@ export function Contact() {
         <SectionHeader section="contact" title={<Highlight text={copy.title} />} />
         <p className="contact-lead">{copy.lead}</p>
         <div className="button-row">
-          <ButtonLink
+          <FoldSend
             href={`mailto:${profile.email}`}
-            iconStart="envelope"
-            starBorder={{ thickness: 1.5, sparkle: true }}
-          >
-            {copy.emailMe}
-          </ButtonLink>
+            label={copy.emailMe}
+            doneLabel={copy.emailReady}
+            announcement={copy.emailOpening}
+          />
           <ButtonLink href={profile.linkedin.url} variant="secondary" iconStart="linkedin" external>
             {copy.linkedIn}
           </ButtonLink>

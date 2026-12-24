@@ -26,6 +26,7 @@
 }
 
 .contact-copy .button-row {
+  align-items: center;
   margin-top: 8px;
 }
 
@@ -130,6 +131,10 @@
 
   .contact-copy .button-row > * {
     flex: 1 1 auto;
-    padding-inline: 10px;
+  }
+
+  .contact-copy .button,
+  .contact-copy .fold-send__link {
+    padding-inline: 8px;
   }
 }

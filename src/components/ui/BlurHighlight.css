@@ -13,7 +13,7 @@
     padding: 0.06em 0.16em 0.1em;
     border-radius: 0.2em;
     /*
-     * Two layers grow together: the block, and the ink of the letters, which switches exactly at the
+     * Two layers move together in the sweep: the block, and the ink of the letters, which switches exactly at the
      * block's edge. The page color reads well on the purple, in both themes.
      */
     -webkit-text-fill-color: transparent;
@@ -21,15 +21,6 @@
     background-origin: border-box;
     background-clip: text, border-box;
     background-repeat: no-repeat;
-    background-position:
-      100% 0,
-      0 0;
-    background-size:
-      200% 100%,
-      0% 100%;
-  }
-
-  .blur-highlight mark[data-on] {
     background-position: 0 0;
     background-size:
       200% 100%,
@@ -43,19 +34,9 @@
     animation: blur-in 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
+  /* Once the text is sharp, one phrase after the other. The blocks then stay. */
   .blur-highlight mark {
-    transition:
-      background-size 400ms ease-out,
-      background-position 400ms ease-out;
-  }
-
-  .blur-highlight mark[data-on] {
-    transition-duration: 700ms;
-    transition-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
-  }
-
-  .blur-highlight:not([data-entered]) mark[data-on] {
-    animation: highlight-sweep 1000ms cubic-bezier(0.3, 0.7, 0.2, 1) 450ms backwards;
+    animation: highlight-sweep 1000ms cubic-bezier(0.3, 0.7, 0.2, 1) calc(450ms + var(--order) * 150ms) backwards;
   }
 
   /* The boot intro covers the page, so the entrance waits until it leaves */
