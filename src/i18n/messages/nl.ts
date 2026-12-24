@@ -46,11 +46,11 @@ export const nl: Messages = {
     title: 'Veilige systemen, gebouwd om te schalen',
     lead: [
       'Ik werk aan ',
-      { id: 'backends', text: 'backendontwikkeling' },
+      { mark: 'backendontwikkeling' },
       ', ',
-      { id: 'identity', text: 'identity' },
+      { mark: 'identity' },
       ' en ',
-      { id: 'cloud', text: 'clouddelivery' },
+      { mark: 'clouddelivery' },
       '. Ik begeleid een service graag van het eerste ontwerp tot ondersteuning in productie.',
     ],
     body: [
@@ -240,7 +240,9 @@ export const nl: Messages = {
   contact: {
     title: { before: 'Laten we iets ', highlight: 'veiligs', after: ' bouwen' },
     lead: 'Zoek je iemand voor backend-, cloud- of identitywerk? Stuur me een bericht, dan neem ik contact met je op.',
-    emailMe: 'E-mail',
+    emailMe: 'E-mail sturen',
+    emailReady: 'Klaar',
+    emailOpening: 'Je e-mailapp wordt geopend',
     linkedIn: 'LinkedIn',
     fields: { email: 'E-mail', phone: 'Telefoon', linkedin: 'LinkedIn', github: 'GitHub', location: 'Woonplaats' },
     location: 'Eindhoven, Nederlandië',

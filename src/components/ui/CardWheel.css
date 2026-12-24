@@ -31,8 +31,7 @@
   border-radius: 12px;
 }
 
-.card-wheel__count,
-.card-wheel__rail {
+.card-wheel__count {
   display: none;
 }
 
@@ -74,7 +73,7 @@
 
 .card-wheel[data-wheel] .card-wheel__card {
   position: absolute;
-  inset: 0 44px 0 24px;
+  inset: 0 24px;
   margin: auto;
   height: min(340px, 62%);
   max-width: 520px;
@@ -109,29 +108,4 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted);
-}
-
-.card-wheel[data-wheel] .card-wheel__rail {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transform: translateY(-50%);
-}
-
-.card-wheel__rail span {
-  width: 4px;
-  height: 22px;
-  border-radius: 2px;
-  background: var(--line);
-  transition:
-    background-color 300ms ease,
-    height 300ms ease;
-}
-
-.card-wheel__rail span[data-on] {
-  height: 34px;
-  background: var(--accent);
 }
