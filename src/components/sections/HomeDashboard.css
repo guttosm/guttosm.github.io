@@ -2,6 +2,11 @@
   padding-bottom: 64px;
 }
 
+/* Panels stack closer to each other than to the end of the page */
+.home-dashboard:not(:last-child) {
+  padding-bottom: 20px;
+}
+
 .home-dashboard__panel {
   --panel-accent: var(--purple);
   display: grid;

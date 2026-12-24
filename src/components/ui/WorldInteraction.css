@@ -1,0 +1,141 @@
+/* The map's colours: six places at most, in order, and red kept for rejected signals.
+   They sit on the root so a legend beside the map can use the same ones. */
+:root {
+  --map-land: #46507c;
+  /* A colour, or `place` for the colour of the place the signal left from */
+  --map-head: #ffffff;
+  --map-error: #ef4444;
+  --city-1: #338ced;
+  --city-2: #84cc16;
+  --city-3: #ff8a00;
+  --city-4: #c084fc;
+  --city-5: #22d3ee;
+  --city-6: #00a888;
+}
+
+/* The same hues, darker, so they hold against a light background */
+:root[data-theme='light'] {
+  --map-land: #b4bbd8;
+  --map-head: place;
+  --map-error: #b91c1c;
+  --city-1: #1d4ed8;
+  --city-2: #65a30d;
+  --city-3: #d97706;
+  --city-4: #9333ea;
+  --city-5: #0284c7;
+  --city-6: #0f766e;
+}
+
+.world-map {
+  --map-accent: var(--cyan);
+  border: 1px solid color-mix(in srgb, var(--border-light) 28%, var(--line));
+  border-radius: 12px;
+  /* Padding keeps the far north and east clear of the rounded corners */
+  padding: clamp(8px, 2vw, 22px);
+  background: var(--bg);
+  overflow: clip;
+  container-type: inline-size;
+}
+
+.world-map__stage {
+  position: relative;
+}
+
+.world-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.world-map__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.world-map__city {
+  position: absolute;
+  margin-top: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--muted);
+  font: 500 11px/1.5 var(--font-body);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: color 0.3s;
+}
+
+.world-map__city[data-sending] {
+  color: var(--fg);
+}
+
+.world-map__hub {
+  position: absolute;
+  width: clamp(36px, 6.2cqi, 56px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.world-map__badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--map-accent) 70%, transparent);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--map-accent);
+  box-shadow: 0 0 50px -6px var(--map-accent);
+}
+
+.world-map__badge svg {
+  width: 78%;
+  height: 78%;
+}
+
+.world-map__ring {
+  position: absolute;
+  inset: -7px;
+  border: 1px dashed color-mix(in srgb, var(--map-accent) 45%, transparent);
+  border-radius: 50%;
+}
+
+/* Above the badge, where no place name sits */
+.world-map__target {
+  position: absolute;
+  bottom: calc(100% + 13px);
+  left: 50%;
+  color: var(--fg);
+  font: 600 clamp(9px, 1.5cqi, 12px) / 1.2 var(--font-body);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 0 8px var(--bg), 0 0 3px var(--bg);
+  transform: translateX(-50%);
+}
+
+/* Names would collide on a narrow map; whoever places it names them beside it instead */
+@container (max-width: 600px) {
+  .world-map__city {
+    display: none;
+  }
+
+  .world-map__ring {
+    inset: -5px;
+  }
+
+  .world-map__target {
+    bottom: calc(100% + 9px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-map__ring {
+    animation: world-map-ring 24s linear infinite;
+  }
+}
+
+@keyframes world-map-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}

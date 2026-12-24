@@ -1,4 +1,5 @@
 import type { StepId, TransformId } from '../data/delivery';
+import type { MapCityId } from '../data/identityMap';
 import type { FocusAreaId, JobId, SkillGroupId } from '../data/profile';
 import type { SectionId } from '../data/sections';
 
@@ -60,6 +61,15 @@ export interface Messages {
     delivery: {
       telemetry: string;
       signals: readonly [string, string, string];
+    };
+    /** The map of sign-ins under the architecture. Its heading is the identity focus area's title. */
+    identity: {
+      lead: string;
+      /** What the map shows, for screen readers */
+      mapLabel: string;
+      /** Legend entry for the red signals */
+      rejected: string;
+      cities: Record<MapCityId, string>;
     };
   };
   about: {
