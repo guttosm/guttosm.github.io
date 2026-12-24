@@ -19,6 +19,8 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   --gutter: clamp(20px, 5vw, 48px);
+  /* Height of the sticky site header, for anything pinned under it */
+  --header-height: 73px;
   color-scheme: dark;
 }
 

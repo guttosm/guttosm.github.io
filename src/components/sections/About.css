@@ -5,8 +5,6 @@
 }
 
 .about-copy {
-  flex: 1 1 380px;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -20,21 +18,13 @@
   font-size: 17px;
 }
 
-.focus-list {
-  flex: 1 1 56%;
-  min-width: 0;
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 8px;
-}
-
 /* Compact, so the three together are as tall as the text beside them */
 .focus-card {
+  height: 100%;
   padding: 10px 14px;
   display: flex;
   align-items: center;
   gap: 14px;
-  border-radius: 12px;
 }
 
 .focus-card > div {
@@ -66,11 +56,12 @@
   line-height: 1.45;
 }
 
-@media (max-width: 900px) {
-  .focus-list {
-    grid-auto-rows: auto;
-  }
+/* Only the wheel has room for them */
+.focus-tags {
+  display: none;
+}
 
+@media (max-width: 900px) {
   .focus-card {
     align-items: flex-start;
     padding: 14px;
@@ -79,4 +70,47 @@
   .focus-card p {
     font-size: 14.5px;
   }
+}
+
+/* On the wheel each card is one large face */
+.card-wheel[data-wheel] .focus-card {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  padding: 28px 32px 40px;
+}
+
+.card-wheel[data-wheel] .focus-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.card-wheel[data-wheel] .focus-card h2 {
+  font-size: 23px;
+}
+
+.card-wheel[data-wheel] .focus-card p {
+  margin-top: 8px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.card-wheel[data-wheel] .focus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.focus-tags > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 13px;
 }
