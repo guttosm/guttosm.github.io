@@ -1,6 +1,6 @@
 import { FOCUS_AREA_IDS, type FocusAreaId, type SkillName } from '../../data/profile';
 import { useI18n } from '../../i18n/useI18n';
-import { accentAt, type Accent } from '../../utils/accent';
+import { accentAt } from '../../utils/accent';
 import { BlurHighlight } from '../ui/BlurHighlight';
 import { CardWheel } from '../ui/CardWheel';
 import { Icon, type IconName } from '../ui/Icon';
@@ -23,8 +23,6 @@ const FOCUS_TECHNOLOGIES: Record<FocusAreaId, readonly SkillName[]> = {
   cloud: ['Terraform', 'Datadog', 'Kubernetes', 'Helm'],
 };
 
-const FOCUS_ACCENTS = Object.fromEntries(FOCUS_AREA_IDS.map((id, index) => [id, accentAt(index)])) as Record<FocusAreaId, Accent>;
-
 export function About() {
   const { messages } = useI18n();
   const copy = messages.about;
@@ -38,7 +36,7 @@ export function About() {
           return (
             <div className="about-copy">
               <SectionHeader section="about" title={copy.title} />
-              <BlurHighlight className="about-lead" text={copy.lead} accents={FOCUS_ACCENTS} active={active} />
+              <BlurHighlight className="about-lead" text={copy.lead} active={active} />
               {copy.body.map((paragraph) => (
                 <p key={paragraph} className="muted blur-in">
                   {paragraph}
@@ -47,9 +45,9 @@ export function About() {
             </div>
           );
         }}
-        cards={FOCUS_AREA_IDS.map((id) => ({
+        cards={FOCUS_AREA_IDS.map((id, index) => ({
           id,
-          accent: FOCUS_ACCENTS[id],
+          accent: accentAt(index),
           content: (
             <div className="focus-card">
               <span className="focus-icon">
