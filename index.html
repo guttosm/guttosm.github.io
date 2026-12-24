@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Gustavo Moraes · Software Engineer</title>
+    <meta name="description" content="Software engineer specialized in event-driven backends, cloud and identity: Java, Go, Kafka, Okta, AWS and GCP." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gustavo Moraes" />
+    <meta property="og:title" content="Gustavo Moraes · Software Engineer" />
+    <meta property="og:description" content="Software engineer specialized in event-driven backends, cloud and identity: Java, Go, Kafka, Okta, AWS and GCP." />
+    <!-- Link previews need a full address, so this one doesn't follow the base path -->
+    <meta property="og:image" content="https://guttosm.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gustavo Moraes, Software Engineer: backend, cloud and identity" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/src/assets/fonts/sora.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Home only: vite.config.ts takes it out of the other pages -->
+    <link rel="preload" href="/hero-server-live.webp" as="image" media="(min-width: 701px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="/hero-server.webp" as="image" media="not all and (min-width: 701px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />
+    <script>
+      // Apply the saved or system theme before first paint to avoid a flash
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

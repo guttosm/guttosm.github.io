@@ -1,0 +1,28 @@
+.picture-3d {
+  position: relative;
+}
+
+.picture-3d :is(img, .picture-3d-canvas) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.picture-3d img {
+  object-fit: contain;
+}
+
+/* The scene and its picture look the same when they swap, so they do it at once. A fade would show both */
+.picture-3d-canvas {
+  pointer-events: none;
+}
+
+.picture-3d:not([data-ready]) .picture-3d-canvas {
+  opacity: 0;
+}
+
+.picture-3d[data-ready] img {
+  visibility: hidden;
+}

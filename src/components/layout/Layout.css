@@ -1,0 +1,16 @@
+/* The page fills the screen and the main area takes the spare height, so the footer sits at the bottom */
+.site-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.site-main {
+  flex: 1 0 auto;
+}
+
+/* Focus moves here on page changes; the outline would frame the whole page */
+.site-main:focus {
+  outline: none;
+}

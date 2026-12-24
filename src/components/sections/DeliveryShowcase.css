@@ -1,0 +1,676 @@
+/* The delivery showcase under the About text: a pipeline graph, and the transform it drives. */
+.delivery {
+  --ok: #3fb950;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+:root[data-theme='light'] .delivery {
+  --ok: #1a7f37;
+}
+
+.delivery header {
+  margin-bottom: 24px;
+}
+
+.delivery h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.delivery header p {
+  max-width: 56em;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+/* Graph */
+.delivery-graph {
+  position: relative;
+}
+
+.delivery-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.delivery-edges path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.delivery-edges .delivery-edge-flow {
+  stroke: var(--purple);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.delivery-edges [data-status='running'] .delivery-edge-flow {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 700ms ease-out;
+}
+
+.delivery-edges [data-status='done'] .delivery-edge-flow {
+  stroke: var(--ok);
+  stroke-dashoffset: 0;
+  transition: stroke 300ms ease;
+}
+
+.delivery-graph ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delivery-node {
+  position: absolute;
+}
+
+.delivery-node button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-band);
+  color: var(--fg);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.delivery-node button:hover {
+  border-color: var(--purple);
+}
+
+.delivery-node[data-status='running'] button {
+  border-color: var(--purple);
+  box-shadow: 0 0 24px -6px var(--purple);
+}
+
+.delivery-node[data-status='done'] button {
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+
+.delivery-node-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  color: var(--purple);
+}
+
+.delivery-node-icon :is(img, svg) {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+/* The two darkest logos, brighter on the dark theme */
+:root:not([data-theme='light']) .delivery-node-icon :is([src*='terraform'], [src*='github-actions']) {
+  filter: brightness(1.4);
+}
+
+/* Datadog lies under the whole pipeline */
+.delivery-node[data-step='datadog'] button {
+  justify-content: center;
+}
+
+.delivery-node-copy {
+  min-width: 0;
+}
+
+.delivery-node-copy strong,
+.delivery-node-copy small {
+  display: block;
+  line-height: 1.3;
+}
+
+.delivery-node-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.delivery-node-copy small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.delivery-node-state {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--muted) 60%, var(--line));
+  border-radius: 50%;
+  background: var(--card);
+  color: transparent;
+}
+
+.delivery-node[data-status='running'] .delivery-node-state {
+  border-color: var(--purple) var(--purple) var(--purple) transparent;
+  animation: delivery-spin 0.9s linear infinite;
+}
+
+.delivery-node[data-status='done'] .delivery-node-state {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--card);
+}
+
+.delivery[data-paused] .delivery-node-state {
+  animation-play-state: paused;
+}
+
+/* Transform: the file and its result are two equal boxes, with the beam halfway between them */
+.delivery-stage {
+  --edge: 24px;
+  --beam: 50%;
+  --gap: 44px;
+  position: relative;
+  height: 440px;
+  margin-top: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.delivery-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.delivery-source,
+.delivery-result {
+  position: absolute;
+  top: 58px;
+  bottom: 58px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.delivery-source {
+  right: calc(100% - var(--beam) + var(--gap));
+  left: var(--edge);
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.delivery-file {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+}
+
+.delivery-source pre {
+  margin: auto 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  color: var(--fg);
+  font: 400 12px/1.95 var(--font-mono);
+}
+
+.delivery-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--beam) - 1px);
+  z-index: 2;
+  width: 2px;
+  background: var(--purple);
+  box-shadow:
+    0 0 14px 2px var(--purple),
+    0 0 46px 8px color-mix(in srgb, var(--purple) 55%, transparent);
+  transition: opacity 0.4s ease;
+}
+
+.delivery-result {
+  right: var(--edge);
+  left: calc(var(--beam) + var(--gap));
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+  /* Nothing of the result shows before its pieces open. At zero the browser would only draw it
+     when it is needed, which takes a moment for a large picture */
+  opacity: 0.001;
+  will-change: opacity;
+}
+
+.delivery-result[data-formed] {
+  opacity: 1;
+}
+
+.delivery-rows {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.delivery-result-title {
+  display: flex;
+  justify-content: space-between;
+  font: 600 14px var(--font-display);
+}
+
+.delivery-result-title span {
+  color: var(--ok);
+  font-family: var(--font-mono);
+}
+
+.delivery-pods {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+
+.delivery-pods span {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--line);
+  transition: background 0.5s ease;
+}
+
+.delivery-pods [data-new] {
+  background: var(--ok);
+}
+
+.delivery-row {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  transition: border-color 0.4s ease;
+}
+
+.delivery-row[data-shown] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.delivery-row-check {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  transition: background 0.25s ease;
+}
+
+/* Ticked off one by one, once the result is built */
+.delivery-row[data-shown] .delivery-row-check {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.delivery-row-check svg {
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    opacity 0.25s ease,
+    transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.delivery-row[data-shown] .delivery-row-check svg {
+  opacity: 1;
+  transform: none;
+}
+
+.delivery-row strong,
+.delivery-row small {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.delivery-row strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.delivery-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The picture Terraform builds: no card around it, and larger than the rows of the other steps */
+.delivery-stage[data-step='terraform'] {
+  --beam: 36%;
+}
+
+.delivery-stage[data-step='terraform'] .delivery-result {
+  top: 0;
+  right: 8px;
+  bottom: 0;
+  left: calc(var(--beam) + 12px);
+  display: block;
+  padding: 4px;
+  border: 0;
+  background: none;
+}
+
+.delivery-stage[data-step='terraform'] .architecture {
+  display: grid;
+  height: 100%;
+  align-content: center;
+}
+
+.delivery[data-paused] {
+  --flow-play: paused;
+}
+
+/* Datadog's mark beside what it watches */
+.delivery-watcher {
+  display: grid;
+  width: 36%;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.delivery-watcher img {
+  width: min(78%, 170px);
+  height: auto;
+}
+
+/* The tests: a flask beside the list of suites */
+.flask {
+  width: 40%;
+  height: 100%;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.flask-shadow {
+  fill: #0a0f24;
+  opacity: 0.16;
+}
+
+.flask-light {
+  transition: opacity 1s ease;
+}
+
+.flask[data-full] .flask-light {
+  animation: flask-glow 1.8s ease-in-out infinite alternate;
+}
+
+.flask-glass {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.flask-glass-inner {
+  stroke: #ffffff;
+  stroke-width: 1.4;
+  opacity: 0.75;
+}
+
+.flask-mouth {
+  fill: color-mix(in srgb, var(--purple) 45%, #0a0f24);
+}
+
+.flask-shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+  opacity: 0.5;
+}
+
+.flask-shine-thin {
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.flask-spot {
+  fill: #ffffff;
+  opacity: 0.55;
+}
+
+.flask-mark {
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  transition: stroke 0.5s ease;
+}
+
+.flask-mark[data-shown] {
+  stroke: #ffffff;
+}
+
+.flask-level,
+.flask-surface {
+  transition: transform 1s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.flask-rock {
+  animation: flask-rock 1.5s ease-in-out infinite alternate;
+}
+
+.flask-bubbles circle {
+  animation: flask-rise 2.4s ease-in infinite;
+}
+
+/* Bubbles leave the neck once every suite has passed */
+.flask-fumes circle {
+  opacity: 0;
+}
+
+.flask[data-full] .flask-fumes circle {
+  animation: flask-fume 2.4s ease-out infinite;
+}
+
+.delivery[data-paused] .flask * {
+  animation-play-state: paused;
+}
+
+@keyframes flask-rock {
+  from {
+    transform: rotate(-2.2deg);
+  }
+
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes flask-glow {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes flask-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(5px, -58px);
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-3px, -112px);
+  }
+}
+
+@keyframes flask-fume {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(6px, -40px);
+  }
+}
+
+/* Narrow screens: the file on top drops through a horizontal beam onto the result */
+@media (max-width: 900px) {
+  .delivery-stage {
+    height: 625px;
+  }
+
+  .delivery-source,
+  .delivery-result {
+    right: 12px;
+    left: 12px;
+  }
+
+  .delivery-source {
+    top: 12px;
+    bottom: auto;
+    height: 232px;
+  }
+
+  .delivery-source pre {
+    line-height: 1.75;
+  }
+
+  .delivery-beam {
+    top: 262px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+
+  .delivery-result {
+    top: 282px;
+    bottom: 12px;
+  }
+
+  .delivery-stage[data-step='terraform'] .delivery-result {
+    top: 276px;
+    right: 12px;
+    left: 12px;
+  }
+
+  /* As wide as its height allows */
+  .delivery-stage[data-step='terraform'] .architecture {
+    --picture-width: 485px;
+  }
+}
+
+/* Leaves room for the names under the picture */
+@media (max-width: 560px) {
+  .delivery-stage[data-step='terraform'] .architecture {
+    --picture-width: 292px;
+  }
+}
+
+@media (max-width: 480px) {
+  .delivery-stage:is([data-step='test'], [data-step='datadog']) .delivery-result {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .flask,
+  .delivery-watcher {
+    width: 34%;
+  }
+
+  .delivery-stage:is([data-step='test'], [data-step='datadog']) .delivery-row {
+    gap: 7px;
+    padding: 3px 7px;
+  }
+
+  .delivery-stage:is([data-step='test'], [data-step='datadog']) .delivery-row strong {
+    font-size: 12px;
+  }
+
+  .delivery-stage:is([data-step='test'], [data-step='datadog']) .delivery-row-check {
+    width: 18px;
+    height: 18px;
+  }
+
+  .delivery-node-copy strong {
+    font-size: 12px;
+  }
+
+  .delivery-node button {
+    gap: 7px;
+    padding: 0 7px;
+  }
+
+  .delivery-node-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .delivery-node-icon :is(img, svg) {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@keyframes delivery-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery *,
+  .delivery-edges .delivery-edge-flow {
+    animation: none !important;
+    transition: none !important;
+  }
+}

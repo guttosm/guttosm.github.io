@@ -1,0 +1,158 @@
+.not-found {
+  padding-block: clamp(64px, 9vw, 96px);
+}
+
+.not-found-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 32px clamp(32px, 5vw, 72px);
+}
+
+.not-found-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.not-found h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.15;
+}
+
+.not-found-text {
+  color: var(--muted);
+  max-width: 40em;
+}
+
+.not-found-home {
+  margin-top: 8px;
+}
+
+/* The arrow points back home */
+.not-found-home svg {
+  transform: scaleX(-1);
+}
+
+/* Stays dark in both themes, like the terminal in the intro */
+.kubectl {
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid #2a3150;
+  border-radius: 14px;
+  background: #0b0f1d;
+  color: #e6e9f5;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+}
+
+.kubectl-command::before {
+  content: '$ ';
+  color: #22d3ee;
+}
+
+.kubectl-error {
+  margin-bottom: 18px;
+  color: #ff8fa3;
+}
+
+.kubectl-row {
+  display: grid;
+  grid-template-columns: 18ch auto;
+  align-items: center;
+  justify-content: start;
+}
+
+.kubectl-head {
+  color: #8b93b8;
+}
+
+.kubectl a {
+  justify-self: start;
+  padding-block: 3px;
+  color: #c4b5fd;
+  text-underline-offset: 4px;
+}
+
+.kubectl a:hover {
+  color: #ffffff;
+}
+
+.kubectl-status {
+  color: #3fb950;
+}
+
+.kubectl nav {
+  margin-bottom: 14px;
+}
+
+.kubectl-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  background: #a78bfa;
+}
+
+/* The answers arrive after their commands, once */
+@media (prefers-reduced-motion: no-preference) {
+  .kubectl :is(p, li) {
+    animation: kubectl-print 1ms linear var(--at, 0ms) backwards;
+  }
+
+  .kubectl-error {
+    --at: 450ms;
+  }
+
+  .kubectl-error ~ .kubectl-command {
+    --at: 900ms;
+  }
+
+  .kubectl :is(.kubectl-row, nav + .kubectl-command) {
+    --at: 1250ms;
+  }
+
+  .kubectl-cursor {
+    animation: kubectl-blink 1s steps(1) infinite;
+  }
+
+  /* The boot intro covers the page, so they wait until it leaves */
+  :root[data-booting] .kubectl :is(p, li) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes kubectl-print {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes kubectl-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .not-found-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .kubectl {
+    padding: 16px;
+    font-size: 13px;
+  }
+
+  .kubectl a {
+    padding-block: 8px;
+  }
+}

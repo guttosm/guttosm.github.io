@@ -1,0 +1,118 @@
+.architecture {
+  container-type: inline-size;
+}
+
+.architecture-picture {
+  position: relative;
+  width: min(100%, var(--picture-width, 940px));
+  margin-inline: auto;
+}
+
+.architecture-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme='light'] .architecture-picture img[data-for='dark'],
+:root:not([data-theme='light']) .architecture-picture img[data-for='light'] {
+  display: none;
+}
+
+.architecture-names span {
+  position: absolute;
+  translate: -50% calc(-100% - 2px);
+  color: var(--fg);
+  font: 700 clamp(11px, 2cqw, 13px)/1.2 var(--font-body);
+  white-space: nowrap;
+  /* A halo keeps the names readable over the picture */
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 3px var(--bg),
+    0 0 5px var(--bg),
+    0 0 8px var(--bg);
+}
+
+.architecture-names .architecture-name-below {
+  translate: -50% 6px;
+}
+
+/* A container, so the events can be placed and moved with transforms alone: the browser then moves them
+   without laying out the page again on every frame */
+.architecture-events {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.architecture-pulse {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(var(--from-x), var(--from-y));
+  background: #f0fff4;
+  box-shadow: 0 0 10px 3px #4ade80;
+  opacity: 0;
+}
+
+.architecture-legend {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.architecture-legend li {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 12px;
+}
+
+/* One event at a time: each cable takes its turn in the loop */
+@media (prefers-reduced-motion: no-preference) {
+  .architecture[data-live] .architecture-pulse {
+    animation: event-travel 6s linear calc(var(--at) * 6s) infinite var(--flow-play, running);
+  }
+}
+
+@keyframes event-travel {
+  0% {
+    transform: translate(var(--from-x), var(--from-y));
+    opacity: 0;
+  }
+
+  1%,
+  11% {
+    opacity: 1;
+  }
+
+  12%,
+  100% {
+    transform: translate(var(--to-x), var(--to-y));
+    opacity: 0;
+  }
+}
+
+@container (max-width: 500px) {
+  .architecture-names {
+    display: none;
+  }
+
+  .architecture-legend {
+    display: flex;
+  }
+
+  .architecture-pulse {
+    top: -3px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 6px 2px #4ade80;
+  }
+}

@@ -1,0 +1,19 @@
+.vapor-text {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.vapor-text__words {
+  display: block;
+}
+
+/* The canvas draws the words while they drift. Still there for screen readers and selection. */
+.vapor-text[data-drifting] .vapor-text__words {
+  opacity: 0;
+}
+
+.vapor-text canvas {
+  position: absolute;
+  pointer-events: none;
+}

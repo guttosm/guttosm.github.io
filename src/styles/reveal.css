@@ -1,0 +1,71 @@
+/*
+ * Entrances. Mark an element with data-reveal and it rises in when it scrolls into view.
+ * data-reveal-style: "blur" also brings it into focus; "dim" only brightens it from a faint state,
+ * so fast scrolling never shows a blank page. Kept to the home page and the timeline on purpose. hooks/useReveal.ts sets the states:
+ * "wait" (off screen), "in" (playing), then empty again. All of it is off for reduced motion.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal='wait'] {
+    opacity: 0;
+  }
+
+  [data-reveal='wait'][data-reveal-style='dim'] {
+    opacity: 0.25;
+  }
+
+  [data-reveal='in'] {
+    animation: reveal-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+  }
+
+  [data-reveal='in'][data-reveal-style='blur'] {
+    animation-name: reveal-blur;
+    animation-duration: 700ms;
+  }
+
+  [data-reveal='in'][data-reveal-style='dim'] {
+    animation: reveal-brighten 450ms ease-out both;
+  }
+
+  .page-enter {
+    animation: page-enter 240ms ease-out both;
+  }
+
+  /* The boot intro covers the page, so entrances wait until it leaves */
+  :root[data-booting] :is([data-reveal='in'], .page-enter) {
+    animation-play-state: paused;
+  }
+
+  :root[data-booting] .magic-bento[data-intro] .magic-bento__cell[data-state='in'] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.97);
+    transition: none;
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes reveal-blur {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(10px);
+  }
+}
+
+@keyframes reveal-brighten {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* Not from nothing: an empty page in between looks like a flicker */
+@keyframes page-enter {
+  from {
+    opacity: 0.4;
+  }
+}
