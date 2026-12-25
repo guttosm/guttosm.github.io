@@ -37,14 +37,14 @@ export function Contact() {
   const clipboard = useClipboard();
 
   const rows: ContactRow[] = [
-    ...profile.phones.map(({ country, number }): ContactRow => ({
-      key: 'phone-' + country,
-      label: copy.fields.phone + ' · ' + country,
-      value: number,
-      href: 'tel:' + number.replace(/[^+\d]/g, ''),
+    {
+      key: 'phone',
+      label: copy.fields.phone,
+      value: profile.phone,
+      href: 'tel:' + profile.phone.replace(/[^+\d]/g, ''),
       icon: 'phone',
       copyable: true,
-    })),
+    },
     { key: 'location', label: copy.fields.location, value: copy.location, icon: 'pin' },
   ];
 

@@ -127,7 +127,7 @@ export const pt: Messages = {
       },
       cloud: {
         title: 'DevOps e cloud',
-        text: "Como DevOps no Grupo Casas Bahia e no PicPay, criei pipelines com Jenkins e GitHub Actions, cuidei de clusters Kubernetes em OpenShift e EKS e provisionei a AWS com Terraform. Na Jumbo, liderei o time e publiquei com rollouts canário do Helm, com plantão em produção.",
+        text: "Como DevOps no Grupo Casas Bahia e no PicPay, criei pipelines com Jenkins e GitHub Actions, cuidei de clusters Kubernetes em OpenShift e EKS e provisionei a AWS com Terraform. Na Jumbo, lidero o time e publico com rollouts canário do Helm, com plantão em produção.",
       },
     },
   },
@@ -142,11 +142,11 @@ export const pt: Messages = {
       jumbo: {
         role: 'Engenheiro de Software Sênior',
         place: "Veghel, Países Baixos · Híbrido",
-        summary: "Liderei o trabalho técnico do time de Produtos da Jumbo e desenvolvi serviços que ajudam a manter produtos disponíveis para compras online.",
+        summary: "Lidero o trabalho técnico do time de Produtos da Jumbo e desenvolvo serviços que ajudam a manter produtos disponíveis para compras online.",
         text: [
-          "Coordenei o trabalho técnico do time e desenvolvi microsserviços em Java 23 e Spring Boot voltados à disponibilidade de produtos na loja online. Documentei as soluções e desenhei diagramas de arquitetura para que o time pudesse revisar como os serviços se conectavam. Escrevi testes unitários e de integração para cobrir o comportamento dos serviços e de suas integrações.",
-          "Usei Terraform para provisionar e configurar recursos da AWS e gerenciar dashboards do Datadog como código. Implementei pipelines com GitHub Actions, gerenciei releases no Kubernetes com charts Helm e usei rollouts canário para introduzir mudanças de forma gradual.",
-          "Participei da escala de plantão, investiguei incidentes de produção e atuei na resolução de problemas nos serviços em operação. Minha atuação cobria o ciclo completo dos serviços, do desenho e da implementação ao deploy e ao suporte em produção.",
+          "Coordeno o trabalho técnico do time e desenvolvo microsserviços em Java 23 e Spring Boot voltados à disponibilidade de produtos na loja online. Documento as soluções e desenho diagramas de arquitetura para que o time possa revisar como os serviços se conectam. Escrevo testes unitários e de integração para cobrir o comportamento dos serviços e de suas integrações.",
+          "Uso Terraform para provisionar e configurar recursos da AWS e gerenciar dashboards do Datadog como código. Implemento pipelines com GitHub Actions, gerencio releases no Kubernetes com charts Helm e uso rollouts canário para introduzir mudanças de forma gradual.",
+          "Participo da escala de plantão, investigo incidentes de produção e atuo na resolução de problemas nos serviços em operação. Minha atuação cobre o ciclo completo dos serviços, do desenho e da implementação ao deploy e ao suporte em produção.",
         ],
       },
       ambush: {
