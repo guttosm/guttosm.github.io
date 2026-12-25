@@ -1,6 +1,7 @@
 import { skillGroups } from '../../data/profile';
 import { useI18n } from '../../i18n/useI18n';
 import { accentAt } from '../../utils/accent';
+import { DecryptedText } from '../ui/DecryptedText';
 import { MagicBento } from '../ui/MagicBento';
 import { Section } from '../ui/Section';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -12,7 +13,7 @@ export function Skills() {
 
   return (
     <Section id="skills" className="stack-lg">
-      <SectionHeader section="skills" title={skills.title} />
+      <SectionHeader section="skills" title={<DecryptedText key={skills.title} text={skills.title} />} />
       <MagicBento
         columns={2}
         minCellWidth={350}

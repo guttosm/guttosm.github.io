@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { afterIntro } from '../../utils/afterIntro';
 import { cx } from '../../utils/cx';
 import './TrueFocus.css';
 
@@ -23,7 +24,7 @@ interface TrueFocusProps {
 
 /**
  * Four corners focus on one word after another, while the others are blurred. Then all of it is sharp and the corners
- * leave. The words are real text all along. Waits for the boot intro, which covers the page.
+ * leave. The words are real text all along. Waits until the boot intro starts to fade.
  * Moves like True Focus from React Bits, which goes round and round instead.
  */
 export function TrueFocus({ words, play, onDone }: TrueFocusProps) {
@@ -37,22 +38,16 @@ export function TrueFocus({ words, play, onDone }: TrueFocusProps) {
 
   useEffect(() => {
     if (!play) return undefined;
-    const root = document.documentElement;
     const timers: number[] = [];
-    const start = () => {
-      if ('booting' in root.dataset) return;
-      observer.disconnect();
+    const cancel = afterIntro(() => {
       setStarted(true);
       for (let turn = 1; turn <= words.length; turn++) {
         timers.push(window.setTimeout(() => setCurrent(turn), turn * (PAUSE + MOVE)));
       }
       timers.push(window.setTimeout(() => done.current(), words.length * (PAUSE + MOVE) + MOVE));
-    };
-    const observer = new MutationObserver(start);
-    observer.observe(root, { attributes: true, attributeFilter: ['data-booting'] });
-    start();
+    });
     return () => {
-      observer.disconnect();
+      cancel();
       timers.forEach((timer) => window.clearTimeout(timer));
     };
   }, [play, words.length]);

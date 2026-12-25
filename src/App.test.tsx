@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
@@ -33,6 +33,22 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/experience');
     expect(document.title).toBe('Experience · Gustavo Moraes');
   });
+
+  it('brings the name into focus once, and decrypts the title of the skills', async () => {
+    const user = userEvent.setup();
+    const { container } = renderAt('/', 'en');
+    const isFocusing = () => container.querySelector('h1 [data-playing]') !== null;
+    expect(isFocusing()).toBe(true);
+    await waitFor(() => expect(isFocusing()).toBe(false), { timeout: 5000 });
+
+    await user.click(screen.getByRole('link', { name: 'Skills' }));
+    const title = screen.getByRole('heading', { level: 1, name: /^Stack of Technologies/ });
+    expect(title.querySelectorAll('.decrypted-text__letter')).toHaveLength(19);
+
+    await user.click(within(screen.getByRole('banner')).getAllByRole('link')[0]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Gustavo Moraes' })).toBeInTheDocument();
+    expect(isFocusing()).toBe(false);
+  }, 10_000);
 
   it('switches language, then remembers and shares the choice', async () => {
     const user = userEvent.setup();

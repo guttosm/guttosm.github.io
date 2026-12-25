@@ -1,8 +1,47 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VaporText } from './VaporText';
 
+/** Just enough of a canvas: every pixel has ink. */
+const pen = {
+  clearRect() {},
+  fillRect() {},
+  fillText() {},
+  setTransform() {},
+  measureText: () => ({ fontBoundingBoxAscent: 1 }),
+  getImageData: (_x: number, _y: number, width: number, height: number) => ({
+    data: new Uint8ClampedArray(width * height * 4).fill(255),
+    width,
+    height,
+  }),
+};
+
 describe('VaporText', () => {
+  afterEach(() => void vi.restoreAllMocks());
+
+  it('drifts where the pointer goes, but not while it is paused', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as unknown as null);
+    // jsdom has no layout, so its ranges have no place
+    const createRange = document.createRange.bind(document);
+    vi.spyOn(document, 'createRange').mockImplementation(() =>
+      Object.assign(createRange(), { getBoundingClientRect: () => ({ left: 0, top: 0, width: 0 }) }),
+    );
+    const text = (paused: boolean) => (
+      <>
+        <style>{'.vapor-text__words { font-size: 20px }'}</style>
+        <VaporText paused={paused}>Ada</VaporText>
+      </>
+    );
+    const { container, rerender } = render(text(true));
+    const host = container.querySelector('.vapor-text')!;
+    const move = () => fireEvent(host, new MouseEvent('pointermove', { clientX: 5, clientY: 5 }));
+    move();
+    expect(host).not.toHaveAttribute('data-drifting');
+    rerender(text(false));
+    move();
+    expect(host).toHaveAttribute('data-drifting');
+  });
+
   it('keeps the words as real text inside their heading', () => {
     const { container } = render(
       <h1>
