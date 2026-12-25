@@ -122,7 +122,7 @@ function toRgb(color: string): Rgb | null {
 }
 
 /** Parts that only light up once the result is there. */
-const LATER = 'defs, clipPath, .flask-level, .flask-light, .flask-fumes, .flask-shadow';
+const LATER = 'defs, clipPath, .flask-level, .flask-light, .flask-fumes, .flask-shadow, .architecture';
 const SHAPES = 'path, rect, circle, ellipse, polyline';
 
 interface Stage {
@@ -217,14 +217,16 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
       }
     }
   };
-  const picture = Array.from(output.querySelectorAll('img')).find((image) => image.getClientRects().length > 0);
-  if (picture) {
-    // One pixel for each place: what the picture shows there, on average
+  const pictures = Array.from(output.querySelectorAll('img')).filter((image) => image.getClientRects().length > 0);
+  if (pictures.length > 0) {
+    // One pixel for each place: what the pictures show there, on average
     const sample = Object.assign(document.createElement('canvas'), { width: columns, height: rows }).getContext('2d');
-    if (sample && picture.naturalWidth > 0) {
-      const box = picture.getBoundingClientRect();
+    if (sample) {
       sample.imageSmoothingQuality = 'high';
-      sample.drawImage(picture, (box.left - area.left) / width, (box.top - area.top) / height, box.width / width, box.height / height);
+      for (const picture of pictures.filter(({ naturalWidth }) => naturalWidth > 0)) {
+        const box = picture.getBoundingClientRect();
+        sample.drawImage(picture, (box.left - area.left) / width, (box.top - area.top) / height, box.width / width, box.height / height);
+      }
       const { data } = sample.getImageData(0, 0, columns, rows);
       for (let index = 0; index < places.length; index++) {
         const [r, g, b, a] = data.subarray(index * 4, index * 4 + 4);
@@ -236,7 +238,7 @@ export function planBuild(name: FormationName, { stage, card, beam, output, vert
     const lifted = (channel: 0 | 1 | 2) => Math.round(mix(base[channel], light[channel], 0.3));
     cover(area, [lifted(0), lifted(1), lifted(2)]);
   }
-  for (const box of output.querySelectorAll('.delivery-row, .delivery-pods span, .architecture-legend li')) {
+  for (const box of output.querySelectorAll('.delivery-row, .delivery-pods span')) {
     cover(box.getBoundingClientRect(), colorOf(getComputedStyle(box).getPropertyValue('--accent').trim()) ?? second);
   }
   for (const shape of output.querySelectorAll<SVGGeometryElement>(SHAPES)) {

@@ -94,8 +94,8 @@ describe('App', () => {
     expect(flow.getByRole('heading', { name: 'Datadog' })).toBeVisible();
     expect(flow.queryByRole('button')).not.toBeInTheDocument();
     expect(flow.queryByText(/StockUpdated|no cabeçalho Authorization/i)).not.toBeInTheDocument();
-    expect(diagram.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/architecture-dark\.webp$/));
-    const names = Array.from(diagram.querySelectorAll('.architecture-names span'), (name) => name.textContent);
+    expect(diagram.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/architecture-ground-2000\.webp$/));
+    const names = Array.from(diagram.querySelectorAll('.architecture-names text'), (name) => name.textContent);
     expect(names).toEqual(expect.arrayContaining(['ALB', 'RDS', dictionaries.pt.about.delivery.architecture.brokers]));
     expect(flow.getByRole('img', { name: /Route 53, ALB.*RDS/ })).toBeInTheDocument();
   });

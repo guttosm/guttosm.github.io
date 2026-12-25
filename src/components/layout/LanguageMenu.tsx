@@ -19,7 +19,7 @@ export function LanguageMenu() {
 
   const close = (returnFocus: boolean) => {
     setOpen(false);
-    if (returnFocus) buttonRef.current?.focus();
+    if (returnFocus) buttonRef.current?.focus({ preventScroll: true });
   };
 
   useEscapeKey(() => close(true), open);

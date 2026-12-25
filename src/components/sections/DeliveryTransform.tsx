@@ -31,6 +31,8 @@ interface DeliveryTransformProps {
   mode: TransformMode;
   running: boolean;
   duration: number;
+  /** How long the finished result stays before the next step, in ms */
+  hold: number;
   /** How the mist forms the result */
   formation: FormationName;
   onComplete: () => void;
@@ -44,6 +46,7 @@ export function DeliveryTransform({
   mode,
   running,
   duration,
+  hold,
   formation,
   onComplete,
 }: DeliveryTransformProps) {
@@ -108,7 +111,7 @@ export function DeliveryTransform({
       const entering = mode === 'before' || (mode === 'run' && id !== 'terraform');
       const leaving = mode === 'after' || (mode === 'run' && id !== 'canary');
       const fade = running
-        ? Math.min(entering ? clamp(elapsed.current / FADE) : 1, leaving ? clamp((duration - elapsed.current) / FADE) : 1)
+        ? Math.min(entering ? clamp(elapsed.current / FADE) : 1, leaving ? clamp((duration + hold - elapsed.current) / FADE) : 1)
         : 1;
       card.style.opacity = String((mode === 'still' ? 0.55 : 1) * fade);
       // Only while it leaves: before that, the styles keep the result hidden until it is formed
@@ -145,7 +148,7 @@ export function DeliveryTransform({
         elapsed.current += Math.min(64, Math.max(0, now - last));
         last = now;
         paint();
-        if (elapsed.current >= duration) completeRef.current();
+        if (elapsed.current >= duration + hold) completeRef.current();
         else frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
@@ -155,7 +158,7 @@ export function DeliveryTransform({
       resize?.disconnect();
       output.removeEventListener('load', remeasure, true);
     };
-  }, [id, mode, finished, running, duration, formation]);
+  }, [id, mode, finished, running, duration, hold, formation]);
 
   const weight = CANARY_WEIGHTS[shown];
 

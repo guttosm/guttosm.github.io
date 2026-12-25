@@ -70,7 +70,7 @@ export const en: Messages = {
         datadog: { title: 'Datadog', text: 'Watches every release and everything that runs' },
       },
       architecture: {
-        cloud: 'AWS',
+        observability: 'Observability',
         cluster: 'EKS cluster',
         controlPlane: 'Control plane',
         nodes: 'Nodes',

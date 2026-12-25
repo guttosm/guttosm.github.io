@@ -1,7 +1,6 @@
 <!doctype html>
 <!-- Draws the pictures that are 3D but never move. Run `npm run dev`, open /tools/render-pictures.html and save
-     each image under the name below it: the architecture after changing src/data/architecture.ts or its scene,
-     the badge, the server and the Datadog logo after changing theirs. -->
+     each image under the name below it: the badge, the server and the Datadog logo after changing theirs. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -15,8 +14,6 @@
   </head>
   <body>
     <script type="module">
-      import { FRAME } from '/src/data/architecture.ts';
-      import { architectureScene } from '/src/scenes/architectureScene.ts';
       import { badgeScene, loadPhoto } from '/src/scenes/badgeScene.ts';
       import { createServerScene } from '/src/scenes/serverScene.ts';
       import { datadogScene } from '/src/scenes/datadogScene.ts';
@@ -37,7 +34,6 @@
       const pictures = [
         { name: 'public/contact-badge', scene: () => badge, ratio: 8.6 / 7.6, width: 1600, quality: 0.92, themes: [''] },
         { name: 'public/hero-server-live', scene: () => createServerScene, ratio: 6.34 / 4.75, width: 1600, quality: 0.92, themes: [''] },
-        { name: 'public/architecture', scene: architectureScene, ratio: FRAME.width / FRAME.height, width: 1920, quality: 0.9 },
         { name: 'src/assets/brands/datadog-3d', scene: datadogScene, ratio: 21 / 22, width: 256, quality: 0.95 },
       ];
       for (const { name, scene, ratio, width, quality, themes = ['dark', 'light'] } of pictures) {

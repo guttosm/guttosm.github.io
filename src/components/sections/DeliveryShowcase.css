@@ -388,10 +388,6 @@
   align-content: center;
 }
 
-.delivery[data-paused] {
-  --flow-play: paused;
-}
-
 /* Datadog's mark beside what it watches */
 .delivery-watcher {
   display: grid;
@@ -605,12 +601,12 @@
 
   /* As wide as its height allows */
   .delivery-stage[data-step='terraform'] .architecture {
-    --picture-width: 485px;
+    --picture-width: 440px;
   }
 }
 
 /* Leaves room for the names under the picture */
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .delivery-stage[data-step='terraform'] .architecture {
     --picture-width: 292px;
   }
