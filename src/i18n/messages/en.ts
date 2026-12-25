@@ -214,7 +214,7 @@ export const en: Messages = {
     },
   },
   skills: {
-    title: 'Stack',
+    title: 'Stack of Technologies',
     groups: {
       languages: 'Languages and frameworks',
       identity: 'Identity and security',

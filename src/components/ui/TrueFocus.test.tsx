@@ -29,7 +29,7 @@ describe('TrueFocus', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('waits until the boot intro has left', async () => {
+  it('waits until the boot intro leaves', async () => {
     document.documentElement.dataset.booting = '';
     const { container } = render(<TrueFocus words={WORDS} play onDone={() => {}} />);
     await wait(4000);

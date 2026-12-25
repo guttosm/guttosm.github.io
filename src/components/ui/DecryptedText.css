@@ -1,0 +1,28 @@
+.decrypted-text {
+  display: inline-block;
+}
+
+/* Copying the title takes the letters that can be seen, and only those */
+.decrypted-text > .sr-only {
+  user-select: none;
+}
+
+/* On paper it is always decrypted */
+@media screen {
+  /* The letter keeps its place, and the character is drawn in the middle of it */
+  .decrypted-text__letter[data-glyph] {
+    position: relative;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .decrypted-text__letter[data-glyph]::after {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    content: attr(data-glyph);
+    /* As high as the letter's own box, so that both stand on the same line */
+    line-height: normal;
+    transform: translateX(-50%) scaleX(var(--squeeze, 1));
+    -webkit-text-fill-color: currentcolor;
+  }
+}

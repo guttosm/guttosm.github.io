@@ -214,7 +214,7 @@ export const nl: Messages = {
     },
   },
   skills: {
-    title: 'Technologieën',
+    title: 'Stack van technologieën',
     groups: {
       languages: 'Talen en frameworks',
       identity: 'Identity en beveiliging',
