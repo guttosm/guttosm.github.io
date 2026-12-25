@@ -3,12 +3,7 @@ import type { MapCityId } from '../data/identityMap';
 import type { FocusAreaId, JobId, SkillGroupId } from '../data/profile';
 import type { SectionId } from '../data/sections';
 
-/** A sentence with one emphasized phrase, so each language can place it where its word order needs. */
-export interface Highlighted {
-  before: string;
-  highlight: string;
-  after?: string;
-}
+export type CraftLayerId = 'tests' | 'code' | 'delivery';
 
 /** Part of a sentence: plain text, or a key phrase to mark. The phrases sit where each language puts them. */
 export type Phrase = string | { readonly mark: string };
@@ -108,7 +103,8 @@ export interface Messages {
     facts: readonly (TitledText & { label: string })[];
   };
   contact: {
-    title: Highlighted;
+    /** The words take turns; the sentence has to read well with each of them */
+    title: { before: string; words: readonly string[]; after?: string };
     lead: string;
     emailMe: string;
     /** One short word shown for a moment, once the message is ready to write */
@@ -121,6 +117,7 @@ export interface Messages {
     /** Accessible name of a copy button, e.g. "Copy email". */
     copyField: (field: string) => string;
     copied: string;
+    craft: { title: string; lead: string; layers: Record<CraftLayerId, { label: string; quote: string; text: string }> };
   };
   notFound: {
     title: string;

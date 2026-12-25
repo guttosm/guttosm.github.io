@@ -238,7 +238,11 @@ export const nl: Messages = {
     ],
   },
   contact: {
-    title: { before: 'Laten we iets ', highlight: 'veiligs', after: ' bouwen' },
+    title: {
+      before: 'Laten we iets ',
+      words: ['veiligs', 'veerkrachtigs', 'schaalbaars', 'snels'],
+      after: ' bouwen',
+    },
     lead: 'Zoek je iemand voor backend-, cloud- of identitywerk? Stuur me een bericht, dan neem ik contact met je op.',
     emailMe: 'E-mail sturen',
     emailReady: 'Klaar',
@@ -248,6 +252,27 @@ export const nl: Messages = {
     location: 'Eindhoven, Nederland',
     copyField: (field) => `${field} kopiëren`,
     copied: 'Gekopieerd naar het klembord',
+    craft: {
+      title: 'Drie lagen, één antwoord',
+      lead: 'De regels waarmee ik bouw, in de woorden van Robert C. Martin, Uncle Bob.',
+      layers: {
+        tests: {
+          label: 'Tests',
+          quote: '“Code zonder tests is geen clean code.”',
+          text: 'Ik dek elke service af met unit- en integratietests, zodat een foute wijziging stopt voordat iemand er last van heeft.',
+        },
+        code: {
+          label: 'Clean code',
+          quote: '“Het is niet genoeg dat code werkt.”',
+          text: 'Iemand moet die code later lezen en aanpassen. Duidelijke namen en kleine functies maken dat veilig.',
+        },
+        delivery: {
+          label: 'Oplevering',
+          quote: '“De enige manier om snel te gaan, is om het goed te doen.”',
+          text: 'Als de twee lagen eronder kloppen, is een release niets bijzonders: klein, regelmatig en makkelijk terug te draaien.',
+        },
+      },
+    },
   },
   notFound: {
     title: 'Pagina niet gevonden',

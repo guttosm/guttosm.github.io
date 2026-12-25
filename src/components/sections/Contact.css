@@ -1,22 +1,45 @@
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 48px;
+#contact {
+  padding-block: 40px 32px;
 }
 
-.contact-copy {
-  flex: 1 1 440px;
-  min-width: 0;
+.contact {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.contact-copy .section-header h1 {
+.contact h1 {
   font-weight: 700;
   font-size: clamp(34px, 5vw, 56px);
   line-height: 1.08;
+}
+
+/* In Dutch the word and the one after it are 12.3em together, and they stay on one line */
+.contact h1:lang(nl) {
+  font-size: min(clamp(34px, 5vw, 56px), (100vw - 2 * var(--gutter)) / 12.3);
+}
+
+/* Each part is one block: the word goes to a line of its own when the whole sentence does not fit on one */
+.contact-title > span {
+  display: inline-block;
+}
+
+.contact-title > .contact-word {
+  display: inline-grid;
+  position: relative;
+  /* Clear of the letters above it */
+  margin-block: 0.08em;
+}
+
+.contact-word__room {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.contact-word__shown {
+  position: absolute;
+  /* A little spare room, or rounding could break the line of the longest word */
+  inset: 0 -0.1em auto 0;
 }
 
 .contact-lead {
@@ -25,116 +48,36 @@
   max-width: 32em;
 }
 
-.contact-copy .button-row {
+.contact .button-row {
   align-items: center;
   margin-top: 8px;
 }
 
-.contact-card {
-  flex: 1 1 360px;
-  min-width: 0;
-  padding: 8px 24px;
-  font-size: 15px;
-}
-
-.contact-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.contact-row:last-child {
-  border-bottom: 0;
-}
-
-.contact-row dt {
-  color: var(--muted);
-}
-
-.contact-row dd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.contact-row dd a {
-  text-decoration: none;
-}
-
-.contact-row dd a:hover {
-  color: var(--purple);
-}
-
-.contact-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.contact-badge {
-  display: none;
-}
-
-/* Wide screens: the details under the text, and the badge hanging beside them from behind the header */
-@media (min-width: 961px) {
-  #contact {
-    overflow: clip;
-  }
-
-  .contact {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    gap: 40px clamp(32px, 5vw, 72px);
-  }
-
-  .contact-badge {
-    display: block;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    justify-self: center;
-    /* Wider than its column, so it can swing; the empty part lets clicks through */
-    width: min(160%, 800px);
-    aspect-ratio: 86 / 76;
-    pointer-events: none;
-    /* Up through the section's own padding, so the strap has no visible end */
-    margin-top: calc(-1 * clamp(64px, 9vw, 96px));
-  }
-}
-
-@media (max-width: 560px) {
-  .contact {
-    gap: 28px;
-  }
-
-  .contact-card {
-    padding-inline: 16px;
-  }
-
-  .contact-card .star-border__light {
-    display: none;
-  }
-}
-
 /* All three buttons on one line on a phone */
 @media (max-width: 480px) {
-  .contact-copy .button-row {
+  .contact .button-row {
     gap: 8px;
   }
 
-  .contact-copy .button-row > * {
+  .contact .button-row > * {
     flex: 1 1 auto;
+    justify-content: center;
   }
 
-  .contact-copy .button,
-  .contact-copy .fold-send__link {
+  .contact :is(.button, .fold-send__link) {
     padding-inline: 8px;
+  }
+}
+
+/* Where three don't fit, the e-mail button gets a line of its own */
+@media (max-width: 389px) {
+  .contact .fold-send {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  #contact {
+    padding-top: 56px;
   }
 }

@@ -16,6 +16,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import type { Hang } from '../utils/drop';
 
 /** What the 3D pictures share: the look of the material, the frame, the loop and the clean-up. */
 
@@ -55,8 +56,8 @@ export type CreateScene = (
    * stays in the pose of its picture, so it can be tried out of sight and then take the picture's place.
    */
   onChecked: (smooth: boolean) => void,
-  /** When its picture started to sway (performance.now()), for a scene that sways along. */
-  swayingSince?: number,
+  /** How its picture hangs right now, for a scene that drops and sways along. */
+  hanging?: () => Hang,
 ) => PictureScene;
 
 export const clamp = (value: number, limit = 1) => Math.max(-limit, Math.min(limit, value));
@@ -143,9 +144,10 @@ export function createStage(...[canvas, width, height, onChecked]: Parameters<Cr
 
   /**
    * Frames the scene, draws it once and returns the controls for running it. `update` moves things by
-   * `dt` seconds and returns false when nothing changed, so a still picture costs nothing to show.
+   * `dt` seconds and returns false when nothing changed, so a still picture costs nothing to show. `now`
+   * is the frame's own time, the one the browser's animations go by.
    */
-  const run = (framing: Framing, update: (dt: number) => boolean) => {
+  const run = (framing: Framing, update: (dt: number, now: number) => boolean) => {
     const camera = new PerspectiveCamera(14, 1, 1, framing.distance * 3);
     camera.position.copy(framing.center).addScaledVector(framing.direction, framing.distance);
     camera.lookAt(framing.center);
@@ -159,9 +161,11 @@ export function createStage(...[canvas, width, height, onChecked]: Parameters<Cr
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       if (frames < WARM_UP_FRAMES + CHECKED_FRAMES) {
-        update(0);
+        update(0, now);
         renderer.render(scene, camera);
-      } else if (update(Math.min(0.05, (now - last) / 1000))) renderer.render(scene, camera);
+        // Out of sight, the browser would put the work off until the scene is shown
+        renderer.getContext().flush();
+      } else if (update(Math.min(0.05, (now - last) / 1000), now)) renderer.render(scene, camera);
       last = now;
       frames++;
       if (frames === WARM_UP_FRAMES) checkFrom = now;
@@ -177,7 +181,7 @@ export function createStage(...[canvas, width, height, onChecked]: Parameters<Cr
       camera.fov = (Math.atan(visible / 2 / framing.distance) * 360) / Math.PI;
       camera.updateProjectionMatrix();
       // Resizing clears the canvas
-      update(0);
+      update(0, performance.now());
       renderer.render(scene, camera);
     };
     resize(width, height);

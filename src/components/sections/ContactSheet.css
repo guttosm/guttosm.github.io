@@ -1,0 +1,150 @@
+/* The turned plate as a page element: same border, light and background, with real text on it. Its size comes from
+   where it stands. */
+.contact-sheet {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px;
+  height: 100%;
+  padding: 24px 20px 16px;
+  border-radius: 34px;
+}
+
+/* Apart from the text on it, so the two can appear one after the other */
+.contact-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--purple) 60%, transparent);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  /* The plate's own light, as large as the plate has grown */
+  box-shadow:
+    0 0 calc(70px * var(--grown, 1.5)) calc(-18px * var(--grown, 1.5)) var(--purple),
+    /* The plate's border has grown as well. It gets thin again as the details appear */
+    inset 0 0 0 calc((var(--grown, 1) - 1) * (1 - var(--details, 1)) * 1px) color-mix(in srgb, var(--purple) 60%, transparent);
+}
+
+.contact-details {
+  position: relative;
+  grid-row: 2;
+  display: grid;
+  gap: 14px;
+}
+
+.contact-details h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* The e-mail button on a line of its own, the other two share the next */
+.contact-details .button-row > * {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.contact-details .fold-send {
+  flex-basis: 100%;
+}
+
+.contact-details dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding-block: 8px;
+  font-size: 15px;
+}
+
+.contact-details dl > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.contact-details dt {
+  color: var(--muted);
+}
+
+.contact-details :is(dd, dd a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Easy to tap, as high as the copy button beside it */
+.contact-details dd a {
+  min-height: 32px;
+}
+
+.contact-details dd a:hover {
+  color: var(--purple);
+}
+
+/* The place of the badge's card, 2.7 by 3.75 in badgeScene.ts. Whatever room there is, all of the card is in it */
+.contact-badge {
+  position: relative;
+  grid-row: 1;
+  justify-self: center;
+  height: 100%;
+  aspect-ratio: 2.7 / 3.75;
+}
+
+/* The whole frame of the scene, 8.6 by 7.6, with the card on its place: in the middle, 2.44 from the top.
+   Only the card itself catches the mouse, to be pulled */
+.contact-badge .picture-3d {
+  position: absolute;
+  top: calc(-100% * 2.44 / 3.75);
+  left: calc(-100% * 2.95 / 2.7);
+  width: calc(100% * 8.6 / 2.7);
+  height: calc(100% * 7.6 / 3.75);
+  pointer-events: none;
+}
+
+/* Room for two buttons, and a label with its value, on one line */
+@media (max-width: 480px) {
+  .contact-details .button {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .contact-sheet {
+    padding-inline: 14px;
+  }
+
+  .contact-details dl > div {
+    font-size: 13.5px;
+  }
+}
+
+/* Two columns: the badge hangs beside the details */
+@media (min-width: 700px) {
+  .contact-sheet {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5%;
+    padding: 0 5.5%;
+    border-radius: 48px;
+  }
+
+  .contact-details {
+    grid-row: 1;
+    gap: 20px;
+  }
+
+  .contact-details h2 {
+    font-size: 28px;
+  }
+
+  .contact-details dl > div {
+    padding-block: 12px;
+  }
+
+  .contact-badge {
+    height: 72%;
+  }
+}

@@ -29,6 +29,7 @@ describe.each(LOCALE_CODES)('%s messages', (locale) => {
   it('has as many items as English in every list', () => {
     expect(messages.about.body).toHaveLength(english.about.body.length);
     expect(messages.skills.facts).toHaveLength(english.skills.facts.length);
+    expect(messages.contact.title.words).toHaveLength(english.contact.title.words.length);
     for (const job of jobs) {
       expect(messages.experience.jobs[job.id].text, job.id).toHaveLength(
         english.experience.jobs[job.id].text.length,

@@ -21,12 +21,13 @@ import {
 } from 'three';
 import photoUrl from '../assets/badge-photo.webp';
 import { profile } from '../data/profile';
+import { AT_REST, AWAY, dropAt } from '../utils/drop';
 import { swayAngle } from '../utils/sway';
 import { clamp, createStage, CYAN, type CreateScene } from './stage';
 
 /*
- * The staff pass on the contact page: it hangs from the top of the page on a lanyard, sways like its picture,
- * turns towards the cursor, and can be pulled and let go. contact-badge.webp is this
+ * The staff pass on the contact page: it hangs from the top of its frame on a lanyard, drops in and sways like
+ * its picture, turns towards the cursor, and can be pulled and let go. contact-badge.webp is this
  * scene at rest.
  */
 
@@ -44,6 +45,8 @@ const HAND = { stiffness: 170, damping: 22 };
 const FOLLOW = { stiffness: 40, damping: 9 };
 const MAX_SWING = 0.4;
 const MAX_STRETCH = 0.3;
+/** The card turns a little as it falls, and nods when the strap catches it. */
+const TUMBLE = { pitch: { value: -0.45, speed: 0 }, yaw: { value: 0.7, speed: 0 }, jerk: 3.5 };
 /** The two straps: how wide and long, and how far each starts from the middle. They end inside the clamp. */
 const STRAPS = { width: 0.3, length: STRAP - 0.3, apart: 0.42 };
 /** From the clamp's group to the top of the card, the hole in the card (`top` is below the card's edge), and the ring. */
@@ -133,7 +136,7 @@ export const loadPhoto = async () => {
   return photo;
 };
 
-export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, width, height, onChecked, swayingSince) => {
+export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, width, height, onChecked, hanging = () => AT_REST) => {
   const { scene, keep, gloss, slab, add, run } = createStage(canvas, width, height, onChecked);
   const metal = keep(new MeshPhysicalMaterial({ color: '#e2dafa', metalness: 0.45, roughness: 0.3 }));
   scene.environmentIntensity = 0.4;
@@ -258,10 +261,16 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
   const pitch = spring();
   let held: { roll: number; reach: number } | null = null;
   let calm = 1;
-  const angleNow = () => {
-    // The sway is clockwise, and angles here are not
-    const sway = swayingSince === undefined ? 0 : -swayAngle(performance.now() - swayingSince) * calm;
-    return roll.value + (sway * Math.PI) / 180;
+  let hang = AT_REST;
+  let clock = 0;
+  /** How far the strap's start still is above its place, how long the strap is, and the angle it hangs at. */
+  let lift = 0;
+  let length = STRAP;
+  let angle = 0;
+
+  const release = () => {
+    held = null;
+    roll.target = stretch.target = 0;
   };
 
   const move = (item: Spring, { stiffness, damping }: { stiffness: number; damping: number }, dt: number) => {
@@ -269,7 +278,25 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
     item.value += item.speed * dt;
   };
 
-  const update = (dt: number) => {
+  const update = (dt: number, now: number) => {
+    const next = hanging();
+    // While its speed is checked it stays in the pose of the picture, which can't tumble
+    if (dt !== 0) {
+      if (next !== hang && next.down && next.from === AWAY.from) {
+        // A new fall starts with nothing left from the last time
+        Object.assign(roll, spring());
+        Object.assign(stretch, spring());
+        calm = 1;
+        Object.assign(pitch, TUMBLE.pitch);
+        Object.assign(yaw, TUMBLE.yaw);
+      }
+      // The jerk as the strap catches it
+      if (clock < next.swaysFrom && now >= next.swaysFrom) pitch.speed += TUMBLE.jerk;
+    }
+    if (!next.down) release();
+    hang = next;
+    clock = now;
+
     // In the hand it doesn't sway, and it picks that up again slowly
     calm += ((held ? 0 : 1) - calm) * (1 - Math.exp(-dt * (held ? 14 : 1.2)));
 
@@ -282,8 +309,14 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
       move(pitch, FOLLOW, dt / steps);
     }
 
-    swing.rotation.z = angleNow();
-    const length = STRAP + stretch.value;
+    const drop = dropAt(hang, now) * FRAME.height;
+    lift = Math.max(0, -drop);
+    swing.position.y = ANCHOR + lift;
+    // The sway is clockwise, and angles here are not
+    angle = roll.value - (swayAngle(now - hang.swaysFrom) * calm * Math.PI) / 180;
+    swing.rotation.z = angle;
+    // Below its place, the strap gives
+    length = STRAP + stretch.value + Math.max(0, drop);
     straps.scale.y = length / STRAP;
     badge.position.y = -length;
     // The card trails behind a fast swing
@@ -291,18 +324,18 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
     return true;
   };
 
-  // Where the cursor is, as seen from the anchor
+  // Where the cursor is, as seen from the start of the strap
   const reach = ({ u, v }: { u: number; v: number }) => {
     const x = (u * FRAME.width) / 2;
-    const down = ANCHOR + (v * FRAME.height) / 2;
-    return { x, down, angle: Math.atan2(x, down), distance: Math.hypot(x, down) };
+    const down = ANCHOR + lift + (v * FRAME.height) / 2;
+    return { towards: Math.atan2(x, down), distance: Math.hypot(x, down) };
   };
   const onCard = (pointer: { u: number; v: number }) => {
-    const { angle, distance } = reach(pointer);
-    const top = STRAP + stretch.value - 0.3;
-    const across = distance * Math.sin(angle - angleNow());
-    const along = distance * Math.cos(angle - angleNow());
-    return Math.abs(across) < CARD.width / 2 && along > top && along < top + 0.3 + CARD_TOP + CARD.height;
+    const { towards, distance } = reach(pointer);
+    const top = length - 0.3;
+    const across = distance * Math.sin(towards - angle);
+    const along = distance * Math.cos(towards - angle);
+    return hang.down && Math.abs(across) < CARD.width / 2 && along > top && along < top + 0.3 + CARD_TOP + CARD.height;
   };
 
   const stage = run(
@@ -315,8 +348,8 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
       yaw.target = clamp(pointer.x) * 0.5;
       pitch.target = clamp(pointer.y) * 0.2;
       if (held) {
-        const { angle, distance } = reach(pointer);
-        roll.target = clamp(angle + held.roll, MAX_SWING);
+        const { towards, distance } = reach(pointer);
+        roll.target = clamp(towards + held.roll, MAX_SWING);
         stretch.target = clamp(distance + held.reach, MAX_STRETCH);
       }
       return onCard(pointer);
@@ -327,19 +360,16 @@ export const badgeScene = (photo: HTMLImageElement): CreateScene => (canvas, wid
     grab(pointer) {
       if (!onCard(pointer)) return false;
       // Keep the spot under the cursor where it was picked up
-      const { angle, distance } = reach(pointer);
+      const { towards, distance } = reach(pointer);
       // It starts from the angle it hangs at
-      roll.value = angleNow();
+      roll.value = angle;
       calm = 0;
-      held = { roll: roll.value - angle, reach: stretch.value - distance };
+      held = { roll: roll.value - towards, reach: stretch.value - distance };
       roll.target = roll.value;
       stretch.target = stretch.value;
       return true;
     },
-    release() {
-      held = null;
-      roll.target = stretch.target = 0;
-    },
+    release,
     dispose() {
       key.dispose();
       stage.dispose();
