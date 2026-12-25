@@ -1,0 +1,78 @@
+/* Sizes go with the text: what True Focus uses for words of 48 px, with a smaller gap for words that stand close */
+.true-focus {
+  --focus-gap: 0.15em;
+  --focus-corner: 0.33em;
+  --focus-line: max(2px, 0.0625em);
+  --focus-move: 500ms cubic-bezier(0.65, 0, 0.35, 1);
+
+  position: relative;
+  display: block;
+}
+
+/* Only while it plays, so that the words are ordinary text afterwards */
+.true-focus[data-playing] .true-focus__word {
+  display: inline-block;
+  filter: blur(0);
+  transition: filter 500ms ease;
+}
+
+.true-focus[data-playing] .true-focus__word[data-blurred] {
+  filter: blur(5px);
+}
+
+.true-focus__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  animation: true-focus-in var(--focus-move);
+  transition: opacity var(--focus-move);
+}
+
+.true-focus__frame[data-leaving] {
+  opacity: 0;
+}
+
+/* Each is a point that travels, and its corner is drawn around it */
+.true-focus__frame > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform var(--focus-move);
+}
+
+.true-focus__frame > span::before {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--focus-corner);
+  height: var(--focus-corner);
+  border: 0 solid var(--purple);
+  border-radius: 3px;
+  content: '';
+}
+
+.true-focus__frame > [data-corner^='top']::before {
+  top: calc(-1 * var(--focus-gap));
+  border-top-width: var(--focus-line);
+}
+
+.true-focus__frame > [data-corner^='bottom']::before {
+  bottom: calc(-1 * var(--focus-gap));
+  border-bottom-width: var(--focus-line);
+}
+
+.true-focus__frame > [data-corner$='left']::before {
+  left: calc(-1 * var(--focus-gap));
+  border-left-width: var(--focus-line);
+}
+
+.true-focus__frame > [data-corner$='right']::before {
+  right: calc(-1 * var(--focus-gap));
+  border-right-width: var(--focus-line);
+}
+
+@keyframes true-focus-in {
+  from {
+    opacity: 0;
+  }
+}
