@@ -10,10 +10,7 @@ export const profile = {
   shortName: 'Gustavo Moraes',
   initials: 'GSM',
   email: 'simoes.gutto@gmail.com',
-  phones: [
-    { country: 'NL', number: '+31 6 5903 8533' },
-    { country: 'BR', number: '+55 (11) 99554-9317' },
-  ],
+  phone: '+31 6 5903 8533',
   linkedin: {
     url: 'https://www.linkedin.com/in/guttosm/',
     label: '/in/guttosm',
@@ -38,7 +35,6 @@ const JOBS = [
     id: 'jumbo',
     company: { name: 'Jumbo', logo: logo('jumbo.svg') },
     start: '2025-03',
-    end: '2026-10',
     tags: ['Java 23', 'Spring Boot', 'AWS', 'Terraform', 'Datadog', 'GitHub Actions', 'Kubernetes', 'Helm'],
   },
   {

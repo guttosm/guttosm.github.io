@@ -133,10 +133,10 @@ describe('App', () => {
     expect(container.querySelector('.magic-bento__flow, .magic-bento__hub, .magic-bento__shield')).toBeNull();
   });
 
-  it('lists both callable phone numbers with the Dutch number first', () => {
+  it('lists one phone number, the Dutch one, ready to call', () => {
     renderAt('/contact', 'pt');
     const phones = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('tel:'));
-    expect(phones.map((link) => link.getAttribute('href'))).toEqual(['tel:+31659038533', 'tel:+5511995549317']);
+    expect(phones.map((link) => link.getAttribute('href'))).toEqual(['tel:+31659038533']);
     expect(phones[0]).toHaveAccessibleName('+31 6 5903 8533');
   });
 

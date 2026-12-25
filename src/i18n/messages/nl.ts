@@ -127,7 +127,7 @@ export const nl: Messages = {
       },
       cloud: {
         title: 'DevOps en cloud',
-        text: "Als DevOps-engineer bij Grupo Casas Bahia en PicPay bouwde ik pipelines met Jenkins en GitHub Actions, beheerde ik Kubernetes op OpenShift en EKS en richtte ik AWS in met Terraform. Bij Jumbo leidde ik het team en bracht ik releases uit met Helm-canaries, inclusief on-calldiensten.",
+        text: "Als DevOps-engineer bij Grupo Casas Bahia en PicPay bouwde ik pipelines met Jenkins en GitHub Actions, beheerde ik Kubernetes op OpenShift en EKS en richtte ik AWS in met Terraform. Bij Jumbo leid ik het team en breng ik releases uit met Helm-canaries, inclusief on-calldiensten.",
       },
     },
   },
@@ -142,11 +142,11 @@ export const nl: Messages = {
       jumbo: {
         role: 'Senior Software Engineer',
         place: "Veghel, Nederland · Hybride",
-        summary: "Ik leidde het technische werk van het productteam bij Jumbo en bouwde services die producten beschikbaar helpen houden voor online aankopen.",
+        summary: "Ik leid het technische werk van het productteam bij Jumbo en bouw services die producten beschikbaar helpen houden voor online aankopen.",
         text: [
-          "Ik coördineerde het technische werk van het team en ontwikkelde nieuwe microservices in Java 23 en Spring Boot voor de productbeschikbaarheid in de webshop. Ik documenteerde oplossingen en tekende architectuurdiagrammen, zodat het team kon beoordelen hoe de services samenwerkten. Ik schreef unit- en integratietests voor het gedrag van de services en hun integraties.",
-          "Ik gebruikte Terraform om AWS-resources in te richten en Datadog-dashboards als code te beheren. Ik zette pipelines op met GitHub Actions, beheerde Kubernetes-releases met Helm-charts en voerde wijzigingen geleidelijk door met canary-uitrol.",
-          "Ik draaide mee in de bereikbaarheidsdienst, onderzocht productie-incidenten en loste problemen in draaiende services op. Mijn werk besloeg de hele levenscyclus van een service, van ontwerp en implementatie tot deployment en productieondersteuning.",
+          "Ik coördineer het technische werk van het team en ontwikkel nieuwe microservices in Java 23 en Spring Boot voor de productbeschikbaarheid in de webshop. Ik documenteer oplossingen en teken architectuurdiagrammen, zodat het team kan beoordelen hoe de services samenwerken. Ik schrijf unit- en integratietests voor het gedrag van de services en hun integraties.",
+          "Ik gebruik Terraform om AWS-resources in te richten en Datadog-dashboards als code te beheren. Ik zet pipelines op met GitHub Actions, beheer Kubernetes-releases met Helm-charts en voer wijzigingen geleidelijk door met canary-uitrol.",
+          "Ik draai mee in de bereikbaarheidsdienst, onderzoek productie-incidenten en los problemen in draaiende services op. Mijn werk beslaat de hele levenscyclus van een service, van ontwerp en implementatie tot deployment en productieondersteuning.",
         ],
       },
       ambush: {

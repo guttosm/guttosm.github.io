@@ -127,7 +127,7 @@ export const en: Messages = {
       },
       cloud: {
         title: 'DevOps and cloud',
-        text: "As a DevOps engineer at Grupo Casas Bahia and PicPay, I built Jenkins and GitHub Actions pipelines, ran Kubernetes on OpenShift and EKS, and provisioned AWS with Terraform. At Jumbo, I led the team and released through Helm canary rollouts, with on-call duty for production.",
+        text: "As a DevOps engineer at Grupo Casas Bahia and PicPay, I built Jenkins and GitHub Actions pipelines, ran Kubernetes on OpenShift and EKS, and provisioned AWS with Terraform. At Jumbo, I lead the team and release through Helm canary rollouts, with on-call duty for production.",
       },
     },
   },
@@ -142,11 +142,11 @@ export const en: Messages = {
       jumbo: {
         role: 'Senior Software Engineer',
         place: "Veghel, Netherlands · Hybrid",
-        summary: "I led technical work for Jumbo’s Products team and built services that help keep products available for online purchase.",
+        summary: "I lead technical work for Jumbo’s Products team and build services that help keep products available for online purchase.",
         text: [
-          "I coordinated the team’s technical work and developed new microservices in Java 23 and Spring Boot for online product availability. I documented solution designs and drew architecture diagrams so the team could review how the services fit together. I wrote unit and integration tests to cover behavior within each service and across integrations.",
-          "I wrote Terraform to provision and configure AWS resources and manage Datadog dashboards as code. I set up GitHub Actions pipelines, managed Kubernetes releases with Helm charts, and used canary rollouts to introduce changes gradually.",
-          "I participated in the on-call rotation, investigated production incidents, and troubleshot live services. This gave me responsibility across the full service lifecycle, from design and implementation through deployment and production support.",
+          "I coordinate the team’s technical work and develop new microservices in Java 23 and Spring Boot for online product availability. I document solution designs and draw architecture diagrams so the team can review how the services fit together. I write unit and integration tests to cover behavior within each service and across integrations.",
+          "I write Terraform to provision and configure AWS resources and manage Datadog dashboards as code. I set up GitHub Actions pipelines, manage Kubernetes releases with Helm charts, and use canary rollouts to introduce changes gradually.",
+          "I take part in the on-call rotation, investigate production incidents, and troubleshoot live services. This gives me responsibility across the full service lifecycle, from design and implementation through deployment and production support.",
         ],
       },
       ambush: {
