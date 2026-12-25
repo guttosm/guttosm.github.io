@@ -21,7 +21,7 @@ export interface JobCopy {
   summary?: string;
 }
 
-export type ArchitectureLabels = Record<'cloud' | 'cluster' | 'controlPlane' | 'nodes' | 'brokers' | 'topics', string>;
+export type ArchitectureLabels = Record<'observability' | 'cluster' | 'controlPlane' | 'nodes' | 'brokers' | 'topics', string>;
 
 /** What a delivery step produced, shown row by row. */
 export interface DeliveryResult {

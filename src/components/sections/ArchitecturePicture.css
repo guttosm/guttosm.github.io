@@ -1,118 +1,248 @@
 .architecture {
+  --ink: #101828;
+  --halo: rgb(252 253 255 / 0.85);
+  --cable: #06080d;
+  --casing: rgb(255 255 255 / 0.75);
+  --floor: rgb(255 255 255 / 0.55);
+  --floor-line: #8fa3bd;
+  --floor-grid: rgb(120 145 175 / 0.22);
+  --watch: #6d3fc4;
+  --watch-soft: rgb(124 77 214 / 0.55);
+  --brand: #5a2aa8;
+  --room-middle: #fff;
+  --room: #f7f9fd;
+  --room-edge: #ebeffa;
+  --charged: #0a7a3f;
+
   container-type: inline-size;
+}
+
+:root:not([data-theme='light']) .architecture {
+  --ink: #f2f6ff;
+  --halo: rgb(34 46 86 / 0.8);
+  --casing: rgb(196 218 255 / 0.62);
+  --floor: rgb(150 185 255 / 0.1);
+  --floor-line: #8ba6d6;
+  --floor-grid: rgb(160 190 245 / 0.16);
+  --watch: #a583f0;
+  --watch-soft: rgb(165 131 240 / 0.55);
+  --brand: #c3a8ff;
+  --room-middle: #3a4d7a;
+  --room: #243157;
+  --room-edge: #141c3d;
+  --charged: #5dffa6;
 }
 
 .architecture-picture {
   position: relative;
-  width: min(100%, var(--picture-width, 940px));
+  width: min(100%, var(--picture-width, 1100px));
   margin-inline: auto;
+  isolation: isolate;
 }
 
-.architecture-picture img {
+.architecture-picture > * {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
 
-:root[data-theme='light'] .architecture-picture img[data-for='dark'],
-:root:not([data-theme='light']) .architecture-picture img[data-for='light'] {
+/* The letters in the picture are dark, for the light theme */
+.architecture-picture > .architecture-letters {
+  inset: auto;
+}
+
+:root[data-theme='light'] .architecture-letters {
   display: none;
 }
 
-.architecture-names span {
-  position: absolute;
-  translate: -50% calc(-100% - 2px);
-  color: var(--fg);
-  font: 700 clamp(11px, 2cqw, 13px)/1.2 var(--font-body);
-  white-space: nowrap;
-  /* A halo keeps the names readable over the picture */
-  text-shadow:
-    0 0 2px var(--bg),
-    0 0 3px var(--bg),
-    0 0 5px var(--bg),
-    0 0 8px var(--bg);
+/* What Datadog watches: the space, the line round it and the circuits on it */
+.architecture stop {
+  stop-color: var(--room);
 }
 
-.architecture-names .architecture-name-below {
-  translate: -50% 6px;
+.architecture stop:first-child {
+  stop-color: var(--room-middle);
 }
 
-/* A container, so the events can be placed and moved with transforms alone: the browser then moves them
-   without laying out the page again on every frame */
-.architecture-events {
-  position: absolute;
-  inset: 0;
-  container-type: size;
+.architecture stop:last-child {
+  stop-color: var(--room-edge);
 }
 
-.architecture-pulse {
-  position: absolute;
-  top: -5px;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  transform: translate(var(--from-x), var(--from-y));
-  background: #f0fff4;
-  box-shadow: 0 0 10px 3px #4ade80;
-  opacity: 0;
+.architecture-watch {
+  fill: none;
+  stroke: var(--watch);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.architecture-watch-glow {
+  stroke-opacity: 0.22;
+  stroke-width: 13;
+}
+
+.architecture-watch-line {
+  stroke-width: 5;
+}
+
+.architecture-watch-shine {
+  stroke: #fff;
+  stroke-opacity: 0.4;
+  stroke-width: 1.2;
+}
+
+.architecture-twig {
+  stroke: var(--watch-soft);
+  stroke-width: 2.4;
+}
+
+.architecture-knot {
+  fill: var(--room);
+  stroke-width: 3;
+}
+
+.architecture-knot :last-child {
+  fill: var(--watch);
+  stroke: none;
+}
+
+/* The ground */
+.architecture-vpc {
+  fill: var(--floor);
+  stroke: var(--floor-line);
+  stroke-width: 2.5;
+}
+
+.architecture-grid {
+  fill: none;
+  stroke: var(--floor-grid);
+  stroke-width: 1.6;
+}
+
+.architecture-kafka {
+  fill: none;
+  stroke: var(--floor-line);
+  stroke-dasharray: 11 9;
+  stroke-width: 2.5;
+}
+
+/* The arrows are black in both themes. A pale edge keeps them visible on the dark one */
+.architecture-casing,
+.architecture-cable {
+  fill: none;
+  stroke: var(--casing);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 10;
+}
+
+.architecture-cable {
+  stroke: var(--cable);
+  stroke-width: 6;
+}
+
+.architecture-head,
+.architecture-split {
+  fill: var(--cable);
+  paint-order: stroke;
+  stroke: var(--casing);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.architecture-split {
+  paint-order: normal;
+}
+
+.architecture-objects {
+  fill: #8fb66a;
+}
+
+.architecture text {
+  fill: var(--ink);
+  font: 650 27px/1 var(--font-body);
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-linejoin: round;
+  stroke-width: 9;
+}
+
+.architecture text.architecture-on-cluster {
+  fill: #0b1c2c;
+  stroke: none;
+}
+
+.architecture-leader {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.architecture-leader.architecture-on-cluster {
+  stroke: #0b1c2c;
+}
+
+.architecture text.architecture-brand {
+  fill: var(--brand);
+  font: 700 45px/1 var(--font-display);
+}
+
+.architecture text.architecture-role {
+  font-size: 28px;
+  font-weight: 500;
 }
 
 .architecture-legend {
   display: none;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
+  gap: 4px 14px;
   margin-top: 10px;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .architecture-legend li {
-  padding: 1px 7px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  font-size: 12px;
+  transition: color 250ms ease;
 }
 
-/* One event at a time: each cable takes its turn in the loop */
-@media (prefers-reduced-motion: no-preference) {
-  .architecture[data-live] .architecture-pulse {
-    animation: event-travel 6s linear calc(var(--at) * 6s) infinite var(--flow-play, running);
-  }
+.architecture-legend li[data-lit] {
+  color: var(--charged);
 }
 
-@keyframes event-travel {
-  0% {
-    transform: translate(var(--from-x), var(--from-y));
-    opacity: 0;
+/* The drawing shrinks with its place, so its names grow against it */
+@container (max-width: 980px) {
+  .architecture-names text {
+    font-size: 33px;
   }
 
-  1%,
-  11% {
-    opacity: 1;
+  .architecture-names text.architecture-tight {
+    font-size: 28px;
   }
 
-  12%,
-  100% {
-    transform: translate(var(--to-x), var(--to-y));
-    opacity: 0;
+  .architecture-twig-hides {
+    display: none;
   }
 }
 
-@container (max-width: 500px) {
-  .architecture-names {
+@container (max-width: 760px) {
+  .architecture-names,
+  .architecture text.architecture-role {
     display: none;
   }
 
   .architecture-legend {
     display: flex;
   }
+}
 
-  .architecture-pulse {
-    top: -3px;
-    left: -3px;
-    width: 6px;
-    height: 6px;
-    box-shadow: 0 0 6px 2px #4ade80;
+/* The picture says Datadog itself, as long as that can be read */
+@container (min-width: 460px) {
+  .architecture-legend li:last-child {
+    display: none;
   }
 }

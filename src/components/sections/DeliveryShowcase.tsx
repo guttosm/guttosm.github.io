@@ -17,6 +17,9 @@ const DURATION: Record<StepId, number> = {
   datadog: 7000,
 };
 
+/** The electricity takes about four seconds to reach every part of the infrastructure. */
+const HOLD: Partial<Record<StepId, number>> = { terraform: 3000 };
+
 /** Infrastructure settles from the ground up, tests swirl, an image is made of layers, a canary takes over in waves and Datadog gathers signals. */
 const FORMATION: Record<TransformId, FormationName> = {
   terraform: 'settle',
@@ -84,6 +87,7 @@ export function DeliveryShowcase() {
         mode={still && transform.mode !== 'before' && transform.mode !== 'waiting' ? 'still' : transform.mode}
         running={running}
         duration={DURATION[step]}
+        hold={HOLD[step] ?? 0}
         formation={FORMATION[transform.id]}
         onComplete={() => goTo(STEP_IDS[(position + 1) % STEP_IDS.length])}
       />
