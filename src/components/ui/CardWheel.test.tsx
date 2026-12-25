@@ -60,6 +60,28 @@ describe('CardWheel', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
+  it('waits for the text above to pass when only the drum is pinned', () => {
+    wideScreen();
+    // The text ends 500 pixels down the 2000 pixel wheel
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ top, height: 2000, bottom: top + 500 }) as DOMRect,
+    );
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = real(element, pseudo);
+      if (element.classList.contains('card-wheel__drum')) style.position = 'sticky';
+      return style;
+    });
+    show();
+
+    scrollTo(500);
+    expect(front()).toBe(0);
+    scrollTo(1250);
+    expect(front()).toBe(1);
+    scrollTo(2000);
+    expect(front()).toBe(2);
+  });
+
   it('returns the cards to a plain list when it stops being a wheel', () => {
     wideScreen();
     const { unmount } = show();

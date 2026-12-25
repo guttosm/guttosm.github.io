@@ -11,7 +11,7 @@ export interface WheelCard {
 
 interface CardWheelProps {
   cards: readonly WheelCard[];
-  /** Shown beside the cards, and pinned with them while the wheel turns */
+  /** Shown beside the cards and pinned with them while the wheel turns; above them on narrow screens */
   aside: ReactNode;
   /** Degrees between neighbouring cards */
   step?: number;
@@ -20,18 +20,24 @@ interface CardWheelProps {
   className?: string;
 }
 
-// Wide and tall enough for the pinned stage, and only for visitors who accept motion
-const WHEEL_QUERY = '(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)';
+// Tall enough for the pinned cards, and only for visitors who accept motion. Below 901px the text is not pinned
+// with them, so they need less height.
+const WHEEL_QUERY =
+  '(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference), ' +
+  '(max-width: 900px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /**
  * Cards on a drum that turns as the page scrolls, one card facing front at a time.
- * On phones, short screens and with reduced motion the same cards are a plain list.
+ * On a phone the text scrolls by first and only the drum is pinned.
+ * On short screens and with reduced motion the same cards are a plain list.
  */
 export function CardWheel({ cards, aside, step = 58, gap = 30, className }: CardWheelProps) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const beside = useRef<HTMLDivElement>(null);
+  const drum = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [wheel, setWheel] = useState(false);
   const [active, setActive] = useState(0);
@@ -48,17 +54,22 @@ export function CardWheel({ cards, aside, step = 58, gap = 30, className }: Card
   useEffect(() => {
     const rootElement = root.current;
     const stageElement = stage.current;
+    const besideElement = beside.current;
+    const drumElement = drum.current;
     const items = Array.from(list.current?.children ?? []) as HTMLElement[];
-    if (!wheel || !rootElement || !stageElement) return undefined;
+    if (!wheel || !rootElement || !stageElement || !besideElement || !drumElement) return undefined;
 
     let frame = 0;
     const update = () => {
       frame = 0;
       const box = rootElement.getBoundingClientRect();
-      // The stage pins under the site header, at its CSS `top`
-      const pinnedAt = parseFloat(getComputedStyle(stageElement).top) || 0;
-      const distance = box.height - stageElement.offsetHeight;
-      const progress = distance > 0 ? Math.min(1, Math.max(0, (pinnedAt - box.top) / distance)) : 0;
+      // The stylesheet pins either the whole stage or, on narrow screens, only the drum below the text
+      const drumOnly = getComputedStyle(drumElement).position === 'sticky';
+      const pinned = drumOnly ? drumElement : stageElement;
+      const start = drumOnly ? besideElement.getBoundingClientRect().bottom : box.top;
+      const pinnedAt = parseFloat(getComputedStyle(pinned).top) || 0;
+      const distance = box.top + box.height - start - pinned.offsetHeight;
+      const progress = distance > 0 ? Math.min(1, Math.max(0, (pinnedAt - start) / distance)) : 0;
       const position = progress * (items.length - 1);
       items.forEach((item, index) => {
         const turn = (position - index) * step;
@@ -96,8 +107,8 @@ export function CardWheel({ cards, aside, step = 58, gap = 30, className }: Card
       style={{ '--cards': cards.length } as CSSProperties}
     >
       <div ref={stage} className="card-wheel__stage">
-        <div className="card-wheel__aside">{aside}</div>
-        <div className="card-wheel__drum">
+        <div ref={beside} className="card-wheel__aside">{aside}</div>
+        <div ref={drum} className="card-wheel__drum">
           <ul ref={list} className="card-wheel__list">
             {cards.map((card, index) => (
               <li

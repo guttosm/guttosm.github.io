@@ -1,4 +1,4 @@
-/* Plain list: phones, short screens and reduced motion. The text sits beside a compact list of cards. */
+/* Plain list: short screens and reduced motion. The text sits beside a compact list of cards. */
 .card-wheel {
   flex: 1 1 100%;
   min-width: 0;
@@ -108,4 +108,39 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted);
+}
+
+/* Narrow screens: the text scrolls by, then the drum alone holds in the middle of the screen while it turns */
+@media (max-width: 900px) {
+  .card-wheel[data-wheel] {
+    --room: calc(100svh - var(--header-height));
+    --drum: min(540px, var(--room));
+    height: auto;
+  }
+
+  .card-wheel[data-wheel] .card-wheel__stage {
+    position: static;
+    display: block;
+    height: auto;
+  }
+
+  /* The distance the page scrolls while the drum is held */
+  .card-wheel[data-wheel] .card-wheel__stage::after {
+    content: '';
+    display: block;
+    height: calc((var(--cards) - 1) * 55svh);
+  }
+
+  .card-wheel[data-wheel] .card-wheel__drum {
+    position: sticky;
+    top: calc(var(--header-height) + (var(--room) - var(--drum)) / 2);
+    height: var(--drum);
+    /* Out to the screen edges, so the glow of the front card is not cut off */
+    margin-inline: -20px;
+  }
+
+  .card-wheel[data-wheel] .card-wheel__card {
+    inset: 0 22px;
+    height: min(336px, 80%);
+  }
 }

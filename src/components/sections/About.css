@@ -105,6 +105,33 @@
   margin-top: 16px;
 }
 
+@media (max-width: 480px) {
+  .card-wheel[data-wheel] .focus-card {
+    gap: 12px;
+    padding: 16px 20px 30px;
+  }
+
+  .card-wheel[data-wheel] .focus-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .card-wheel[data-wheel] .focus-card h2 {
+    font-size: 20px;
+  }
+
+  .card-wheel[data-wheel] .focus-card p {
+    margin-top: 6px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .card-wheel[data-wheel] .focus-tags {
+    margin-top: 12px;
+  }
+}
+
 .focus-tags > span {
   display: inline-flex;
   align-items: center;
