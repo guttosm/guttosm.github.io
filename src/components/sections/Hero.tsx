@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { profile } from '../../data/profile';
 import { sectionPath } from '../../data/sections';
 import { useLinkTo } from '../../hooks/useLinkTo';
@@ -5,13 +6,27 @@ import { useI18n } from '../../i18n/useI18n';
 import { ButtonLink, ButtonRouterLink } from '../ui/ButtonLink';
 import { Icon } from '../ui/Icon';
 import { Picture3D } from '../ui/Picture3D';
+import { TrueFocus } from '../ui/TrueFocus';
 import { VaporText } from '../ui/VaporText';
 import { HomeDashboard } from './HomeDashboard';
 import './Hero.css';
 
 const loadServer = () => import('../../scenes/serverScene').then((module) => module.createServerScene);
 
+const NAME = [{ text: profile.firstName }, { text: profile.lastName, className: 'text-highlight' }];
+
+/** The name comes into focus once each time the site is loaded, not every time Home is opened. */
+let focused = false;
+const wantsFocus = () => !focused && !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+
 export function Hero() {
+  const [focusing, setFocusing] = useState(wantsFocus);
+  // Coming into focus is its entrance then, so it does not also rise in like the rest
+  const [entrance] = useState(focusing ? {} : { 'data-reveal': '', 'data-reveal-style': 'blur' });
+  const endFocus = useCallback(() => {
+    focused = true;
+    setFocusing(false);
+  }, []);
   const { messages } = useI18n();
   const linkTo = useLinkTo();
   const { hero } = messages;
@@ -21,9 +36,9 @@ export function Hero() {
       <div className="container hero-main">
         <div className="hero-copy">
           <p className="eyebrow" data-reveal="">{hero.eyebrow}</p>
-          <h1 id="hero-title" data-reveal="" data-reveal-style="blur">
-            <VaporText>
-              {profile.firstName} <span className="text-highlight">{profile.lastName}</span>
+          <h1 id="hero-title" {...entrance}>
+            <VaporText paused={focusing}>
+              <TrueFocus words={NAME} play={focusing} onDone={endFocus} />
             </VaporText>
           </h1>
           <p className="hero-intro" data-reveal="">{hero.intro}</p>

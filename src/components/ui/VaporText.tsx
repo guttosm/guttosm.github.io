@@ -6,6 +6,8 @@ interface VaporTextProps {
   children: ReactNode;
   /** Seconds the vapour drifts before it flows back into the words. */
   restoreAfter?: number;
+  /** Leaves the words alone, while something else moves them */
+  paused?: boolean;
 }
 
 const SPRING = 120; // pull back home
@@ -66,11 +68,11 @@ function readLetters(host: HTMLElement, pen: CanvasRenderingContext2D, pad: numb
  * At rest the page's own text shows; a canvas stands in for it only while something is drifting.
  * Does nothing for visitors who prefer reduced motion.
  */
-export function VaporText({ children, restoreAfter = 0.35 }: VaporTextProps) {
+export function VaporText({ children, restoreAfter = 0.35, paused = false }: VaporTextProps) {
   const host = useRef<HTMLSpanElement>(null);
   const layer = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ restoreAfter });
-  settings.current = { restoreAfter };
+  const settings = useRef({ restoreAfter, paused });
+  settings.current = { restoreAfter, paused };
 
   useEffect(() => {
     const element = host.current;
@@ -246,7 +248,7 @@ export function VaporText({ children, restoreAfter = 0.35 }: VaporTextProps) {
     };
 
     const onPointer = (event: PointerEvent) => {
-      if (reduced.matches) return;
+      if (reduced.matches || settings.current.paused) return;
       if (!frame) build();
       const bounds = canvas.getBoundingClientRect();
       const x = event.clientX - bounds.left;
