@@ -163,3 +163,49 @@ export const NAMES: readonly ArchitectureName[] = [
 
 /** AWS prints its letters white on dark: where that picture lies. */
 export const LETTERS = { left: 524, top: 119.5, width: 254, height: 100 };
+
+/*
+ * Where the gopher and the puppy run. These are places on the ground: the first number runs down to the right, the
+ * second up to the right (onGround in utils/cablePath.ts turns them into px).
+ */
+
+/** Their round, in corners: past the control plane, behind the nodes, along Kafka and back in through the ingress. */
+export const RUN: readonly Point[] = [
+  [745, -448], [745, -150], [895, -150], [895, -50], [1065, -50], [1065, 155], [1335, 155], [1335, -448],
+];
+
+/** The platform of the cluster. They hop where they cross its edge. */
+export const PLATFORM = { along: [787, 1285], across: [-555, 192] } as const;
+
+/** What they can disappear behind: the ground each part takes up, from its middle to its sides. */
+export interface Occluder {
+  outline: string;
+  middle: Point;
+  half: Point;
+}
+
+const NODE: Point = [70, 70];
+const TOPIC: Point = [20, 116];
+const BROKER: Point = [22, 22];
+
+export const OCCLUDERS: readonly Occluder[] = [
+  { outline: OUTLINES.tls, middle: [835, -510], half: [33, 33] },
+  { outline: OUTLINES.hpa, middle: [955, -510], half: [33, 33] },
+  { outline: OUTLINES.configmap, middle: [1185, -510], half: [33, 33] },
+  { outline: OUTLINES.replica, middle: [955, -350], half: [35, 35] },
+  { outline: OUTLINES.service, middle: [955, -150], half: [28, 28] },
+  { outline: OUTLINES.control, middle: [835, 50], half: [42, 42] },
+  { outline: OUTLINES.secrets, middle: [955, 166], half: [22, 22] },
+  { outline: OUTLINES.nodeA, middle: [1185, -350], half: NODE },
+  { outline: OUTLINES.nodeB, middle: [1185, -150], half: NODE },
+  { outline: OUTLINES.nodeC, middle: [1185, 50], half: NODE },
+  { outline: OUTLINES.topic1, middle: [1400, -290], half: TOPIC },
+  { outline: OUTLINES.topic2, middle: [1460, -290], half: TOPIC },
+  { outline: OUTLINES.topic3, middle: [1520, -290], half: TOPIC },
+  { outline: OUTLINES.broker1, middle: [1400, -68], half: BROKER },
+  { outline: OUTLINES.broker2, middle: [1460, -68], half: BROKER },
+  { outline: OUTLINES.broker3, middle: [1520, -68], half: BROKER },
+  // They run through the gate of the ingress: behind its near post, and in front of the rest once they are through
+  { outline: 'M624 492L645.5 478.5L671 490V563L650 575H645.5L624.5 563Z', middle: [835, -195], half: [18, 18] },
+  { outline: OUTLINES.ingress, middle: [835, -105], half: [4, 200] },
+];

@@ -9,6 +9,7 @@ import { arrowBody, arrowHead, between, groundArea, onGround, roundedArea, round
 import { cx } from '../../utils/cx';
 import { showLoaded } from '../../utils/showLoaded';
 import { createCharge, isPart } from './architectureCharge';
+import { createRunners } from './architectureRunners';
 import './ArchitecturePicture.css';
 
 const FILE = import.meta.env.BASE_URL + 'architecture';
@@ -97,6 +98,9 @@ const OBJECTS = [
   { y: 388, name: 26, size: 11 },
 ];
 
+/** Where on their round they stand when nothing may move, in seconds: beside Kafka, where their faces can be seen. */
+const STANDING = 12;
+
 /** The parts behind each line of the list under the picture, which ends with Datadog. */
 const LISTED: readonly (readonly PartId[])[] = [...NAMES.map(({ parts }) => parts), ['datadog']];
 
@@ -116,7 +120,7 @@ const Layer = ({ name }: { name: 'ground' | 'parts' }) => (
 
 interface ArchitecturePictureProps {
   labels: ArchitectureLabels;
-  /** Electricity runs through it, while it is in view */
+  /** Electricity runs through it, and the gopher and the puppy too, while it is in view */
   live?: boolean;
 }
 
@@ -128,6 +132,7 @@ interface ArchitecturePictureProps {
 export function ArchitecturePicture({ labels, live = true }: ArchitecturePictureProps) {
   const room = useId();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const runnersRef = useRef<HTMLCanvasElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const still = useMediaQuery('(prefers-reduced-motion: reduce)');
   const names = NAMES.map((name) =>
@@ -136,11 +141,11 @@ export function ArchitecturePicture({ labels, live = true }: ArchitecturePicture
   );
 
   useEffect(() => {
-    const [canvas, list] = [canvasRef.current, listRef.current];
-    if (!live || still || !canvas || !list) return undefined;
-    const charge = createCharge(canvas);
-    if (!charge) return undefined;
-
+    const [canvas, ground, list] = [canvasRef.current, runnersRef.current, listRef.current];
+    if (!live || !canvas || !ground || !list || typeof IntersectionObserver === 'undefined') return undefined;
+    // Out of the way of the page's first seconds: the sheets are only fetched once the map is near
+    let runners: ReturnType<typeof createRunners>;
+    const charge = still ? undefined : createCharge(canvas);
     const items = Array.from(list.children, (item, index) => ({ item, parts: LISTED[index] }));
     let elapsed = 0;
     let last = 0;
@@ -148,28 +153,34 @@ export function ArchitecturePicture({ labels, live = true }: ArchitecturePicture
     let inView = false;
     const tick = (now: number) => {
       // A pause or a slow frame does not make it jump
-      elapsed = (elapsed + Math.min(64, Math.max(0, now - last)) / 1000) % charge.duration;
+      elapsed += Math.min(64, Math.max(0, now - last)) / 1000;
       last = now;
-      const lit = charge.paint(elapsed);
-      items.forEach(({ item, parts }) => item.toggleAttribute('data-lit', parts.some((part) => lit.has(part))));
+      runners?.paint(elapsed);
+      const lit = charge?.paint(elapsed % charge.duration);
+      items.forEach(({ item, parts }) => item.toggleAttribute('data-lit', parts.some((part) => lit?.has(part))));
       frame = requestAnimationFrame(tick);
     };
+    const stand = () => still && runners?.paint(STANDING, true);
     const sync = () => {
       cancelAnimationFrame(frame);
       last = performance.now();
-      if (inView && !document.hidden) frame = requestAnimationFrame(tick);
+      if (inView && !document.hidden && charge) frame = requestAnimationFrame(tick);
     };
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
+      if (inView) runners ??= createRunners(ground, FILE, stand);
       sync();
     });
     observer.observe(canvas);
     document.addEventListener('visibilitychange', sync);
+    window.addEventListener('resize', stand);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      charge.clear();
+      window.removeEventListener('resize', stand);
+      runners?.dispose();
+      charge?.clear();
       items.forEach(({ item }) => item.removeAttribute('data-lit'));
     };
   }, [live, still]);
@@ -212,6 +223,7 @@ export function ArchitecturePicture({ labels, live = true }: ArchitecturePicture
           }}
           onLoad={showLoaded}
         />
+        <canvas ref={runnersRef} className="architecture-runners" />
         <Drawing>
           <Arrows arrows={ARROWS_ABOVE} dots={SPLITS.filter(isAbove)} />
           <g className="architecture-objects">
