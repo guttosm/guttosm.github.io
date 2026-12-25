@@ -19,29 +19,12 @@
   line-height: 1.7;
 }
 
-/* Compact, so the three together are as tall as the text beside them */
+/* Title, text, then the logos along the bottom edge. Compact, so the three together are as tall as the text beside them */
 .focus-card {
   height: 100%;
-  padding: 10px 14px;
+  padding: 14px 18px;
   display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.focus-card > div {
-  min-width: 0;
-}
-
-.focus-icon {
-  flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--chip);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
 }
 
 .focus-card h2 {
@@ -52,93 +35,72 @@
 }
 
 .focus-card p {
-  margin-top: 2px;
-  font-size: 13.5px;
-  line-height: 1.45;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-/* Only the wheel has room for them */
-.focus-tags {
-  display: none;
+.focus-technologies {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
-@media (max-width: 900px) {
-  .focus-card {
-    align-items: flex-start;
-    padding: 14px;
-  }
-
-  .focus-card p {
-    font-size: 14.5px;
-  }
+.focus-technologies > span {
+  display: flex;
 }
 
-/* On the wheel each card is one large face */
+.focus-technologies .tech-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+/* On the wheel each card is one large face, and its type grows with the screen */
 .card-wheel[data-wheel] .focus-card {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 20px;
-  padding: 28px 32px 40px;
-}
-
-.card-wheel[data-wheel] .focus-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  padding: clamp(20px, 6.4vw, 34px) clamp(20px, 6.4vw, 36px) 26px;
 }
 
 .card-wheel[data-wheel] .focus-card h2 {
-  font-size: 23px;
+  font-size: clamp(20px, 5.9vw, 25px);
+  line-height: 1.25;
 }
 
 .card-wheel[data-wheel] .focus-card p {
-  margin-top: 8px;
-  font-size: 15.5px;
-  line-height: 1.55;
+  margin-top: clamp(12px, 3.8vw, 18px);
+  font-size: clamp(14.5px, 4.1vw, 17px);
+  line-height: 1.6;
 }
 
-.card-wheel[data-wheel] .focus-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+.card-wheel[data-wheel] .focus-technologies {
+  gap: clamp(11px, 3.8vw, 20px);
+  padding-top: 20px;
 }
 
-@media (max-width: 480px) {
+.card-wheel[data-wheel] .focus-technologies .tech-icon {
+  width: clamp(23px, 7vw, 28px);
+  height: clamp(23px, 7vw, 28px);
+}
+
+/* A wide wordmark, drawn tiny in a square */
+.card-wheel[data-wheel] .focus-technologies .tech-icon[data-technology='Go'] {
+  width: clamp(32px, 10vw, 40px);
+}
+
+/* Beside the text the card is narrower than the screen suggests */
+@media (min-width: 901px) {
   .card-wheel[data-wheel] .focus-card {
-    gap: 12px;
-    padding: 16px 20px 30px;
-  }
-
-  .card-wheel[data-wheel] .focus-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    padding: clamp(24px, 2.6vw, 34px) clamp(24px, 2.8vw, 36px) 26px;
   }
 
   .card-wheel[data-wheel] .focus-card h2 {
-    font-size: 20px;
+    font-size: clamp(21px, 1.95vw, 25px);
   }
 
   .card-wheel[data-wheel] .focus-card p {
-    margin-top: 6px;
-    font-size: 14.5px;
-    line-height: 1.5;
+    margin-top: clamp(12px, 1.3vw, 18px);
+    font-size: clamp(14.5px, 1.35vw, 17px);
   }
-
-  .card-wheel[data-wheel] .focus-tags {
-    margin-top: 12px;
-  }
-}
-
-.focus-tags > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--chip);
-  font-size: 13px;
 }

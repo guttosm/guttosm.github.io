@@ -27,7 +27,7 @@ export const nl: Messages = {
     intro: "Ik bouw event-driven backends in Java en Go en werk aan clouddelivery en identity.",
     viewExperience: 'Bekijk ervaring',
     downloadCv: 'Download cv',
-    location: 'Eindhoven, Nederlandië · Portugees en Engels (C1)',
+    location: 'Eindhoven, Nederland · Portugees en Engels (C1)',
   },
   dashboard: {
     architecture: "Event-driven architectuur",
@@ -43,15 +43,15 @@ export const nl: Messages = {
     },
   },
   about: {
-    title: 'Veilige systemen, gebouwd om te schalen',
+    title: 'Ik bouw het, zet het live en houd het draaiend',
     lead: [
-      'Ik werk aan ',
-      { mark: 'backendontwikkeling' },
-      ', ',
+      'Ik werk sinds 2015 in de ',
+      { mark: 'backend' },
+      ', nu met Java en Go, en hield in elke baan producten in productie draaiend. Ik integreer ',
       { mark: 'identity' },
-      ' en ',
-      { mark: 'clouddelivery' },
-      '. Ik begeleid een service graag van het eerste ontwerp tot ondersteuning in productie.',
+      ' met Okta en ken uit mijn ',
+      { mark: 'DevOps' },
+      '-jaren de pipelines en Kubernetes-clusters van binnenuit.',
     ],
     body: [
       'Buiten het werk: gedragseconomie, hondentraining, sporten en anime.',
@@ -119,15 +119,15 @@ export const nl: Messages = {
     focus: {
       backends: {
         title: 'Event-driven backends',
-        text: "Bij Ambush leidde ik de migratie van een interne Binance Wallet-service van een Java-monoliet naar event-driven Go-services met Kafka.",
+        text: "Als eerste backend-engineer van Clara bouwde ik de architectuur vanaf nul opnieuw op voor de lancering in Brazilië en hielp ik de eerste 10.000 klanten binnen te halen. Bij Ambush leidde ik een Binance Wallet-service van Java-monoliet naar event-driven Go met Kafka, goed voor 200.000 requests per minuut.",
       },
       identity: {
         title: 'Identity en toegang',
-        text: "Bij PicPay werkte ik aan Okta-integraties voor single sign-on, multifactorauthenticatie en het beheer van de gebruikerslevenscyclus.",
+        text: "Bij Grupo Casas Bahia verving ik verouderde logins door identity in de cloud: 40% minder authenticatieproblemen en 30% sneller inloggen. Bij PicPay integreerde ik Okta voor single sign-on, multifactorauthenticatie en gebruikersbeheer, met SAML, JWT en SCIM.",
       },
       cloud: {
-        title: 'Cloud en delivery',
-        text: "Bij Jumbo configureerde ik AWS-resources met Terraform en beheerde ik Datadog-dashboards als code. Ik implementeerde releases op Kubernetes met Helm en canary-uitrol.",
+        title: 'DevOps en cloud',
+        text: "Als DevOps-engineer bij Grupo Casas Bahia en PicPay bouwde ik pipelines met Jenkins en GitHub Actions, beheerde ik Kubernetes op OpenShift en EKS en richtte ik AWS in met Terraform. Bij Jumbo leidde ik het team en bracht ik releases uit met Helm-canaries, inclusief on-calldiensten.",
       },
     },
   },
@@ -160,7 +160,7 @@ export const nl: Messages = {
       clara: {
         role: 'Software Development Specialist',
         place: 'São Paulo, Brazilië · Op afstand',
-        summary: "Bij Clara bouwde ik Go- en Kafka-services en automatiseerde ik AWS-provisioning en releases met Terraform, Jenkins en GitHub Actions.",
+        summary: "Als eerste backend-engineer van Clara bouwde ik de architectuur vanaf nul opnieuw op voor de lancering in Brazilië en hielp ik de eerste 10.000 klanten binnen te halen. Ik bouwde services met Go en Kafka en automatiseerde de inrichting van AWS en releases met Terraform, Jenkins en GitHub Actions.",
         text: [
           'Ik ontwikkelde microservices in Go (Golang) volgens een event-driven architectuur, met Kafka als message broker voor de communicatie en datastromen tussen gedistribueerde services. Naast de backendservices gebruikte ik Go voor automatiseringstools en scripts die het inrichten van infrastructuur, het configureren van omgevingen en deployments versnelden. Ik ontwierp en onderhield CI/CD-pipelines met Git voor versiebeheer, gekoppeld aan Jenkins en GitHub Actions voor geautomatiseerde builds en deployments, en bewaakte de codekwaliteit en testdekking met SonarCloud. Daarnaast paste ik Infrastructure as Code (IaC) toe met Terraform om AWS-resources in te richten en te configureren, voor schaalbare en reproduceerbare cloudomgevingen. Ook hielp ik productieproblemen te analyseren en op te lossen, wat mijn praktijkervaring in zowel development als infrastructuurbeheer versterkte.',
         ],
@@ -245,7 +245,7 @@ export const nl: Messages = {
     emailOpening: 'Je e-mailapp wordt geopend',
     linkedIn: 'LinkedIn',
     fields: { email: 'E-mail', phone: 'Telefoon', linkedin: 'LinkedIn', github: 'GitHub', location: 'Woonplaats' },
-    location: 'Eindhoven, Nederlandië',
+    location: 'Eindhoven, Nederland',
     copyField: (field) => `${field} kopiëren`,
     copied: 'Gekopieerd naar het klembord',
   },

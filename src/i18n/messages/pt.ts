@@ -43,15 +43,15 @@ export const pt: Messages = {
     },
   },
   about: {
-    title: 'Sistemas seguros, feitos para escalar',
+    title: 'Construo, coloco no ar e cuido em produção',
     lead: [
       'Trabalho com ',
-      { mark: 'desenvolvimento backend' },
-      ', ',
+      { mark: 'backend' },
+      ' desde 2015, hoje em Java e Go, e sustentei produtos em produção em todos os empregos. Integro ',
       { mark: 'identidade' },
-      ' e ',
-      { mark: 'entrega em nuvem' },
-      '. Gosto de acompanhar um serviço desde o primeiro desenho até o suporte em produção.',
+      ' com Okta e, dos anos como ',
+      { mark: 'DevOps' },
+      ', conheço por dentro os pipelines e os clusters Kubernetes.',
     ],
     body: [
       'Longe do teclado: economia comportamental, adestramento de cães, academia e anime.',
@@ -119,15 +119,15 @@ export const pt: Messages = {
     focus: {
       backends: {
         title: 'Backends orientados a eventos',
-        text: "Na Ambush, liderei a migração de um serviço interno da Binance Wallet de um monólito em Java para serviços Go orientados a eventos com Kafka.",
+        text: "Primeira contratação de backend da Clara, recriei a arquitetura do zero para o lançamento no Brasil e ajudei a trazer os primeiros 10.000 clientes. Na Ambush, liderei a migração de um serviço da Binance Wallet, de monólito Java para Go orientado a eventos com Kafka, atendendo 200 mil requisições por minuto.",
       },
       identity: {
         title: 'Identidade e acesso',
-        text: "No PicPay, trabalhei com integrações do Okta para autenticação única, autenticação multifator e gestão do ciclo de vida dos usuários.",
+        text: "No Grupo Casas Bahia, troquei logins legados por identidade na nuvem: 40% menos problemas de autenticação e login 30% mais rápido. No PicPay, integrei o Okta para login único, autenticação multifator e ciclo de vida dos usuários, com SAML, JWT e SCIM.",
       },
       cloud: {
-        title: 'Cloud e entrega',
-        text: "Na Jumbo, usei Terraform para configurar recursos da AWS e gerenciar dashboards do Datadog como código. Fiz deploy no Kubernetes com Helm e rollouts canário.",
+        title: 'DevOps e cloud',
+        text: "Como DevOps no Grupo Casas Bahia e no PicPay, criei pipelines com Jenkins e GitHub Actions, cuidei de clusters Kubernetes em OpenShift e EKS e provisionei a AWS com Terraform. Na Jumbo, liderei o time e publiquei com rollouts canário do Helm, com plantão em produção.",
       },
     },
   },
@@ -160,7 +160,7 @@ export const pt: Messages = {
       clara: {
         role: 'Especialista em Desenvolvimento de Software',
         place: 'São Paulo, Brasil · Remoto',
-        summary: "Desenvolvi serviços com Go e Kafka na Clara e automatizei o provisionamento na AWS e as entregas com Terraform, Jenkins e GitHub Actions.",
+        summary: "Primeira contratação de backend da Clara, recriei a arquitetura do zero para o lançamento no Brasil e ajudei a trazer os primeiros 10.000 clientes para a plataforma. Desenvolvi serviços em Go e Kafka e automatizei o provisionamento da AWS e as entregas com Terraform, Jenkins e GitHub Actions.",
         text: [
           'Desenvolvi microsserviços em Go (Golang) seguindo uma arquitetura orientada a eventos, usando o Kafka como message broker para orquestrar a comunicação e o fluxo de dados entre serviços distribuídos. Além da implementação de serviços backend, usei Go para criar ferramentas de automação e scripts que agilizaram o provisionamento de infraestrutura, a configuração de ambientes e as tarefas de deploy. Projetei e mantive pipelines de CI/CD com Git para versionamento, integrados ao Jenkins e ao GitHub Actions para automação de build e deploy, garantindo a qualidade do código e a cobertura de testes com o SonarCloud. Também apliquei práticas de Infraestrutura como Código (IaC) com Terraform para provisionar e configurar recursos na AWS, criando ambientes em nuvem escaláveis e reproduzíveis. Além disso, contribuí para diagnosticar e resolver problemas em produção, reforçando minha experiência prática tanto em desenvolvimento quanto em operações de infraestrutura.',
         ],
