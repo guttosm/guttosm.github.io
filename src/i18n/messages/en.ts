@@ -43,15 +43,15 @@ export const en: Messages = {
     },
   },
   about: {
-    title: 'Secure systems, built to scale',
+    title: 'I build it, ship it and keep it running',
     lead: [
-      'I work across ',
-      { mark: 'backend development' },
-      ', ',
+      "I've worked in ",
+      { mark: 'backend' },
+      ' since 2015, today in Java and Go, and have supported products in production in every job. I integrate ',
       { mark: 'identity' },
-      ', and ',
-      { mark: 'cloud delivery' },
-      '. I like owning a service from its first design through production support.',
+      ' with Okta and, from my ',
+      { mark: 'DevOps' },
+      ' years, know the pipelines and Kubernetes clusters under the hood.',
     ],
     body: [
       'Away from the keyboard: behavioral economics, dog training, the gym and anime.',
@@ -119,15 +119,15 @@ export const en: Messages = {
     focus: {
       backends: {
         title: 'Event-driven backends',
-        text: "At Ambush, I led the migration of an internal Binance Wallet service from a Java monolith to event-driven Go services using Kafka.",
+        text: "As Clara's first backend engineer, I recreated its architecture from scratch for the launch in Brazil and helped bring in the first 10,000 clients. At Ambush, I led a Binance Wallet service from a Java monolith to event-driven Go on Kafka, handling 200,000 requests per minute.",
       },
       identity: {
         title: 'Identity and access',
-        text: "At PicPay, I worked on Okta integrations for single sign-on, multi-factor authentication, and user lifecycle management.",
+        text: "At Grupo Casas Bahia, I replaced legacy logins with cloud identity, which cut authentication issues by 40% and made sign-on 30% faster. At PicPay, I integrated Okta for single sign-on, multi-factor authentication and user lifecycle, using SAML, JWT and SCIM.",
       },
       cloud: {
-        title: 'Cloud and delivery',
-        text: "At Jumbo, I used Terraform to configure AWS resources and manage Datadog dashboards as code. I deployed to Kubernetes with Helm and canary rollouts.",
+        title: 'DevOps and cloud',
+        text: "As a DevOps engineer at Grupo Casas Bahia and PicPay, I built Jenkins and GitHub Actions pipelines, ran Kubernetes on OpenShift and EKS, and provisioned AWS with Terraform. At Jumbo, I led the team and released through Helm canary rollouts, with on-call duty for production.",
       },
     },
   },
@@ -160,7 +160,7 @@ export const en: Messages = {
       clara: {
         role: 'Software Development Specialist',
         place: 'São Paulo, Brazil · Remote',
-        summary: "I built Go and Kafka services at Clara and automated AWS provisioning and releases with Terraform, Jenkins, and GitHub Actions.",
+        summary: "As Clara's first backend engineer, I recreated its architecture from scratch for the launch in Brazil and helped bring the first 10,000 clients onto the platform. I built services in Go and Kafka and automated AWS provisioning and releases with Terraform, Jenkins, and GitHub Actions.",
         text: [
           'I developed microservices in Go (Golang) following an event-driven architecture, leveraging Kafka as the message broker to orchestrate communication and data flow across distributed services. Beyond backend service implementation, I utilized Go to build automation tools and scripts that streamlined infrastructure provisioning, environment configuration, and deployment tasks. I designed and maintained CI/CD pipelines using Git for version control, integrated with Jenkins and GitHub Actions for build and deployment automation, while ensuring code quality and test coverage through SonarCloud. I also applied Infrastructure as Code (IaC) practices with Terraform to provision and configure AWS resources, enabling scalable, reproducible cloud environments. Additionally, I contributed to diagnosing and resolving production issues, reinforcing my hands-on expertise in both development and infrastructure operations.',
         ],

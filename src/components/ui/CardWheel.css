@@ -75,7 +75,7 @@
   position: absolute;
   inset: 0 24px;
   margin: auto;
-  height: min(340px, 62%);
+  height: min(350px, 62%);
   max-width: 520px;
   border-radius: 22px;
   backface-visibility: hidden;
@@ -103,8 +103,8 @@
 .card-wheel[data-wheel] .card-wheel__count {
   display: block;
   position: absolute;
-  right: 24px;
-  bottom: 18px;
+  right: 26px;
+  bottom: 30px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted);
@@ -114,7 +114,7 @@
 @media (max-width: 900px) {
   .card-wheel[data-wheel] {
     --room: calc(100svh - var(--header-height));
-    --drum: min(540px, var(--room));
+    --drum: min(560px, var(--room));
     height: auto;
   }
 
@@ -141,6 +141,12 @@
 
   .card-wheel[data-wheel] .card-wheel__card {
     inset: 0 22px;
-    height: min(336px, 80%);
+    height: min(392px, 86%);
+  }
+}
+
+@media (min-width: 600px) and (max-width: 900px) {
+  .card-wheel[data-wheel] .card-wheel__card {
+    height: min(344px, 84%);
   }
 }

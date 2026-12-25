@@ -1,5 +1,7 @@
 .tech-icon {
   display: inline-grid;
+  /* One cell of exactly the tile's size, so tall marks shrink to fit instead of being cut off */
+  grid-template: 100% / 100%;
   flex: none;
   place-items: center;
   overflow: hidden;

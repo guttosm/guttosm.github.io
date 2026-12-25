@@ -3,24 +3,17 @@ import { useI18n } from '../../i18n/useI18n';
 import { accentAt } from '../../utils/accent';
 import { BlurHighlight } from '../ui/BlurHighlight';
 import { CardWheel } from '../ui/CardWheel';
-import { Icon, type IconName } from '../ui/Icon';
 import { Section } from '../ui/Section';
 import { SectionHeader } from '../ui/SectionHeader';
 import { TechnologyIcon } from '../ui/TechnologyIcon';
 import { DeliveryShowcase } from './DeliveryShowcase';
 import './About.css';
 
-const FOCUS_ICONS: Record<FocusAreaId, IconName> = {
-  backends: 'flow',
-  identity: 'shield',
-  cloud: 'cloud',
-};
-
-/** The technologies each focus text names, shown on the card when the wheel gives it room. */
-const FOCUS_TECHNOLOGIES: Record<FocusAreaId, readonly SkillName[]> = {
-  backends: ['Go', 'Kafka'],
-  identity: ['Okta'],
-  cloud: ['Terraform', 'Datadog', 'Kubernetes', 'Helm'],
+/** The technologies each focus text names, shown as logos under it. */
+const FOCUS_TECHNOLOGIES: Record<FocusAreaId, readonly (SkillName | 'Java')[]> = {
+  backends: ['Go', 'Kafka', 'Java'],
+  identity: ['Okta', 'SAML', 'JWT', 'SCIM'],
+  cloud: ['Jenkins', 'GitHub Actions', 'Kubernetes', 'Terraform', 'Helm'],
 };
 
 export function About() {
@@ -46,21 +39,15 @@ export function About() {
           accent: accentAt(index),
           content: (
             <div className="focus-card">
-              <span className="focus-icon">
-                <Icon name={FOCUS_ICONS[id]} size={22} />
-              </span>
-              <div>
-                <h2>{copy.focus[id].title}</h2>
-                <p className="muted">{copy.focus[id].text}</p>
-                {/* Not a list, so the cards stay the only list items */}
-                <p className="focus-tags">
-                  {FOCUS_TECHNOLOGIES[id].map((name) => (
-                    <span key={name}>
-                      <TechnologyIcon name={name} size="sm" />
-                      {name}
-                    </span>
-                  ))}
-                </p>
+              <h2>{copy.focus[id].title}</h2>
+              <p className="muted">{copy.focus[id].text}</p>
+              {/* Decorative: the text above already names each one */}
+              <div className="focus-technologies" aria-hidden="true">
+                {FOCUS_TECHNOLOGIES[id].map((name) => (
+                  <span key={name} title={name}>
+                    <TechnologyIcon name={name} size="sm" />
+                  </span>
+                ))}
               </div>
             </div>
           ),

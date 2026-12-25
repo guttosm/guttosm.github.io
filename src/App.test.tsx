@@ -42,7 +42,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Nederlands' }));
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Veilige systemen, gebouwd om te schalen' }),
+      screen.getByRole('heading', { level: 1, name: 'Ik bouw het, zet het live en houd het draaiend' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Taal: Nederlands' })).toHaveAttribute('aria-expanded', 'false');
     expect(document.documentElement.lang).toBe('nl');
