@@ -125,7 +125,8 @@ export function BootIntro() {
       }
       setFinished(true);
       await wait(HOLD_MS);
-      if (!cancelled) setPhase('leaving');
+      // Someone who skipped it is long past it
+      if (!cancelled) setPhase((current) => (current === 'playing' ? 'leaving' : current));
     };
     void run();
     return () => {
