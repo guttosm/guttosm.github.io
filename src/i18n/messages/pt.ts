@@ -238,7 +238,7 @@ export const pt: Messages = {
     ],
   },
   contact: {
-    title: { before: 'Vamos construir algo ', highlight: 'seguro' },
+    title: { before: 'Vamos construir algo ', words: ['seguro', 'resiliente', 'escalável', 'performático'] },
     lead: 'Contratando para backend, cloud ou identidade? Me mande uma mensagem e eu retorno.',
     emailMe: 'Enviar e-mail',
     emailReady: 'Pronto',
@@ -248,6 +248,27 @@ export const pt: Messages = {
     location: 'Eindhoven, Países Baixos',
     copyField: (field) => `Copiar ${field.toLowerCase()}`,
     copied: 'Copiado para a área de transferência',
+    craft: {
+      title: 'Três camadas, uma resposta',
+      lead: 'As regras que sigo no trabalho, nas palavras de Robert C. Martin, o Uncle Bob.',
+      layers: {
+        tests: {
+          label: 'Testes',
+          quote: '“Código sem testes não é código limpo.”',
+          text: 'Cubro cada serviço com testes unitários e de integração, para que uma mudança com erro pare antes de chegar a alguém.',
+        },
+        code: {
+          label: 'Código limpo',
+          quote: '“Não basta que o código funcione.”',
+          text: 'Alguém vai ler e mudar esse código depois. Nomes claros e funções pequenas tornam isso seguro.',
+        },
+        delivery: {
+          label: 'Entrega',
+          quote: '“A única forma de ir rápido é fazer bem feito.”',
+          text: 'Com as duas camadas de baixo no lugar, publicar vira rotina: entregas pequenas, frequentes e fáceis de desfazer.',
+        },
+      },
+    },
   },
   notFound: {
     title: 'Página não encontrada',

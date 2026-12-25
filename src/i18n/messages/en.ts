@@ -238,7 +238,7 @@ export const en: Messages = {
     ],
   },
   contact: {
-    title: { before: "Let's build something ", highlight: 'secure' },
+    title: { before: "Let's build something ", words: ['secure', 'resilient', 'scalable', 'performant'] },
     lead: "Hiring for backend, cloud or identity work? Send me a message and I'll get back to you.",
     emailMe: 'Send e-mail',
     emailReady: 'Ready',
@@ -248,6 +248,27 @@ export const en: Messages = {
     location: 'Eindhoven, Netherlands',
     copyField: (field) => `Copy ${field.toLowerCase()}`,
     copied: 'Copied to clipboard',
+    craft: {
+      title: 'Three layers, one answer',
+      lead: 'The rules I build by, in the words of Robert C. Martin, Uncle Bob.',
+      layers: {
+        tests: {
+          label: 'Tests',
+          quote: '“Code, without tests, is not clean.”',
+          text: 'I cover each service with unit and integration tests, so a change that breaks something stops before anyone feels it.',
+        },
+        code: {
+          label: 'Clean code',
+          quote: '“It is not enough for code to work.”',
+          text: 'Someone has to read it and change it later. Clear names and small functions make that safe.',
+        },
+        delivery: {
+          label: 'Delivery',
+          quote: '“The only way to go fast, is to go well.”',
+          text: 'With the two layers below in place, a release is just another day: small, frequent and easy to undo.',
+        },
+      },
+    },
   },
   notFound: {
     title: 'Page not found',

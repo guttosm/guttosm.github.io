@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import type { CreateScene, PictureScene } from '../../scenes/stage';
 import { cx } from '../../utils/cx';
-import { sway } from '../../utils/sway';
+import { AT_REST, AWAY, follow, PULL_MS, turn } from '../../utils/drop';
 import { showLoaded } from '../../utils/showLoaded';
 import './Picture3D.css';
 
@@ -19,8 +20,10 @@ interface Picture3DProps {
   image: string;
   /** The scene's own first frame, shown instead where the scene can run, if `image` is a different drawing. */
   firstFrame?: string;
-  /** Hangs and sways, around this point (a CSS transform-origin). The scene has to sway along. */
+  /** Hangs and sways, around this point (a CSS transform-origin), once it is down. The scene has to move along. */
   hangsFrom?: string;
+  /** For something that hangs: true drops it into the box from above, false pulls it up out of sight. */
+  down?: boolean;
   /** Loads the scene. Keep it outside the component, so it stays the same between renders. */
   load: () => Promise<CreateScene>;
   /** Narrowest window that gets the 3D version, in px. */
@@ -36,30 +39,41 @@ interface Picture3DProps {
  * the scene is loaded once the page has settled, tried out of sight, and then swapped in: its first
  * frame is the picture, so nothing jumps.
  */
-export function Picture3D({ image, firstFrame, hangsFrom, load, minWidth, className, loading }: Picture3DProps) {
+export function Picture3D({ image, firstFrame, hangsFrom, down = false, load, minWidth, className, loading }: Picture3DProps) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const swayingSince = useRef(0);
-  const [wanted, setWanted] = useState(false);
+  const stillRef = useRef<HTMLDivElement>(null);
+  const hang = useRef(hangsFrom ? AWAY : AT_REST);
+  const syncScene = useRef(() => {});
   const [ready, setReady] = useState(false);
 
   const media = `(min-width: ${minWidth}px) and ${CURSOR_AND_MOTION}`;
+  const wanted = useMediaQuery(media) && !savesData();
+  const calm = useMediaQuery('(prefers-reduced-motion: reduce)');
 
-  // The picture sways from the start, long before the scene is there
-  useEffect(() => {
-    if (!hangsFrom || !imageRef.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    swayingSince.current = performance.now();
-    return sway(imageRef.current, swayingSince.current);
-  }, [hangsFrom]);
+  // The picture moves by itself, long before the scene is there. Before the first paint, or it would show at rest
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const still = stillRef.current;
+    if (!hangsFrom || !box || !still) return undefined;
+    const waiting = !down && hang.current === AWAY;
+    box.toggleAttribute('data-away', calm ? !down : waiting);
+    if (calm || waiting) return undefined;
 
-  useEffect(() => {
-    const query = window.matchMedia?.(media);
-    if (!query) return undefined;
-    const update = () => setWanted(query.matches && !savesData());
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, [media]);
+    hang.current = turn(hang.current, down, performance.now());
+    syncScene.current();
+    const stop = follow(still, hang.current);
+    const pulledUp = () => {
+      hang.current = AWAY;
+      box.toggleAttribute('data-away', true);
+      stop();
+      syncScene.current();
+    };
+    const timer = down ? 0 : window.setTimeout(pulledUp, PULL_MS);
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+    };
+  }, [hangsFrom, down, calm]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -78,19 +92,24 @@ export function Picture3D({ image, firstFrame, hangsFrom, load, minWidth, classN
       let scene: PictureScene;
       // It first runs out of sight, to see if it is smooth enough
       let shown = false;
+      const onChecked = (smooth: boolean) => {
+        if (!smooth) return stop();
+        shown = true;
+        setReady(true);
+        sync();
+      };
+      // Tried while it is away, it still draws everything, or the shaders would have to compile on the way down
+      const hanging = () => (shown || hang.current !== AWAY ? hang.current : AT_REST);
       try {
-        scene = create(canvas, box.clientWidth, box.clientHeight, (smooth) => {
-          if (!smooth) return stop();
-          shown = true;
-          setReady(true);
-        }, swayingSince.current);
+        scene = create(canvas, box.clientWidth, box.clientHeight, onChecked, hanging);
       } catch {
         canvas.remove();
         return;
       }
 
       let inView = true;
-      const sync = () => scene.setRunning(inView && !document.hidden);
+      const sync = () => scene.setRunning(inView && !document.hidden && !(shown && hang.current === AWAY));
+      syncScene.current = sync;
       const visibility = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         sync();
@@ -145,6 +164,7 @@ export function Picture3D({ image, firstFrame, hangsFrom, load, minWidth, classN
         canvas.removeEventListener('pointerdown', onDown);
         canvas.removeEventListener('lostpointercapture', onUp);
         canvas.removeEventListener('webglcontextlost', onLost);
+        syncScene.current = () => {};
         scene.dispose();
         canvas.remove();
         setReady(false);
@@ -171,19 +191,17 @@ export function Picture3D({ image, firstFrame, hangsFrom, load, minWidth, classN
   }, [wanted, load]);
 
   return (
-    <div ref={boxRef} className={cx('picture-3d', className)} data-ready={ready || undefined}>
-      <picture>
-        {firstFrame && <source media={media} srcSet={firstFrame} />}
-        <img
-          ref={imageRef}
-          src={image}
-          alt=""
-          loading={loading}
-          draggable={false}
-          onLoad={showLoaded}
-          style={hangsFrom ? { transformOrigin: hangsFrom } : undefined}
-        />
-      </picture>
+    <div ref={boxRef} className={cx('picture-3d', className)} data-ready={ready || undefined} data-hangs={hangsFrom && ''}>
+      <div ref={stillRef} className="picture-3d-still" style={hangsFrom ? { transformOrigin: hangsFrom } : undefined}>
+        <picture>
+          {firstFrame && <source media={media} srcSet={firstFrame} />}
+          <img src={image} alt="" loading={loading} draggable={false} onLoad={showLoaded} />
+        </picture>
+        {hangsFrom &&
+          ['left', 'right'].map((side) => (
+            <span key={side} className="picture-3d-strap" style={{ backgroundImage: `url(${image})` }} />
+          ))}
+      </div>
     </div>
   );
 }

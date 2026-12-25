@@ -1,0 +1,283 @@
+/* The turning plate may reach past the edge of a phone for a moment, but the page never scrolls sideways */
+.craft {
+  overflow-x: clip;
+}
+
+.craft-heading {
+  padding-block: 24px 16px;
+  text-align: center;
+}
+
+.craft-heading h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.craft-heading p {
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.craft-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.craft-text {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* The stack open, the three points and the sheet, one below the other */
+.craft-stage {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  padding-bottom: 56px;
+}
+
+.craft-stack {
+  width: min(100%, 540px);
+  /* A drawing only: its box is wider than what is seen, and must not catch clicks */
+  pointer-events: none;
+}
+
+.craft-points {
+  display: grid;
+  gap: 24px;
+  text-align: center;
+}
+
+.craft-sheet {
+  width: min(100%, 420px);
+  height: 640px;
+  /* Room for the strap */
+  margin-top: 80px;
+}
+
+/* There is no header here for the strap to come from, so it fades in from nothing */
+.craft-track:not([data-story]) .contact-badge .picture-3d {
+  mask-image: linear-gradient(transparent 11%, #000 21%);
+  /* Also on paper, where browsers leave out backgrounds and masks to save ink */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media (min-width: 700px) {
+  .craft-sheet {
+    width: min(100%, 760px);
+    height: auto;
+    aspect-ratio: 400 / 290;
+  }
+}
+
+@media (min-width: 1024px) {
+  .craft-heading {
+    padding-top: 40px;
+  }
+
+  .craft-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+/* Pinned under the header while the page scrolls through the story. Craft.tsx sets the custom properties */
+@media screen {
+  .craft-track[data-story] {
+    height: calc(420svh - var(--header-height));
+  }
+
+  .craft-track[data-story] .craft-stage {
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100svh - var(--header-height));
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 16px 24px;
+    /* The badge comes from under the header */
+    overflow-y: clip;
+  }
+
+  .craft-track[data-story] .craft-stack {
+    width: min(100%, 594px);
+  }
+
+  .craft-track[data-story] .layer-stack {
+    height: 100%;
+    transform: translateY(var(--lift));
+  }
+
+  .craft-track[data-story] .layer-stack__view {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .craft-track[data-story] .layer-stack__plate {
+    transform: translateZ(calc(var(--open) * var(--level) * var(--gap) + var(--floor)));
+  }
+
+  .craft-track[data-story] .layer-stack__level:last-child .layer-stack__plate {
+    transform: var(--turning);
+    border-radius: var(--corners);
+    opacity: calc(1 - var(--landed));
+  }
+
+  /* Also on the plates below: the sheet covers them, and their drawings would show through behind the details */
+  .craft-track[data-story] .layer-stack__plate > * {
+    opacity: var(--drawing);
+  }
+
+  .craft-track[data-story] .layer-stack__level:not(:last-child) .layer-stack__label {
+    opacity: min(var(--drawing), var(--open) * 5);
+  }
+
+  /* All points share one place, and only the one being read shows */
+  .craft-track[data-story] .craft-points {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 560px);
+    opacity: var(--shown);
+  }
+
+  .craft-track[data-story] .craft-points li {
+    grid-area: 1 / 1;
+    transition:
+      opacity 220ms ease 110ms,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 110ms;
+  }
+
+  .craft-track[data-story] .craft-points li:not([data-reading]) {
+    opacity: 0;
+    transform: translateY(12px);
+    /* They lie over the visible one, which is the one to select */
+    pointer-events: none;
+    transition:
+      opacity 160ms ease,
+      transform 0s 160ms;
+  }
+
+  /* On its place all the time; the turned plate lands exactly on it */
+  .craft-track[data-story] .craft-sheet {
+    position: absolute;
+    top: clamp(28px, 13svh - 45px, 64px);
+    bottom: clamp(12px, 21svh - 106px, 88px);
+    left: 50%;
+    width: min(100vw - 2 * var(--gutter), 420px);
+    height: auto;
+    margin-top: 0;
+    translate: -50% 0;
+  }
+
+  .craft-track[data-story] .craft-sheet:not([data-ready]) {
+    pointer-events: none;
+  }
+
+  .craft-track[data-story] .contact-sheet::before {
+    opacity: var(--landed);
+  }
+
+  .craft-track[data-story] .contact-details {
+    opacity: var(--details);
+    transform: translateY(calc((1 - var(--details)) * 12px));
+  }
+
+  @media (min-width: 700px) {
+    /* The lowest plate stays in sight below the sheet */
+    .craft-track[data-story] .layer-stack__level:first-child {
+      --drawing: 1;
+    }
+
+    .craft-track[data-story] .craft-sheet {
+      --width: min(100vw - 2 * var(--gutter), clamp(600px, 69svh + 139px, 1000px));
+      --height: calc(var(--width) * 0.725);
+      /* A little above the middle, so the lower plates show below it. No lower than the strap is long */
+      top: min(40% - 0.4 * var(--height), 0.32 * var(--height));
+      bottom: auto;
+      width: var(--width);
+      height: var(--height);
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .craft-track[data-story] .craft-quote {
+      font-size: 22px;
+    }
+
+    .craft-track[data-story] .craft-text {
+      font-size: 16px;
+    }
+  }
+}
+
+@media print {
+  /* In one piece: a page break would cut the tilted plates in two */
+  .craft-stack {
+    contain: size;
+    height: 620px;
+  }
+
+  .craft-sheet {
+    break-inside: avoid;
+  }
+}
+
+/* The drawings on the plates */
+.craft-cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.craft-cells span {
+  height: 56px;
+  border-radius: 12px;
+  background: rgb(var(--plate-tint) / 0.1);
+}
+
+.craft-cells span:nth-child(5n + 2) {
+  background: color-mix(in srgb, var(--purple) 30%, transparent);
+}
+
+.craft-dots {
+  height: 60%;
+  background: radial-gradient(circle, var(--purple) 2px, transparent 2.5px) 0 0 / 28px 28px;
+}
+
+.craft-lines {
+  display: grid;
+  gap: 12px;
+}
+
+.craft-lines span {
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(var(--plate-tint) / 0.1);
+}
+
+.craft-lines span:nth-child(1) {
+  width: 40%;
+}
+
+.craft-lines span:nth-child(3) {
+  width: 92%;
+}
+
+.craft-lines span:nth-child(4) {
+  width: 80%;
+}
+
+.craft-lines span:nth-child(5) {
+  width: 60%;
+}

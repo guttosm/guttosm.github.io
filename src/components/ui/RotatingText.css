@@ -1,0 +1,38 @@
+/* The block hugs its word; its width only gets a value while it moves to the next one */
+.rotating-text {
+  display: inline-flex;
+  justify-content: center;
+  box-sizing: content-box;
+  overflow: hidden;
+  padding: 0.1em 0.28em;
+  border-radius: 0.16em;
+  /* The page color reads well on the purple, in both themes */
+  background: var(--purple);
+  color: var(--bg);
+}
+
+/* The mask the letters slide in and out of. The space below is for letters like g. */
+.rotating-text-word {
+  flex-shrink: 0;
+  margin-inline: 0.5px;
+  overflow: hidden;
+  padding-bottom: 0.07em;
+  white-space: pre;
+}
+
+.rotating-text-letter {
+  display: inline-block;
+}
+
+/* On paper there is always a whole word, on its block */
+@media print {
+  .rotating-text {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rotating-text-letter {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

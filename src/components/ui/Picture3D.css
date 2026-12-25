@@ -2,7 +2,7 @@
   position: relative;
 }
 
-.picture-3d :is(img, .picture-3d-canvas) {
+.picture-3d :is(.picture-3d-still, img, .picture-3d-canvas) {
   position: absolute;
   inset: 0;
   display: block;
@@ -23,6 +23,44 @@
   opacity: 0;
 }
 
-.picture-3d[data-ready] img {
+.picture-3d[data-ready] .picture-3d-still,
+.picture-3d[data-away] :is(.picture-3d-still, .picture-3d-canvas) {
   visibility: hidden;
+}
+
+/* What drops into the box comes from its top edge. The other sides stay open for the swing */
+.picture-3d[data-hangs] {
+  clip-path: inset(0 -100vmax -100vmax);
+}
+
+/* More strap for when the picture is below its place: the top of each half of the picture, stretched. They lean
+   like the two sides of the strap */
+.picture-3d-strap {
+  position: absolute;
+  inset: auto 50% 100% 0;
+  height: 8%;
+  /* No hairline in between */
+  margin-bottom: -1px;
+  background-size: 200% 40000%;
+  transform: skewX(9.2deg);
+  transform-origin: bottom;
+}
+
+.picture-3d-strap + .picture-3d-strap {
+  inset: auto 0 100% 50%;
+  background-position-x: 100%;
+  transform: skewX(-9.2deg);
+}
+
+/* On paper the picture simply hangs on its place, wherever it was */
+@media print {
+  .picture-3d .picture-3d-still {
+    visibility: visible !important;
+    translate: none !important;
+    transform: none !important;
+  }
+
+  .picture-3d .picture-3d-canvas {
+    display: none;
+  }
 }
